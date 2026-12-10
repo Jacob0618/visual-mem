@@ -36,6 +36,11 @@
 \definecolor{dD}{HTML}{E88383}
 \newcommand{\oursrow}{\rowcolor{hOurs}}
 \raggedbottom
+% pages that hold only floats: start at the top of the page, with a fixed gap between floats
+\makeatletter
+\setlength{\@fptop}{0pt}\setlength{\@fpsep}{16pt}\setlength{\@fpbot}{0pt plus 1fil}
+\setlength{\@dblfptop}{0pt}\setlength{\@dblfpsep}{16pt}\setlength{\@dblfpbot}{0pt plus 1fil}
+\makeatother
 \usepackage{caption}
 \captionsetup[table]{skip=6pt}
 \captionsetup{font=small,position=bottom,justification=raggedright,singlelinecheck=true}
@@ -45,6 +50,14 @@
 \newcommand{\gmi}{GMI}
 \newcommand{\ivg}{IVG}
 \newcommand{\fsr}{FSR}
+% One look for every table: same font and spacing, full column or text width (tabularx, Y = centred column),
+% and a benchmark tint wherever a header cell names a benchmark (column head or row head).
+\newcommand{\tabfont}{\small\setlength{\tabcolsep}{3.4pt}\renewcommand{\arraystretch}{1.04}}
+\newcommand{\cME}{\cellcolor{hME}}
+\newcommand{\cML}{\cellcolor{hML}}
+\newcommand{\cVM}{\cellcolor{hVM}}
+\newcommand{\cCR}{\cellcolor{hCR}}
+\newcommand{\cTX}{\cellcolor{hHead}}
 
 \title{Beyond Similarity Retrieval:\\Evidence Access in Multimodal Agent Memory}
 

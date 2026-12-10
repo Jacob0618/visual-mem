@@ -25,6 +25,6 @@ In summary, our contributions are as follows:
 \begin{figure*}[t]
 \centering
 \resizebox{\textwidth}{!}{\input{sections_polished/fig_overview}}
-\caption{\textbf{Overview of \vgs{}.} The Global Memory Index (\gmi{}) holds one line per round of the raw history. A selector reads the index and names the rounds to open, and the reader answers from their original text and images. The Index Visibility Gate (\ivg{}), computed when the index is written, adds wider evidence access for histories whose index retains little. Gold markers identify the relevant receipts in the illustrative history.}
+\caption{\textbf{Overview of \vgs{}.} At write time every round is stored unchanged and gets one line in the Global Memory Index (\gmi{}). At question time a selector reads the whole index and names the rounds to open; in this illustration, similarity retrieval with the same budget finds two of the four receipts. The Index Visibility Gate (\ivg{}) checks how much of the history the index keeps and adds wider evidence access when it keeps little. The reader answers from the original text and images.}
 \label{fig:overview}
 \end{figure*}

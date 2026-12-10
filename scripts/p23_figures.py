@@ -346,8 +346,9 @@ def fig_cost():
     hs = [Line2D([], [], marker=m, color=col, linestyle="", markersize=7.0 if k == "vgs" else 4.4, markeredgecolor="white",
                  markeredgewidth=0.5, label=l) for k, l, m, col, _ in key]
     hs += [Line2D([], [], marker=m, color=GREY_L, linestyle="", markersize=4.0, markeredgecolor=GREY, markeredgewidth=0.5, label=l) for _, l, m in other]
+    # legend above the panels, axis title below them: the two must not share the bottom margin
+    fig.legend(handles=hs, loc="outside upper center", ncol=9, fontsize=6.0, handletextpad=0.15, columnspacing=0.9, borderaxespad=0.2)
     fig.supxlabel("Cost in USD per 1,000 questions (log scale)", fontsize=6.8)
-    fig.legend(handles=hs, loc="outside lower center", ncol=9, fontsize=6.0, handletextpad=0.15, columnspacing=0.9, borderaxespad=0.2)
     save(fig, "cost_panels", W, H, ["results/p16/main_cells.json (acc, usd)"],
          "cost axis is logarithmic; accuracy axes differ between panels; cost includes memory construction and caches")
 

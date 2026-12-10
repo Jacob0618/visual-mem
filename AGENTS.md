@@ -195,3 +195,20 @@
   points, against about 3 on LoCoMo; recompute it from the current files before using it in the paper.
 - Fixed while revising: the gate paragraph said any threshold between 0.35 and 0.55 gives the same routing; that holds for the
   development data only (VisualMem histories have H = 0.39-0.41).
+- Tables, one look (2026-12-10): every table starts with `\tabfont` (`\small`, tabcolsep 3.4pt, arraystretch 1.04; defined in
+  `main_polished.tex`) and is a `tabularx` at full width (`\textwidth` in `table*`, `\columnwidth` in `table`; `Y` = centred X
+  column). No `\resizebox`, no grey header band. A header cell that names a benchmark carries that benchmark's tint
+  (`\cME \cML \cVM \cCR`, `\cTX` for the two text benchmarks), whether it is a column head or a row head; the VGS / IVG row
+  uses `\oursrow`; block titles inside a table are italic `\multicolumn` rows as in Table 2; vertical rules only between
+  column groups. `tab_rerank.tex` was removed (its rows are in Table 1 and Table 3). Pages that hold only floats start at
+  the top of the page (`\@fptop` etc. in the preamble).
+- Page budget: the main text ends on page 8 with about three lines to spare. The "5.5 Cost" heading has to stay on page 7:
+  if the text before it grows by two lines, it moves to page 8 and the Conclusion spills onto page 9. The captions of
+  Tables 1-3 and Figures 3-4 were shortened for this. Check where the Conclusion ends after every edit of Sections 1-7.
+- Overview figure (Figure 2): `sections_polished/fig_overview.tex`, TikZ, 16 cm wide, with small icons defined as `pics`
+  (robot, lens, glasses, user, receipt, chat, note, tick, cross). It keeps the example of the earlier figure (receipts of a
+  Lisbon trip). Colours follow the data figures; grey marks what every method shares (raw memory, reader). Prompts for an
+  image model that draws a more cartoon version are in `paper_acl/figure_sources/overview/image_prompt.md`, next to
+  `overview_reference.png` (the TikZ figure at 420 dpi, to attach as the reference image; re-export it after editing the figure).
+- Cost figure (`fig_cost` in `scripts/p23_figures.py`): the legend sits above the panels and the axis title below them; with
+  both at the bottom they overlapped.

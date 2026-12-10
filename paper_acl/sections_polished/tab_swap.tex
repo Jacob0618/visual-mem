@@ -1,11 +1,9 @@
 \begin{table}[t]
 \centering
-\footnotesize
-\setlength{\tabcolsep}{2.2pt}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{llccc}
+\tabfont
+\begin{tabularx}{\columnwidth}{ll|YYY}
 \toprule
-\rowcolor{hHead} Reader & Widened path & MemEye & MemLens & VisualMem \\
+\textbf{Reader} & \textbf{Widened path} & \cME\textbf{ME} & \cML\textbf{ML} & \cVM\textbf{VM} \\
 \midrule
 \multirow{2}{*}{Light} & notes + selected rounds & 47.6 & \textbf{51.3} & \textbf{57.9} \\
  & selected $\cup$ top-40 rounds & \textbf{49.3} & 47.0 & 51.9 \\
@@ -13,7 +11,7 @@
 \multirow{2}{*}{Strong} & selected $\cup$ top-40 rounds & \textbf{81.9} & \textbf{69.3} & \textbf{92.1} \\
  & notes + selected rounds & 75.4 & 66.7 & 86.2 \\
 \bottomrule
-\end{tabular}}
-\caption{\textbf{Swapping the widened paths.} Accuracy (\%) when each reader uses its own widened path (first row of each block) or the other reader's, applied to every question.}
+\end{tabularx}
+\caption{\textbf{Swapping the widened paths.} Accuracy (\%) when each reader uses its own widened path (first row of each block) or the other reader's, applied to every question. ME, ML, and VM denote MemEye, MemLens, and VisualMem.}
 \label{tab:swap}
 \end{table}

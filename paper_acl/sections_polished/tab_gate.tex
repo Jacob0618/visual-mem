@@ -1,23 +1,25 @@
 \begin{table*}[t]
 \centering
-\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\linewidth}{X|cccc|cccc}
+\tabfont
+\begin{tabularx}{\textwidth}{l|YYYY|YYYY}
 \toprule
-\rowcolor{hHead} & \multicolumn{4}{c|}{\textbf{Lightweight reader}} & \multicolumn{4}{c}{\textbf{Strong reader}} \\
-\rowcolor{hHead} \textbf{Policy} & MemEye & MemLens & VisualMem & CamRoll & MemEye & MemLens & VisualMem & CamRoll \\
+ & \multicolumn{4}{c|}{\textbf{Lightweight reader}} & \multicolumn{4}{c}{\textbf{Strong reader}} \\
+\textbf{Routing} & \cME ME & \cML ML & \cVM VM & \cCR CR & \cME ME & \cML ML & \cVM VM & \cCR CR \\
 \midrule
-Standard path for every history & 54.3 & 45.3 & 56.9 & 82.7 & 79.3 & 58.4 & 92.5 & 89.9 \\
-Widened path for every history & 47.6 & 51.3 & 57.9 & 81.5 & 81.9 & 69.3 & 92.1 & 90.7 \\
-\oursrow \ivg{}: history visibility $H(h)\ge0.45$ & 54.3 & 51.3 & 57.9 & 82.7 & 79.3 & 69.3 & 92.1 & 89.9 \\
+\multicolumn{9}{l}{\emph{One path for every history}} \\
+\quad standard path & 54.3 & 45.3 & 56.9 & 82.7 & 79.3 & 58.4 & 92.5 & 89.9 \\
+\quad widened path & 47.6 & 51.3 & 57.9 & 81.5 & 81.9 & 69.3 & 92.1 & 90.7 \\
+\oursrow \textbf{\ivg{}} ($H(h)\ge0.45$) & 54.3 & 51.3 & 57.9 & 82.7 & 79.3 & 69.3 & 92.1 & 89.9 \\
 \midrule
-Per-question estimate $\hat v(q)\ge0.7$ & 54.9 & 50.9 & 58.0 & 82.7 & 79.9 & 69.1 & 92.0 & 89.9 \\
-Per-question message length & 52.4 & 50.6 & 57.8 & 82.7 & 78.7 & 69.5 & 92.1 & 89.9 \\
-Per-question random routing & 53.6 & 50.5 & 57.6 & 82.7 & 79.6 & 67.9 & 92.2 & 89.9 \\
-Per-question oracle & 62.8 & 57.9 & 63.8 & 86.1 & 85.6 & 74.2 & 94.4 & 92.7 \\
+\multicolumn{9}{l}{\emph{Routing per question}} \\
+\quad estimate $\hat v(q)\ge0.7$ & 54.9 & 50.9 & 58.0 & 82.7 & 79.9 & 69.1 & 92.0 & 89.9 \\
+\quad message length & 52.4 & 50.6 & 57.8 & 82.7 & 78.7 & 69.5 & 92.1 & 89.9 \\
+\quad random & 53.6 & 50.5 & 57.6 & 82.7 & 79.6 & 67.9 & 92.2 & 89.9 \\
+\quad oracle & 62.8 & 57.9 & 63.8 & 86.1 & 85.6 & 74.2 & 94.4 & 92.7 \\
+\midrule
 AUC of $\hat v(q)$ & 0.49 & 0.50 & 0.51 & 0.50 & 0.58 & 0.63 & 0.47 & 0.50 \\
 \bottomrule
 \end{tabularx}
-\caption{\textbf{Routing policies.} Accuracy (\%) when every history takes one path, with \ivg{}, and with per-question routers. Random routing uses the path shares of the per-question estimate; the oracle takes the better path for each question; AUC measures how well $\hat v(q)$ ranks the questions that gain from widening.}
+\caption{\textbf{Routing policies.} Accuracy (\%) when every history takes one path, with \ivg{}, and with routers that decide per question. Random routing uses the path shares of the estimate $\hat v(q)$; the oracle takes the better path for each question. The last row is the AUC with which $\hat v(q)$ ranks the questions that gain from widening. ME, ML, VM, and CR denote MemEye, MemLens, VisualMem, and CamRoll.}
 \label{tab:gate}
 \end{table*}

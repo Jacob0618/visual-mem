@@ -1,24 +1,22 @@
 \begin{table}[t]
 \centering
-\small
-\setlength{\tabcolsep}{3.2pt}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lccc|c}
+\tabfont
+\begin{tabularx}{\columnwidth}{X|ccc|c}
 \toprule
-\rowcolor{hHead} \textbf{Selector} & \fsr{} & Rounds & Cosine & Accuracy \\
+\textbf{Selector} & \textbf{\fsr{}} & \textbf{Rounds} & \textbf{Cosine} & \textbf{Acc.} \\
 \midrule
-\oursrow gemini-3.8-flash & 86.0 & 7.2 & 52.3 & 54.3 \\
+\oursrow gemini-3.8-flash & 86.0 & 7.2 & 52.3 & \textbf{54.3} \\
 GPT-5-mini & 85.4 & 10.1 & 61.5 & 50.5 \\
 DeepSeek-V3.1 & 83.8 & 17.6 & 73.9 & 47.4 \\
 gemini-2.5-flash & 71.2 & 6.2 & 45.3 & 47.8 \\
 gemini-2.5-flash-lite & 69.0 & 10.2 & 58.8 & 48.0 \\
-Qwen3-235B (thinking) & 65.8 & 5.1 & 44.5 & 50.9 \\
+Qwen3-235B$^{\dagger}$ & 65.8 & 5.1 & 44.5 & 50.9 \\
 Qwen3-235B & 59.8 & 4.8 & 40.4 & 47.7 \\
 GPT-4.1-mini & 53.6 & 4.2 & 39.1 & 46.3 \\
 \midrule
 RAG@40 & 91.4 & 40 & -- & 49.3 \\
 \bottomrule
-\end{tabular}}
-\caption{\textbf{Selector models} under the same instruction and compact index on MemEye. \fsr{} (\%) and mean opened rounds of the selection; \emph{Cosine} is the \fsr{} of cosine retrieval with as many rounds as each selection; \emph{Accuracy} (\%) is the lightweight reader's on the standard path.}
+\end{tabularx}
+\caption{\textbf{Selector models on MemEye}, with the same instruction and compact index. \fsr{} (\%) and mean number of opened rounds of each selection; \emph{Cosine} is the \fsr{} of cosine retrieval with as many rounds; \emph{Acc.} is the accuracy (\%) of the lightweight reader on the standard path. $^{\dagger}$With thinking enabled.}
 \label{tab:selectors}
 \end{table}

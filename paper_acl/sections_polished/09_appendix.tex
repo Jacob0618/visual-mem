@@ -55,22 +55,21 @@ You are the retrieval step of a personal assistant's long-term memory. You get a
 
 \begin{table}[t]
 \centering
-\small
-\setlength{\tabcolsep}{3.2pt}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lrrcccc}
+\tabfont
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabularx}{\columnwidth}{lrr|YYY|Y}
 \toprule
-\rowcolor{hHead} \textbf{Benchmark} & $n$ & $k$ & RAG@$k$ & Full & Gap & RAG@40 \\
+\textbf{Benchmark} & $n$ & $k$ & \textbf{RAG} & \textbf{Full} & \textbf{Gap} & \textbf{@40} \\
 \midrule
-LoCoMo & 1,540 & 100 & 91.2 & 91.8 & 0.5 & -- \\
-LongMemEval-S & 500 & 30 & 90.4 & 90.8 & 0.4 & -- \\
+\cTX LoCoMo & 1,540 & 100 & 91.2 & 91.8 & 0.5 & -- \\
+\cTX LongMemEval-S & 500 & 30 & 90.4 & 90.8 & 0.4 & -- \\
 \midrule
-MemEye & 371 & 30 & 75.0 & 81.0 & 6.0 & 76.4 \\
-MemLens-32k & 466 & 30 & 65.2 & 69.1 & 3.9 & 68.2 \\
-VisualMem & 696 & 30 & 80.6 & 96.7 & 16.1 & 82.6 \\
+\cME MemEye & 371 & 30 & 75.0 & 81.0 & 6.0 & 76.4 \\
+\cML MemLens-32k & 466 & 30 & 65.2 & 69.1 & 3.9 & 68.2 \\
+\cVM VisualMem & 696 & 30 & 80.6 & 96.7 & 16.1 & 82.6 \\
 \bottomrule
-\end{tabular}}
-\caption{\textbf{RAG and full-context reading with the strong reader.} Accuracy (\%) on $n$ questions with $k$ retrieved units (turns on LoCoMo, rounds elsewhere), and the gap to full context in points. The last column gives RAG with the budget of the main experiments.}
+\end{tabularx}
+\caption{\textbf{RAG and full-context reading with the strong reader.} Accuracy (\%) of RAG with $k$ retrieved units on $n$ questions (turns on LoCoMo, rounds elsewhere), of full-context reading (Full), and the gap between the two in points. The last column gives RAG with 40 rounds, the budget of the main experiments.}
 \label{tab:prelim}
 \end{table}
 
@@ -78,22 +77,22 @@ VisualMem & 696 & 30 & 80.6 & 96.7 & 16.1 & 82.6 \\
 
 \begin{table}[t]
 \centering
-\small
-\setlength{\tabcolsep}{4.2pt}
-\begin{tabular}{lccccc}
+\tabfont
+\begin{tabularx}{\columnwidth}{l|YYYYY}
 \toprule
-\rowcolor{hHead} \textbf{Benchmark} & 10 & 20 & 30 & 40 & 50 \\
+ & \multicolumn{5}{c}{\textbf{Rounds retrieved ($k$)}} \\
+\textbf{Benchmark} & 10 & 20 & 30 & 40 & 50 \\
 \midrule
-LoCoMo & 27.4 & 18.4 & 13.4 & 10.3 & 8.5 \\
-LongMemEval-S & 7.8 & 2.0 & 1.1 & 0.6 & 0.4 \\
+\cTX LoCoMo & 27.4 & 18.4 & 13.4 & 10.3 & 8.5 \\
+\cTX LongMemEval-S & 7.8 & 2.0 & 1.1 & 0.6 & 0.4 \\
 \midrule
-MemEye & 35.6 & 24.5 & 17.4 & 13.0 & 8.3 \\
-MemLens-32k & 56.4 & 36.4 & 22.9 & 13.5 & 7.4 \\
-VisualMem & 70.3 & 63.4 & 58.8 & 54.7 & 52.1 \\
-CamRoll & 25.7 & 16.5 & 13.6 & 10.6 & 9.8 \\
+\cME MemEye & 35.6 & 24.5 & 17.4 & 13.0 & 8.3 \\
+\cML MemLens-32k & 56.4 & 36.4 & 22.9 & 13.5 & 7.4 \\
+\cVM VisualMem & 70.3 & 63.4 & 58.8 & 54.7 & 52.1 \\
+\cCR CamRoll & 25.7 & 16.5 & 13.6 & 10.6 & 9.8 \\
 \bottomrule
-\end{tabular}
-\caption{\textbf{Evidence rounds outside the top $k$.} Share (\%) of the annotated evidence rounds that rank below the $k$ rounds most similar to the question, for $k$ from 10 to 50.}
+\end{tabularx}
+\caption{\textbf{Evidence rounds outside the top $k$.} Share (\%) of the annotated evidence rounds that rank below the $k$ rounds most similar to the question.}
 \label{tab:ranks}
 \end{table}
 
@@ -119,9 +118,7 @@ CamRoll & 25.7 & 16.5 & 13.6 & 10.6 & 9.8 \\
 
 \paragraph{Retrieval baselines.}
 \label{app:retrieval}
-Table~\ref{tab:retrieval} varies the retrieval budget and adds two stronger retrievers at the budget of RAG@40. For the strong reader, accuracy rises with the budget on every benchmark. For the lightweight reader, 40 rounds are best on MemEye and VisualMem, 20 on MemLens (48.5), and 10 on CamRoll (75.4); \vgs{} remains 2.8 and 7.3 points above these best budgets. Fusing BM25 with dense retrieval changes accuracy by at most 3 points in either direction; with the strong reader on MemLens it reaches 70.0, above \vgs{} (69.3). Re-ranking the 100 most similar rounds with the selector model raises \fsr{} at 40 rounds from 91\% to 98\% on MemEye, 65\% to 86\% on MemLens, 45\% to 59\% on VisualMem, and 87\% to 90\% on CamRoll; it helps the strong reader on MemEye and VisualMem and the lightweight reader only on VisualMem. Table~\ref{tab:rerank} sets this baseline beside RAG@40 and \vgs{} on all four benchmarks with its cost: the ranking call makes it more expensive than \vgs{} in seven of the eight settings, and \vgs{} is more accurate in seven, by 0.3 to 9.3 points; with the strong reader on CamRoll the reranker is 0.2 points ahead.
-
-\input{sections_polished/tab_rerank}
+Table~\ref{tab:retrieval} varies the retrieval budget and adds two stronger retrievers at the budget of RAG@40. For the strong reader, accuracy rises with the budget on every benchmark. For the lightweight reader, 40 rounds are best on MemEye and VisualMem, 20 on MemLens (48.5), and 10 on CamRoll (75.4); \vgs{} remains 2.8 and 7.3 points above these best budgets. Fusing BM25 with dense retrieval changes accuracy by at most 3 points in either direction; with the strong reader on MemLens it reaches 70.0, above \vgs{} (69.3). Re-ranking the 100 most similar rounds with the selector model raises \fsr{} at 40 rounds from 91\% to 98\% on MemEye, 65\% to 86\% on MemLens, 45\% to 59\% on VisualMem, and 87\% to 90\% on CamRoll; it helps the strong reader on MemEye and VisualMem and the lightweight reader only on VisualMem. The ranking call makes this baseline more expensive than \vgs{} in seven of the eight settings (Table~\ref{tab:cost}), and \vgs{} is more accurate in seven, by 0.3 to 9.3 points (Table~\ref{tab:main}); with the strong reader on CamRoll the reranker is 0.2 points ahead.
 
 \input{sections_polished/tab_retrieval}
 

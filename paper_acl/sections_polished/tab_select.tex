@@ -1,21 +1,18 @@
 \begin{table}[t]
 \centering
-\small
-\setlength{\tabcolsep}{4.2pt}
-\renewcommand{\arraystretch}{1.06}
-\begin{tabular}{l|c|cc|c}
+\tabfont
+\begin{tabularx}{\columnwidth}{lY|YY|Y}
 \toprule
-\rowcolor{hHead} & & \multicolumn{3}{c}{\textbf{\fsr{} (\%)}} \\
-\rowcolor{hHead} & & \multicolumn{2}{c|}{Cosine} & \\
-\rowcolor{hHead} \textbf{Benchmark} & Rounds & same size & top-40 & \gmi{} \\
+ & & \multicolumn{2}{c|}{\textbf{Cosine}} & \\
+\textbf{Benchmark} & \textbf{Rounds} & same $k$ & top-40 & \textbf{\gmi{}} \\
 \midrule
-MemEye & 7.2 & 52.3 & \textbf{91.4} & 86.0 \\
-\quad $\ge$4 evidence rounds & 11.4 & 17.4 & \textbf{79.1} & 74.4 \\
-MemLens & 5.8 & 16.5 & \textbf{64.8} & 37.3 \\
-VisualMem & 6.0 & 25.4 & 45.4 & \textbf{78.7} \\
-CamRoll & 7.4 & 59.9 & 86.5 & \textbf{86.8} \\
+\cME MemEye & 7.2 & 52.3 & \textbf{91.4} & 86.0 \\
+\cME \quad $\ge$4 rounds & 11.4 & 17.4 & \textbf{79.1} & 74.4 \\
+\cML MemLens & 5.8 & 16.5 & \textbf{64.8} & 37.3 \\
+\cVM VisualMem & 6.0 & 25.4 & 45.4 & \textbf{78.7} \\
+\cCR CamRoll & 7.4 & 59.9 & 86.5 & \textbf{86.8} \\
 \bottomrule
-\end{tabular}
-\caption{\textbf{Selection without answering.} Full-set recall of the rounds chosen by the selector of \gmi{} on the standard path, of cosine retrieval with as many rounds as each selection (Rounds, mean per question), and of top-40 retrieval. The second row covers the 86 MemEye questions with at least four evidence rounds.}
+\end{tabularx}
+\caption{\textbf{Selection without answering.} \fsr{} (\%) of the rounds chosen by the selector of \gmi{} on the standard path, of cosine retrieval with as many rounds $k$ as each selection (\emph{Rounds}, mean per question), and of top-40 retrieval. The second row covers the 86 MemEye questions that have at least four evidence rounds.}
 \label{tab:select}
 \end{table}

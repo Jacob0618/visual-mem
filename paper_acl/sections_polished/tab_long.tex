@@ -1,21 +1,19 @@
 \begin{table}[t]
 \centering
-\small
-\setlength{\tabcolsep}{3.2pt}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lr|cc|cc}
+\tabfont
+\begin{tabularx}{\columnwidth}{lr|YY|YY}
 \toprule
-\rowcolor{hHead} & & \multicolumn{2}{c|}{\textbf{Light}} & \multicolumn{2}{c}{\textbf{Strong}} \\
-\rowcolor{hHead} \textbf{Histories} & Rounds & RAG@40 & \vgs{} & RAG@40 & \vgs{} \\
+ & & \multicolumn{2}{c|}{\textbf{Light}} & \multicolumn{2}{c}{\textbf{Strong}} \\
+\textbf{Histories} & \textbf{Rounds} & RAG & \vgs{} & RAG & \vgs{} \\
 \midrule
-MemLens-32k & 65 & 47.0 & \textbf{51.3} & 68.2 & \textbf{69.3} \\
-MemLens-64k & 125 & 46.8 & \textbf{52.6} & 65.5 & \textbf{67.4} \\
+\cML MemLens-32k & 65 & 47.0 & \textbf{51.3} & 68.2 & \textbf{69.3} \\
+\cML MemLens-64k & 125 & 46.8 & \textbf{52.6} & 65.5 & \textbf{67.4} \\
 \midrule
-MemEye & 126 & 49.3 & \textbf{54.3} & 76.4 & \textbf{79.3} \\
-MemEye, enlarged & 1,171 & 48.8 & \textbf{51.3} & 70.5 & \textbf{77.1} \\
-MemEye, enlarged & 4,088 & 48.2 & \textbf{51.2} & 74.7 & \textbf{79.5} \\
+\cME MemEye & 126 & 49.3 & \textbf{54.3} & 76.4 & \textbf{79.3} \\
+\cME \quad enlarged & 1,171 & 48.8 & \textbf{51.3} & 70.5 & \textbf{77.1} \\
+\cME \quad enlarged & 4,088 & 48.2 & \textbf{51.2} & 74.7 & \textbf{79.5} \\
 \bottomrule
-\end{tabular}}
-\caption{\textbf{Longer histories.} Accuracy (\%) and mean rounds per history. The two MemLens rows use the same 466 test questions. The MemEye histories are enlarged with image chats of other users; the 371 questions and their evidence are unchanged, and \vgs{} reads the whole index on its standard path.}
+\end{tabularx}
+\caption{\textbf{Longer histories.} Accuracy (\%) of RAG@40 and \vgs{}, and mean rounds per history. The two MemLens rows use the same 466 test questions. The MemEye histories are enlarged with image chats of other users; the 371 questions and their evidence are unchanged, and \vgs{} reads the whole index on its standard path.}
 \label{tab:long}
 \end{table}

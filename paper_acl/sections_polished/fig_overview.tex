@@ -1,99 +1,170 @@
-% Figure 2: overview of Visibility-Gated Set Reading (TikZ, 16 cm wide; included by sections_polished/01_intro.tex)
-% Two stores (raw memory, global memory index); the selector reads only the index; the reader reads only raw rounds;
-% the selected rounds pass through the visibility gate on both paths.
-\begin{tikzpicture}[yscale=1.13,
-  font=\fontsize{6.9}{8.2}\selectfont, >={Stealth[length=1.8mm,width=1.5mm]},
-  panel/.style={rounded corners=3pt, line width=0.6pt},
-  title/.style={font=\fontsize{8.1}{9.5}\selectfont\bfseries, anchor=west, inner sep=0pt},
-  num/.style={circle, fill=black!78, text=white, font=\fontsize{5.6}{6}\selectfont\bfseries, inner sep=0pt, minimum size=8pt},
-  body/.style={align=left, text width=#1, inner sep=0pt, anchor=north west},
-  arr/.style={->, line width=0.8pt, draw=black!70},
-  chip/.style={rounded corners=1.2pt, draw=gold!70!black, fill=gold!35, font=\ttfamily\fontsize{5.2}{6}\selectfont, inner sep=1.4pt},
-  idx/.style={font=\ttfamily\fontsize{4.6}{5.4}\selectfont, anchor=west, inner sep=0pt, text=black!85},
-  note/.style={font=\fontsize{6.0}{7.0}\selectfont\itshape, text=black!62},
+% Figure 2: overview of Visibility-Gated Set Reading (TikZ, 16 cm wide; included by sections_polished/01_intro.tex).
+% Two stores (raw memory, Global Memory Index); the selector reads only the index; the reader reads only original rounds;
+% the selected rounds pass through the Index Visibility Gate on both paths.
+% Colours follow the data figures: blue = similarity retrieval, vermillion / orange = the two modules of VGS, green = found,
+% grey = what every method shares (raw memory, reader).
+\begin{tikzpicture}[yscale=1.0,
+  font=\sffamily\fontsize{6.8}{8.0}\selectfont, >={Stealth[length=1.9mm,width=1.5mm]},
+  panel/.style={rounded corners=4pt, line width=0.6pt},
+  ttl/.style={font=\sffamily\bfseries\fontsize{7.8}{9}\selectfont, anchor=west, inner sep=0pt},
+  sub/.style={font=\sffamily\fontsize{6.2}{7.2}\selectfont, text=black!60, anchor=west, inner sep=0pt},
+  num/.style={circle, fill=#1, text=white, font=\sffamily\bfseries\fontsize{6.4}{7}\selectfont, inner sep=0pt, minimum size=9.5pt},
+  arr/.style={->, line width=0.8pt, draw=black!65},
+  idx/.style={font=\ttfamily\fontsize{6.0}{6.8}\selectfont, anchor=west, inner sep=0pt},
+  chip/.style={rounded corners=1.5pt, font=\ttfamily\fontsize{5.6}{6.4}\selectfont, inner sep=1.6pt, minimum width=0.5cm, line width=0.4pt},
+  card/.style={rounded corners=2.5pt, draw=black!30, fill=white, line width=0.45pt},
+  every node/.append style={execute at begin node={\hyphenpenalty10000\relax\exhyphenpenalty10000\relax}},
+  % ------------------------------------------------------------------ small icons
+  pics/robot/.style={code={
+    \draw[line width=0.55pt, draw=#1!85!black, fill=#1!16, rounded corners=2.2pt] (-0.30,-0.24) rectangle (0.30,0.24);
+    \draw[line width=0.55pt, draw=#1!85!black, fill=#1!16, rounded corners=0.8pt] (-0.37,-0.07) rectangle (-0.30,0.09);
+    \draw[line width=0.55pt, draw=#1!85!black, fill=#1!16, rounded corners=0.8pt] (0.30,-0.07) rectangle (0.37,0.09);
+    \draw[line width=0.55pt, draw=#1!85!black] (0,0.24) -- (0,0.35);
+    \fill[#1!85!black] (0,0.38) circle (0.04);
+    \fill[#1!85!black] (-0.13,0.04) circle (0.058); \fill[#1!85!black] (0.13,0.04) circle (0.058);
+    \fill[white] (-0.112,0.058) circle (0.02); \fill[white] (0.148,0.058) circle (0.02);
+    \draw[line width=0.55pt, draw=#1!85!black, line cap=round] (-0.085,-0.10) arc (205:335:0.094);
+  }},
+  pics/lens/.style={code={
+    \draw[line width=1.1pt, draw=black!70, line cap=round] (0.085,-0.085) -- (0.20,-0.20);
+    \draw[line width=0.7pt, draw=black!70, fill=white] (0,0) circle (0.115);
+    \draw[line width=0.4pt, draw=black!30] (-0.05,0.03) arc (150:100:0.07);
+  }},
+  pics/glasses/.style={code={
+    \draw[line width=0.5pt, draw=black!75] (-0.13,0.04) circle (0.095) (0.13,0.04) circle (0.095) (-0.035,0.04) -- (0.035,0.04);
+  }},
+  pics/user/.style={code={
+    \fill[black!50] (0,0.15) circle (0.115);
+    \fill[black!50] (-0.21,-0.20) .. controls (-0.21,0.06) and (0.21,0.06) .. (0.21,-0.20) -- cycle;
+  }},
+  pics/receipt/.style={code={
+    \draw[line width=0.45pt, draw=#1, fill=white] (-0.17,0.24) -- (0.17,0.24) -- (0.17,-0.21) -- (0.113,-0.25) -- (0.057,-0.21) -- (0,-0.25) -- (-0.057,-0.21) -- (-0.113,-0.25) -- (-0.17,-0.21) -- cycle;
+    \draw[line width=0.4pt, draw=black!40] (-0.11,0.15) -- (0.11,0.15) (-0.11,0.07) -- (0.06,0.07) (-0.11,-0.01) -- (0.09,-0.01);
+    \draw[line width=0.8pt, draw=#1] (-0.11,-0.11) -- (0.11,-0.11);
+  }},
+  pics/chat/.style={code={
+    \draw[line width=0.45pt, draw=black!35, fill=black!6, rounded corners=1.6pt] (-0.19,-0.09) rectangle (0.19,0.19);
+    \fill[black!6] (-0.08,-0.085) -- (-0.12,-0.19) -- (0.0,-0.085) -- cycle;
+    \draw[line width=0.45pt, draw=black!35] (-0.08,-0.09) -- (-0.12,-0.19) -- (0.0,-0.09);
+    \draw[line width=0.4pt, draw=black!35] (-0.11,0.10) -- (0.11,0.10) (-0.11,0.02) -- (0.05,0.02);
+  }},
+  pics/note/.style={code={
+    \draw[line width=0.45pt, draw=black!50, fill=yellow!35] (-0.14,-0.17) -- (-0.14,0.17) -- (0.14,0.17) -- (0.14,-0.08) -- (0.05,-0.17) -- cycle;
+    \draw[line width=0.4pt, draw=black!45] (-0.08,0.08) -- (0.08,0.08) (-0.08,0.0) -- (0.08,0.0) (-0.08,-0.08) -- (0.02,-0.08);
+  }},
+  pics/tick/.style={code={\draw[line width=1.0pt, draw=#1, line cap=round, line join=round] (-0.07,0.0) -- (-0.02,-0.055) -- (0.08,0.07);}},
+  pics/cross/.style={code={\draw[line width=0.9pt, draw=#1, line cap=round] (-0.055,-0.055) -- (0.055,0.055) (-0.055,0.055) -- (0.055,-0.055);}},
 ]
-\colorlet{cMem}{blue!6}\colorlet{cMemD}{blue!50!black}
-\colorlet{cGate}{yellow!15}\colorlet{cGateD}{orange!60!black}
-\colorlet{cStd}{green!8}\colorlet{cStdD}{green!38!black}
-\colorlet{cRead}{violet!7}\colorlet{cReadD}{violet!55!black}
-% ---------------------------------------------------------------- phases
-\draw[black!40, line width=0.45pt] (0.05,6.02) -- (3.9,6.02);
-\node[note, fill=white, inner sep=1.5pt] at (1.97,6.02) {write time};
-\draw[black!40, line width=0.45pt] (4.35,6.02) -- (15.95,6.02);
-\node[note, fill=white, inner sep=1.5pt] at (10.15,6.02) {question time};
-\node[note, text=cStdD] at (8.05,5.62) {the selector reads only the index};
-\node[note, text=cReadD] at (14.07,5.62) {the reader reads only original rounds};
-% ---------------------------------------------------------------- raw memory and its index
-\draw[panel, draw=cMemD, fill=cMem] (0,0) rectangle (3.95,5.4);
-\node[title] at (0.22,5.13) {Raw memory};
-\foreach \y/\t in {4.58/{R37 \textperiodcentered{} 05-06 \textperiodcentered{} dinner at the market}, 4.10/{R12 \textperiodcentered{} 05-03 \textperiodcentered{} booked the hotel}} {
-  \draw[rounded corners=1.5pt, draw=black!40, fill=white] (0.22,\y-0.2) rectangle (3.73,\y+0.2);
-  \draw[draw=black!40, fill=blue!15] (0.3,\y-0.14) rectangle (0.62,\y+0.14);
-  \fill[blue!45] (0.32,\y-0.12) -- (0.43,\y+0.02) -- (0.51,\y-0.05) -- (0.6,\y+0.07) -- (0.6,\y-0.12) -- cycle;
-  \fill[yellow!70!orange] (0.55,\y+0.09) circle (0.028);
-  \node[idx] at (0.7,\y+0.07) {\t};
-  \fill[black!16] (0.7,\y-0.11) rectangle (3.5,\y-0.06);
+\definecolor{cBlue}{HTML}{0072B2}
+\definecolor{cVerm}{HTML}{D55E00}
+\definecolor{cOrng}{HTML}{E69F00}
+\definecolor{cGreen}{HTML}{009E73}
+\colorlet{cInk}{black!82}
+\colorlet{cSlate}{black!68}
+% ====================================================================== phase labels
+\draw[black!35, line width=0.45pt] (0.05,6.42) -- (4.0,6.42);
+\node[fill=white, inner sep=2pt, font=\sffamily\fontsize{6.2}{7}\selectfont, text=black!55] at (2.02,6.42) {WRITE TIME};
+\draw[black!35, line width=0.45pt] (4.4,6.42) -- (15.95,6.42);
+\node[fill=white, inner sep=2pt, font=\sffamily\fontsize{6.2}{7}\selectfont, text=black!55] at (10.2,6.42) {QUESTION TIME};
+% ====================================================================== raw memory
+\draw[panel, draw=black!35, fill=black!3] (0,3.72) rectangle (4.0,6.18);
+\node[ttl] at (0.2,5.92) {Raw memory};
+\node[sub] at (0.2,5.62) {rounds and images, stored unchanged};
+\foreach \x/\lab/\kind in {0.44/R12/r, 1.064/R20/c, 1.688/R37/r, 2.312/R44/c, 2.936/R58/r, 3.56/R61/r} {
+  \draw[card] (\x-0.27,4.06) rectangle (\x+0.27,5.36);
+  \pic at (\x,4.98) {chat};
+  \if\kind r \pic at (\x,4.48) {receipt=cOrng!85!black}; \fi
+  \node[font=\ttfamily\fontsize{5.4}{6}\selectfont, text=black!65] at (\x,3.90) {\lab};
 }
-\node[note] at (1.97,3.70) {rounds and images, kept unchanged};
-\draw[arr, draw=cMemD] (1.97,3.56) -- node[right, note, xshift=1pt] {one line per round} (1.97,3.24);
-\draw[rounded corners=2pt, draw=cMemD!75, fill=white, line width=0.5pt] (0.18,0.15) rectangle (3.77,3.16);
-\node[num] at (0.43,2.93) {1}; \node[title] at (0.60,2.93) {Global Memory Index};
-\foreach \y/\t in {
-  2.56/{R12 05-03 booked the hotel, Alfama},
-  2.36/{\hphantom{R12 05-03 }IMG: hotel invoice, 3 nights},
-  2.08/{R20 05-04 museums open on Monday?},
-  1.80/{R37 05-06 dinner at the market hall},
-  1.60/{\hphantom{R37 05-06 }IMG: restaurant bill},
-  1.32/{R44 05-07 tram 28 or a walking tour?},
-  1.04/{R58 05-09 the D9 summary card},
-  0.84/{\hphantom{R58 05-09 }IMG: day summary, receipt},
-  0.56/{R61 05-09 taxi to the airport},
-  0.36/{\hphantom{R61 05-09 }IMG: taxi receipt}} {
-  \node[idx] at (0.42,\y) {\t};
+% ====================================================================== (1) Global Memory Index
+\draw[panel, draw=cVerm!80!black, fill=cVerm!7] (0,0) rectangle (4.0,3.38);
+\node[num=cVerm] at (0.33,3.10) {1};
+\node[ttl] at (0.58,3.10) {Global Memory Index};
+\node[sub] at (0.2,2.80) {one short line per round};
+\draw[arr, draw=cVerm!80!black] (2.0,3.72) -- (2.0,3.40);
+\draw[card, draw=cVerm!45] (0.15,0.14) rectangle (3.85,2.62);
+\foreach \y/\id/\t in {2.42/R12/{booked the hotel, Alfama}, 1.94/R20/{museums open on Monday?}, 1.70/R37/{dinner at the market hall},
+                       1.22/R44/{tram 28 or a walking tour?}, 0.98/R58/{the D9 summary card}, 0.50/R61/{taxi to the airport}} {
+  \node[idx, text=cInk] at (0.26,\y) {\textbf{\id}\ \t};
 }
-\foreach \y in {2.46, 1.70, 0.94, 0.46} { \fill[gold!85!black] (0.3,\y) circle (0.04); }
-% ---------------------------------------------------------------- selection over the index
-\draw[panel, draw=cStdD, fill=cStd] (4.35,2.95) rectangle (11.75,5.4);
-\node[title] at (4.57,5.13) {Evidence selection over the index};
-\node[draw=black!50, fill=white, rounded corners=2.5pt, align=center, text width=2.2cm, inner sep=2.5pt,
-      font=\fontsize{6.2}{7.4}\selectfont\itshape] (Q) at (5.78,4.02) {How much did I spend on all receipts from my Lisbon trip?};
-\node[body=4.3cm] at (7.25,4.86) {A selector reads the index of the \emph{whole} history with the question and names the rounds to open.};
-\tikzset{gchip/.style={chip, draw=black!35, fill=black!8, text=black!55}}
-\node[anchor=west, font=\fontsize{5.8}{6.8}\selectfont] at (7.25,3.68) {cosine top-4};
-\node[chip] at (8.85,3.68) {R12}; \node[gchip] at (9.40,3.68) {R20}; \node[gchip] at (9.95,3.68) {R44}; \node[chip] at (10.50,3.68) {R37};
-\node[note, anchor=west] at (10.80,3.68) {2 of 4};
-\node[anchor=west, font=\fontsize{5.8}{6.8}\selectfont\bfseries] at (7.25,3.30) {selector};
-\node[chip] at (8.85,3.30) {R12}; \node[chip] at (9.40,3.30) {R37}; \node[chip] at (9.95,3.30) {R58}; \node[chip] at (10.50,3.30) {R61};
-\node[note, anchor=west, text=cStdD] at (10.80,3.30) {all 4};
-\draw[arr, draw=cMemD] (3.77,1.66) -- (4.16,1.66) |- (4.35,4.02);
-% ---------------------------------------------------------------- visibility gate
-\draw[panel, draw=cGateD, fill=cGate] (4.35,0) rectangle (11.75,2.55);
-\node[num] at (4.60,2.28) {2}; \node[title] at (4.77,2.28) {Index Visibility Gate};
-\node[body=2.45cm, font=\fontsize{6.0}{7.0}\selectfont, text=black!75] at (4.5,2.04) {$H(h)$: share of a history's content words that its index lines keep};
-\node[draw=cGateD, fill=white, diamond, aspect=1.7, inner sep=0.3pt, line width=0.6pt] (D) at (5.72,0.82) {$H(h)\ge\tau$\,?};
-\draw[rounded corners=2pt, draw=cGateD!70, fill=white] (7.50,1.50) rectangle (11.6,2.20);
-\node[body=3.9cm] at (7.6,2.10) {\textbf{Standard path.} Open the selected rounds.};
-\draw[rounded corners=2pt, draw=cGateD!70, fill=white] (7.50,0.15) rectangle (11.6,1.32);
-\node[body=3.9cm] at (7.6,1.23) {\textbf{Widened path.} Lightweight reader: longer index lines and notes on the selected rounds. Strong reader: also the 40 most similar rounds.};
-\draw[line width=0.8pt, draw=black!70] (D.east) -- (7.12,0.82);
-\draw[arr] (7.12,0.82) |- (7.50,1.85);
-\draw[arr] (7.12,0.82) |- (7.50,0.50);
-\node[font=\fontsize{5.6}{6}\selectfont, anchor=south west] at (7.13,1.87) {yes};
-\node[font=\fontsize{5.6}{6}\selectfont, anchor=north west] at (7.13,0.48) {no};
-\draw[arr] (9.55,2.95) -- node[right, note, xshift=1pt] {selected rounds} (9.55,2.55);
-% ---------------------------------------------------------------- reader
-\draw[panel, draw=cReadD, fill=cRead] (12.15,0) rectangle (16,5.4);
-\node[title] at (12.37,5.13) {Reader};
-\node[body=3.55cm] at (12.3,4.86) {Answers from the original text and images of the selected rounds.};
-\foreach \x/\lab in {12.42/R12, 13.32/R37, 14.22/R58, 15.12/R61} {
-  \draw[draw=black!40, fill=white, rounded corners=1pt] (\x,3.08) rectangle (\x+0.72,3.74);
-  \fill[blue!15] (\x+0.06,3.14) rectangle (\x+0.66,3.58);
-  \fill[blue!45] (\x+0.08,3.16) -- (\x+0.27,3.40) -- (\x+0.38,3.28) -- (\x+0.63,3.54) -- (\x+0.63,3.16) -- cycle;
-  \node[font=\ttfamily\fontsize{5.2}{6}\selectfont, text=black!70] at (\x+0.36,2.93) {\lab};
+\foreach \y/\t in {2.18/{hotel invoice, 3 nights}, 1.46/{restaurant bill}, 0.74/{day summary, receipt}, 0.26/{taxi receipt}} {
+  \node[idx, text=cVerm!78!black] at (0.74,\y) {img: \t};
 }
-\draw[rounded corners=2pt, draw=cReadD, fill=white, line width=0.6pt] (12.32,0.18) rectangle (15.83,2.30);
-\node[align=left, text width=3.3cm, inner sep=0pt] at (14.07,1.24) {\textbf{Answer} combines the hotel \mbox{invoice}, the restaurant bill, the receipt on the D9 summary card, and the taxi receipt.};
-\draw[arr] (14.07,2.76) -- (14.07,2.35);
-\draw[arr] (11.6,1.85) -- (12.15,1.85);
-\draw[arr] (11.6,0.72) -- (12.15,0.72);
+% ====================================================================== locate: the selector reads the whole index
+\draw[panel, draw=cVerm!80!black, fill=cVerm!7] (4.4,3.42) rectangle (11.75,6.18);
+\node[ttl] at (4.6,5.92) {Locate: a selector reads the whole index};
+% question
+\pic at (4.83,5.12) {user};
+\draw[card, draw=black!40] (5.16,4.72) rectangle (7.72,5.52);
+\fill[white] (5.17,5.20) -- (5.02,5.12) -- (5.17,5.04) -- cycle; \draw[line width=0.45pt, draw=black!40] (5.16,5.20) -- (5.02,5.12) -- (5.16,5.04);
+\node[align=left, text width=2.38cm, inner sep=0pt, font=\sffamily\itshape\fontsize{6.4}{7.5}\selectfont] at (6.44,5.12) {How much did I spend on all receipts from my Lisbon trip?};
+% selector
+\pic at (8.42,5.14) {robot=cVerm};
+\pic at (8.80,4.98) {lens};
+\node[font=\sffamily\bfseries\fontsize{6.4}{7}\selectfont, text=cVerm!85!black] at (8.42,4.72) {Selector};
+\draw[arr] (7.72,5.12) -- (8.00,5.12);
+\draw[arr, draw=cVerm!80!black, rounded corners=2pt] (4.0,1.4) -- (4.2,1.4) -- (4.2,4.27) -- (8.42,4.27) -- (8.42,4.50);
+\node[font=\sffamily\fontsize{6.0}{7}\selectfont, text=cVerm!85!black, anchor=south west, inner sep=1.5pt] at (4.5,4.27) {reads every index line, never the images};
+% what it opens, against similarity retrieval
+\draw[arr] (8.86,5.14) -- (9.16,5.14);
+\node[anchor=west, font=\sffamily\bfseries\fontsize{6.4}{7}\selectfont, text=cVerm!85!black, inner sep=0pt] at (9.26,5.56) {opens};
+\foreach \x/\lab in {9.52/R12, 10.10/R37, 10.68/R58, 11.26/R61} { \node[chip, draw=cVerm!80!black, fill=cVerm!18] at (\x,5.14) {\lab}; }
+\pic at (11.36,5.56) {tick=cGreen}; \node[anchor=east, font=\sffamily\fontsize{6.0}{7}\selectfont, text=cGreen!75!black, inner sep=0pt] at (11.24,5.56) {all 4 receipts};
+\node[anchor=west, font=\sffamily\fontsize{6.0}{7}\selectfont, text=cBlue!85!black, inner sep=0pt] at (4.6,3.84) {Similarity top-4 instead:};
+\node[chip, draw=cBlue!80!black, fill=cBlue!14] at (7.42,3.84) {R12};
+\node[chip, draw=black!30, fill=black!6, text=black!50] at (8.00,3.84) {R20};
+\node[chip, draw=black!30, fill=black!6, text=black!50] at (8.58,3.84) {R44};
+\node[chip, draw=cBlue!80!black, fill=cBlue!14] at (9.16,3.84) {R37};
+\pic at (9.66,3.84) {cross=black!55};
+\node[anchor=west, font=\sffamily\fontsize{6.0}{7}\selectfont, text=black!60, inner sep=0pt] at (9.82,3.84) {only 2 of the 4};
+% ====================================================================== (2) Index Visibility Gate
+\draw[panel, draw=cOrng!75!black, fill=cOrng!10] (4.4,0) rectangle (11.75,3.08);
+\node[num=cOrng!85!black] at (4.73,2.80) {2};
+\node[ttl] at (4.98,2.80) {Index Visibility Gate};
+% gauge
+\draw[line width=0.45pt, draw=black!40, fill=white, rounded corners=1.2pt] (4.62,1.86) rectangle (6.72,2.08);
+\fill[cOrng!70, rounded corners=1.2pt] (4.62,1.86) rectangle (5.80,2.08);
+\draw[line width=0.8pt, draw=cInk] (5.565,1.78) -- (5.565,2.16);
+\node[font=\sffamily\fontsize{6.0}{7}\selectfont, inner sep=0pt] at (5.565,2.31) {$\tau$};
+\node[font=\sffamily\fontsize{5.8}{6.6}\selectfont, text=black!60, anchor=north west, inner sep=0pt] at (4.62,1.79) {0};
+\node[font=\sffamily\fontsize{5.8}{6.6}\selectfont, text=black!60, anchor=north east, inner sep=0pt] at (6.72,1.79) {1};
+\node[font=\sffamily\fontsize{6.4}{7.4}\selectfont, anchor=west, inner sep=0pt] at (4.62,1.30) {index visibility $H(h)$};
+\node[sub, align=left, text width=2.15cm, anchor=north west] at (4.62,1.10) {share of a round's words that its index line keeps};
+% two lanes
+\draw[line width=0.8pt, draw=black!65] (6.72,1.97) -- (7.02,1.97);
+\draw[line width=0.8pt, draw=black!65] (7.02,0.92) -- (7.02,2.26);
+\draw[arr] (7.02,2.26) -- (7.58,2.26);
+\draw[arr] (7.02,0.92) -- (7.58,0.92);
+\node[font=\sffamily\fontsize{5.8}{6.6}\selectfont, anchor=south, inner sep=1.2pt] at (7.28,2.28) {$\ge\tau$};
+\node[font=\sffamily\fontsize{5.8}{6.6}\selectfont, anchor=north, inner sep=1.2pt] at (7.28,0.90) {$<\tau$};
+\draw[card, draw=cGreen!70!black] (7.58,1.94) rectangle (11.58,2.58);
+\pic at (7.84,2.26) {tick=cGreen};
+\node[align=left, text width=3.4cm, inner sep=0pt, anchor=west] at (8.06,2.26) {\textbf{Standard path}\\ open the selected rounds};
+\draw[card, draw=cOrng!80!black] (7.58,0.12) rectangle (11.58,1.74);
+\node[anchor=west, inner sep=0pt] at (7.72,1.54) {\textbf{Widened path}};
+\pic at (7.90,1.02) {note};
+\node[align=left, text width=3.35cm, inner sep=0pt, anchor=west] at (8.16,1.02) {lightweight reader: longer\\ index lines and notes};
+\node[chip, draw=cBlue!80!black, fill=cBlue!14, minimum width=0.34cm, inner sep=1.2pt] at (7.90,0.42) {+40};
+\node[align=left, text width=3.35cm, inner sep=0pt, anchor=west] at (8.16,0.42) {strong reader: also the 40\\ most similar rounds};
+\draw[arr] (9.4,3.42) -- node[right, font=\sffamily\fontsize{6.0}{7}\selectfont, text=black!60, xshift=1pt] {selected rounds} (9.4,3.08);
+% ====================================================================== reader
+\draw[panel, draw=black!35, fill=black!3] (12.15,0) rectangle (16.0,6.18);
+\node[ttl] at (12.35,5.92) {Read: original rounds};
+\node[sub] at (12.35,5.62) {the reader sees the images};
+\foreach \x/\lab in {12.66/R12, 13.60/R37, 14.54/R58, 15.48/R61} {
+  \draw[card, draw=cVerm!60] (\x-0.36,4.02) rectangle (\x+0.36,5.32);
+  \pic at (\x,4.94) {chat};
+  \pic at (\x,4.44) {receipt=cOrng!85!black};
+  \node[font=\ttfamily\fontsize{5.4}{6}\selectfont, text=black!65] at (\x,3.86) {\lab};
+}
+\draw[arr] (14.07,3.70) -- (14.07,3.36);
+\pic at (12.70,2.86) {robot=cSlate};
+\pic at (12.70,2.86) {glasses};
+\node[font=\sffamily\bfseries\fontsize{6.4}{7}\selectfont, text=black!70] at (12.70,2.44) {Reader};
+\draw[card, draw=black!40] (13.30,1.86) rectangle (15.82,3.28);
+\fill[white] (13.31,2.94) -- (13.14,2.86) -- (13.31,2.78) -- cycle; \draw[line width=0.45pt, draw=black!40] (13.30,2.94) -- (13.14,2.86) -- (13.30,2.78);
+\node[align=left, text width=2.32cm, inner sep=0pt] at (14.56,2.57) {\textbf{Answer}: the total\\ of the four receipts:\\ hotel, restaurant,\\ D9 card and taxi.};
+\draw[arr] (11.58,2.26) -- (12.15,2.26);
+\draw[arr] (11.58,0.92) -- (12.15,0.92);
+\node[align=left, text width=3.5cm, inner sep=0pt, anchor=north west, font=\sffamily\fontsize{6.2}{7.4}\selectfont, text=black!62] at (12.35,1.50) {Descriptions only help to \emph{locate} evidence. Answers come from the original text and images.};
 \end{tikzpicture}
