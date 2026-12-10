@@ -1,0 +1,7 @@
+split,n,condition,accuracy,source
+first_half,206,original_images_low_res,0.786,"REPORT.md section 4.2 (oracle|raw:low); notes/RESEARCH_LOG.md D5"
+first_half,206,detailed_descriptions,0.737,"REPORT.md section 4.2 (oracle|cap:dense); notes/RESEARCH_LOG.md D5"
+first_half,206,short_descriptions,0.358,"REPORT.md section 4.2 (oracle|cap:short); notes/RESEARCH_LOG.md D5"
+second_half,165,original_images_low_res,0.695,"REPORT.md section 4.6 (evidence given, LOW); notes/RESEARCH_LOG.md D7"
+second_half,165,detailed_descriptions,0.724,"notes/RESEARCH_LOG.md D7 (H4: oracle|cap:dense)"
+second_half,165,short_descriptions,0.459,"notes/RESEARCH_LOG.md D7 (H4: oracle|cap:short)"

@@ -130,6 +130,17 @@ judge score + reason, token usage (prompt / cached / image / output / thinking).
   numbers copied from `results/TABLES_P2.md`, whose phase-2 strong-reader MemEye files (RAG@40 = 0.741, Tables 5
   and 8) were later overwritten by the phase-6 run (0.749, Table 1).
 
+Since the narrative revision of 2026-12-10 (two limitations, two modules; see AGENTS.md, phase 23) the five data figures of
+`main_polished.tex` come from one script, `scripts/p23_figures.py [fig1|access|gate|diag|cost|all]`, which reads only the
+summary files tracked in `results/p16/` and `paper_acl/figure_sources/rag_motivation/` and writes
+`paper_acl/figures_polished/{rag_motivation,vgs_access,vgs_gate,diag,cost_panels}.pdf` plus `figures_manifest.json`.
+The text bars of Fig. 1b come from `scripts/p23_text_ranks.py --memdelta <Mem-Delta checkout>` (no API calls; it needs that
+project's LoCoMo / LongMemEval-S files and cached embeddings) and are stored in `figure_sources/rag_motivation/text_evidence_rank.csv`.
+The rows below describe the generators of the previous version (`problem.pdf`, `story_gate.pdf`, `cost.pdf` and
+`app_baselines.pdf` are no longer included by the paper). Accuracies in the polished tables are now percentages; the
+generators still write fractions, so convert when copying regenerated numbers. Without `tools/tectonic`, build with
+`pdflatex main_polished && bibtex main_polished && pdflatex main_polished && pdflatex main_polished` in `paper_acl/`.
+
 | Paper item | Script |
 |---|---|
 | Fig. 1 (RAG vs full context) | `paper_acl/figure_sources/rag_motivation/make_figure.py` (RAG@30 runs: `results/rag30_20261111/`) |

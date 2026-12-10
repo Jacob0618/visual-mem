@@ -1,0 +1,47 @@
+{
+ "cost_panels": {
+  "height_in": 3.05,
+  "inputs": [
+   "results/p16/main_cells.json (acc, usd)"
+  ],
+  "note": "cost axis is logarithmic; accuracy axes differ between panels; cost includes memory construction and caches",
+  "width_in": 6.3
+ },
+ "diag": {
+  "height_in": 1.72,
+  "inputs": [
+   "results/p16/paper_stats.json (story.rag_complete, story.rag_incomplete)",
+   "results/p16/set_analysis_rows_v2.json",
+   "results/p16/select_eval_compact_std.json",
+   "panel (c): values of the paper's appendix (MemEye full context, strong reader; VisualMem annotated evidence, lightweight reader; Mem-Gallery fixed half, full context, strong reader)"
+  ],
+  "note": "(a) lightweight reader; (b) MemEye, 371 questions; (c) conditions differ by benchmark, see the appendix",
+  "width_in": 6.3
+ },
+ "rag_motivation": {
+  "height_in": 3.12,
+  "inputs": [
+   "paper_acl/figure_sources/rag_motivation/rag_accuracy.csv",
+   "paper_acl/figure_sources/rag_motivation/text_evidence_rank.csv (scripts/p23_text_ranks.py; multimodal rows from results/p16/ranks_*.json)",
+   "paper_acl/figure_sources/rag_motivation/representation_memeye.csv"
+  ],
+  "note": "(a) accuracy axis starts at 60 (break marked); (b) share of evidence rounds ranked beyond the budget of (a): 50 rounds (100 turns) on LoCoMo, 30 rounds elsewhere; (c) pools the two MemEye halves by question count: original_images_low_res=74.55, detailed_descriptions=73.12, short_descriptions=40.29",
+  "width_in": 3.03
+ },
+ "vgs_access": {
+  "height_in": 1.74,
+  "inputs": [
+   "results/p16/paper_stats.json (story.vgs_opens, story.*complete)"
+  ],
+  "note": "lightweight reader; (a) share of evidence rounds in each similarity-rank bucket that VGS opens",
+  "width_in": 3.03
+ },
+ "vgs_gate": {
+  "height_in": 1.8,
+  "inputs": [
+   "results/p16/paper_stats.json (lite.std, lite.wid, lite.share_std, calibration.lite)"
+  ],
+  "note": "lightweight reader; (b) one point per history, per quintile of histories on MemLens; marker area grows with the number of questions",
+  "width_in": 3.03
+ }
+}

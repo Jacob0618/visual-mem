@@ -1,0 +1,366 @@
+"""Phase 23 figures for paper_acl/main_polished.tex. No API calls.
+
+    python scripts/p23_figures.py [fig1|access|gate|diag|cost|all]
+
+Inputs are summary files tracked in the repository:
+    paper_acl/figure_sources/rag_motivation/rag_accuracy.csv            Fig. 1a (RAG and full context)
+    paper_acl/figure_sources/rag_motivation/text_evidence_rank.csv      Fig. 1b (evidence outside RAG's budget; p23_text_ranks.py)
+    paper_acl/figure_sources/rag_motivation/representation_memeye.csv   Fig. 1c (images vs descriptions)
+    results/p16/paper_stats.json                                        ranks, missed evidence, paths, visibility
+    results/p16/set_analysis_rows_v2.json, select_eval_compact_std.json evidence completeness by evidence count
+    results/p16/main_cells.json                                         accuracy and cost of every method
+Outputs go to paper_acl/figures_polished/ as PDF (vector, Type 42 fonts) plus a PNG preview, together with
+figures_manifest.json (sizes, inputs, notes).
+
+Conventions (scientific-visualization skill of K-Dense scientific-agent-skills, and the palette validator of the
+dataviz skill): exact physical size (ACL column 3.03 in, text width 6.30 in), constrained layout, no tight bounding
+box, bars from a zero baseline (Fig. 1a keeps the 60-100 axis the paper already used and marks the break),
+Okabe-Ito colours with a second encoding (hatching at 45 degrees, marker shape, direct labels), text in ink colours.
+    blue #0072B2       RAG / similarity retrieval            vermillion #D55E00   VGS
+    hatched white      what RAG does not reach or loses      grey                 memory systems
+"""
+import csv
+import json
+import sys
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
+from matplotlib.patches import Patch  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "paper_acl/figures_polished"
+SRC = ROOT / "paper_acl/figure_sources/rag_motivation"
+P16 = ROOT / "results/p16"
+
+COL_W, TEXT_W = 3.03, 6.30                      # inches
+INK, INK2, GRID = "#191919", "#555555", "#e3e3e3"
+BLUE, BLUE_L = "#0072B2", "#56B4E9"             # ordinal pair, validated (--ordinal)
+VERM, VERM_L = "#D55E00", "#F0A46B"             # ordinal pair, validated (--ordinal)
+GREEN, PURPLE = "#009E73", "#CC79A7"
+GREY, GREY_L = "#8c8c8c", "#c9c9c9"
+HATCH = "/////"
+STYLE = {
+    "font.family": "serif", "font.serif": ["Times New Roman", "Times", "Nimbus Roman", "DejaVu Serif"],
+    "mathtext.fontset": "stix", "font.size": 7.0, "axes.titlesize": 7.2, "axes.labelsize": 6.8,
+    "xtick.labelsize": 6.4, "ytick.labelsize": 6.4, "legend.fontsize": 6.0, "axes.linewidth": 0.6,
+    "axes.edgecolor": INK, "axes.labelcolor": INK, "text.color": INK, "xtick.color": INK, "ytick.color": INK,
+    "xtick.major.width": 0.6, "ytick.major.width": 0.6, "xtick.major.size": 2.2, "ytick.major.size": 2.2,
+    "axes.spines.top": False, "axes.spines.right": False, "axes.axisbelow": True, "axes.titlepad": 3.5,
+    "hatch.linewidth": 0.55, "lines.linewidth": 1.2, "lines.markersize": 3.6, "legend.frameon": False,
+    "figure.facecolor": "white", "savefig.facecolor": "white", "savefig.transparent": False,
+    "pdf.fonttype": 42, "ps.fonttype": 42,
+}
+BENCH = ["memeye", "memlens", "visualmem", "camroll"]
+SHORT = {"memeye": "ME", "memlens": "ML", "visualmem": "VM", "camroll": "CR"}
+NAME = {"memeye": "MemEye", "memlens": "MemLens", "visualmem": "VisualMem", "camroll": "CamRoll"}
+MANIFEST = {}
+
+
+def stats():
+    return json.load(open(P16 / "paper_stats.json"))
+
+
+def lost(ax, x, bottom, height, width, horizontal=False):
+    """Hatched white segment: the part that RAG or a summary does not deliver."""
+    kw = dict(facecolor="white", edgecolor=INK2, hatch=HATCH, linewidth=0.5, zorder=2)
+    if horizontal:
+        return ax.barh(x, height, width, left=bottom, **kw)
+    return ax.bar(x, height, width, bottom=bottom, **kw)
+
+
+def ygrid(ax):
+    ax.yaxis.grid(True, color=GRID, linewidth=0.5)
+    ax.tick_params(axis="x", length=0)
+
+
+def save(fig, name, width, height, inputs, note):
+    OUT.mkdir(parents=True, exist_ok=True)
+    fig.savefig(OUT / f"{name}.pdf")                         # exact page size: no bbox_inches="tight"
+    fig.savefig(OUT / f"{name}.png", dpi=300)
+    plt.close(fig)
+    MANIFEST[name] = {"width_in": width, "height_in": height, "inputs": inputs, "note": note}
+    print("wrote", name, f"{width:.2f} x {height:.2f} in")
+
+
+# ------------------------------------------------------------------------------------------- Figure 1
+def fig1():
+    rows = list(csv.DictReader((SRC / "rag_accuracy.csv").open()))
+    rag = np.array([100 * float(r["rag_accuracy"]) for r in rows])
+    full = np.array([100 * float(r["full_context_accuracy"]) for r in rows])
+    names = ["LoCoMo", "LongMemEval-S", "MemEye", "MemLens", "VisualMem"]
+    rep = list(csv.DictReader((SRC / "representation_memeye.csv").open()))
+    pooled = {}
+    for cond in ("original_images_low_res", "detailed_descriptions", "short_descriptions"):
+        rr = [r for r in rep if r["condition"] == cond]
+        pooled[cond] = 100 * sum(float(r["accuracy"]) * int(r["n"]) for r in rr) / sum(int(r["n"]) for r in rr)
+
+    W, H = COL_W, 3.12
+    fig = plt.figure(figsize=(W, H), layout="constrained")
+    axd = fig.subplot_mosaic([["a", "a"], ["b", "c"]], height_ratios=[1.0, 0.95], width_ratios=[1.0, 1.12])
+    fig.get_layout_engine().set(w_pad=0.03, h_pad=0.045, wspace=0.04, hspace=0.06)
+
+    # (a) RAG accuracy and the gap to full-context reading
+    ax = axd["a"]
+    x = np.array([0.0, 1.25, 2.75, 3.75, 4.75])
+    w = 0.62
+    ax.axvspan(-0.55, 1.80, color="#f1f1f1", lw=0, zorder=0)
+    ax.axvspan(2.20, 5.30, color="#f1f1f1", lw=0, zorder=0)
+    for xi, r, f in zip(x, rag, full):
+        ax.bar(xi, r, w, color=BLUE, zorder=2)
+        lost(ax, xi, r, f - r, w)
+        ax.text(xi, r - 1.0, f"{r:.1f}", ha="center", va="top", color="white", fontsize=6.4, fontweight="bold", zorder=4)
+        ax.text(xi, f + 0.6, f"+{f - r:.1f}", ha="center", va="bottom", fontsize=6.6, fontweight="bold", zorder=4)
+    ax.set_xlim(-0.55, 5.30)
+    ax.set_ylim(60, 107)
+    ax.set_yticks([60, 70, 80, 90, 100])
+    ax.set_ylabel("Accuracy (%)")
+    ax.set_xticks(x, names, fontsize=6.3)
+    ax.tick_params(axis="x", length=0, pad=2.5)
+    ax.text(0.625, 105.6, "Text memory", ha="center", va="center", fontsize=6.8, fontweight="bold")
+    ax.text(3.75, 105.6, "Multimodal memory", ha="center", va="center", fontsize=6.8, fontweight="bold")
+    # axis break: the accuracy axis starts at 60
+    for dy in (0.045, 0.085):
+        ax.plot([-0.022, 0.022], [dy - 0.018, dy + 0.018], transform=ax.transAxes, color=INK, linewidth=0.6, clip_on=False, zorder=5)
+    ax.set_title("(a) RAG and full-context reading")
+    ax.legend(handles=[Patch(facecolor=BLUE, label="RAG"),
+                       Patch(facecolor="white", edgecolor=INK2, hatch=HATCH, linewidth=0.5, label="gap to full context (points)")],
+              loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=2, handlelength=1.5, handleheight=0.8,
+              columnspacing=1.4, handletextpad=0.45, borderaxespad=0.0)
+
+    # (b) evidence rounds outside the rounds that RAG reads in (a): same five benchmarks, same budgets
+    ax = axd["b"]
+    tr = {r["benchmark"]: r for r in csv.DictReader((SRC / "text_evidence_rank.csv").open())}
+    miss = [float(tr["LoCoMo"]["beyond50_pct"]), float(tr["LongMemEval-S"]["beyond30_pct"]), float(tr["MemEye"]["beyond30_pct"]),
+            float(tr["MemLens-32k"]["beyond30_pct"]), float(tr["VisualMem"]["beyond30_pct"])]
+    yb = np.array([4.25, 3.25, 2.0, 1.0, 0.0])
+    ax.axhspan(2.72, 4.80, color="#f1f1f1", lw=0, zorder=0)
+    ax.axhspan(-0.55, 2.53, color="#f1f1f1", lw=0, zorder=0)
+    for y, v in zip(yb, miss):
+        lost(ax, y, 0, v, 0.60, horizontal=True)
+        ax.text(v + 1.6, y, f"{v:.1f}", ha="left", va="center", fontsize=6.4, fontweight="bold", zorder=4)
+    ax.set_yticks(yb, names, fontsize=6.0)
+    ax.set_xlim(0, 74)
+    ax.set_xticks([0, 20, 40, 60])
+    ax.set_xlabel("Evidence rounds (%)", labelpad=1.5)
+    ax.set_ylim(-0.55, 4.80)
+    ax.tick_params(axis="y", length=0, pad=2.5)
+    ax.text(72.5, 3.75, "text", ha="right", va="center", fontsize=6.0, fontstyle="italic", color=INK2)
+    ax.text(72.5, 1.50, "multimodal", ha="right", va="center", fontsize=6.0, fontstyle="italic", color=INK2)
+    ax.set_title("(b) Evidence that RAG misses")
+
+    # (c) reading the annotated evidence as images or as descriptions (MemEye)
+    ax = axd["c"]
+    labels = ["original\nimages", "detailed\ndescriptions", "short\ndescriptions"]
+    vals = [pooled["original_images_low_res"], pooled["detailed_descriptions"], pooled["short_descriptions"]]
+    yy = np.array([2, 1, 0])
+    ref = vals[0]
+    for y, v in zip(yy, vals):
+        ax.barh(y, v, 0.60, color=BLUE, zorder=2)
+        if ref - v > 0.05:
+            lost(ax, y, v, ref - v, 0.60, horizontal=True)
+        ax.text(v - 1.5, y, f"{v:.1f}", ha="right", va="center", color="white", fontsize=6.4, fontweight="bold", zorder=4)
+    ax.text((vals[2] + ref) / 2, 0, f"−{ref - vals[2]:.1f}", ha="center", va="center", fontsize=6.4, fontweight="bold", zorder=4,
+            bbox=dict(boxstyle="round,pad=0.12", facecolor="white", edgecolor="none"))
+    ax.set_yticks(yy, labels, fontsize=6.0)
+    ax.set_xlim(0, 82)
+    ax.set_xticks([0, 20, 40, 60, 80])
+    ax.set_xlabel("Accuracy on MemEye (%)", labelpad=1.5)
+    ax.set_ylim(-0.55, 2.55)
+    ax.tick_params(axis="y", length=0, pad=2.5)
+    ax.set_title("(c) Images or descriptions")
+    save(fig, "rag_motivation", W, H,
+         ["paper_acl/figure_sources/rag_motivation/rag_accuracy.csv",
+          "paper_acl/figure_sources/rag_motivation/text_evidence_rank.csv (scripts/p23_text_ranks.py; multimodal rows from results/p16/ranks_*.json)",
+          "paper_acl/figure_sources/rag_motivation/representation_memeye.csv"],
+         "(a) accuracy axis starts at 60 (break marked); (b) share of evidence rounds ranked beyond the budget of (a): 50 rounds "
+         "(100 turns) on LoCoMo, 30 rounds elsewhere; (c) pools the two MemEye halves by question count: "
+         + ", ".join(f"{k}={v:.2f}" for k, v in pooled.items()))
+
+
+# ------------------------------------------------------------------------------------------- Figure: access
+def fig_access():
+    S = stats()
+    W, H = COL_W, 1.74
+    fig, (a, b) = plt.subplots(1, 2, figsize=(W, H), layout="constrained", gridspec_kw={"width_ratios": [1.12, 1.0]})
+    fig.get_layout_engine().set(w_pad=0.03, h_pad=0.03, wspace=0.05)
+    x = np.arange(len(BENCH))
+    op = np.array([[100 * v for v in S[b_]["story"]["vgs_opens"]] for b_ in BENCH])      # top 10, 11-40, beyond 40
+    a.bar(x - 0.27, op[:, 0], 0.25, color=BLUE, zorder=2)
+    a.bar(x, op[:, 1], 0.25, color=BLUE_L, zorder=2)
+    a.bar(x + 0.27, op[:, 2], 0.25, facecolor="white", edgecolor=INK2, hatch=HATCH, linewidth=0.5, zorder=2)
+    for xi, v in zip(x, op[:, 2]):
+        a.text(xi + 0.27, v + 2.0, f"{v:.0f}", ha="center", va="bottom", fontsize=6.0, fontweight="bold")
+    a.set_xticks(x, [SHORT[b_] for b_ in BENCH]); ygrid(a)
+    a.set_ylim(0, 108); a.set_yticks([0, 25, 50, 75, 100]); a.set_ylabel("Opened by VGS (%)")
+    a.set_title("(a) Evidence by similarity rank")
+    a.legend(handles=[Patch(facecolor=BLUE, label="top 10"), Patch(facecolor=BLUE_L, label="11–40"),
+                      Patch(facecolor="white", edgecolor=INK2, hatch=HATCH, linewidth=0.5, label="beyond 40")],
+             loc="upper center", bbox_to_anchor=(0.42, -0.16), ncol=3, fontsize=5.8, handlelength=0.95, handleheight=0.75,
+             columnspacing=0.55, handletextpad=0.3, borderaxespad=0.0)
+    miss = np.array([100 * (S[b_]["story"]["vgs_on_rag_incomplete"] - S[b_]["story"]["rag_incomplete"]) for b_ in BENCH])
+    comp = np.array([100 * (S[b_]["story"]["vgs_on_rag_complete"] - S[b_]["story"]["rag_complete"]) for b_ in BENCH])
+    b.bar(x - 0.19, miss, 0.36, color=VERM, zorder=2)
+    b.bar(x + 0.19, comp, 0.36, color=VERM_L, zorder=2)
+    for xi, v in zip(x, miss):
+        b.text(xi - 0.19, v + 0.5, f"{v:.1f}", ha="center", va="bottom", fontsize=6.0, fontweight="bold")
+    b.axhline(0, color=INK, linewidth=0.6)
+    b.set_xticks(x, [SHORT[b_] for b_ in BENCH]); ygrid(b)
+    b.set_ylim(0, 26); b.set_yticks([0, 5, 10, 15, 20, 25]); b.set_ylabel("VGS − RAG@40 (points)")
+    b.set_title("(b) Gain by question group")
+    b.legend(handles=[Patch(facecolor=VERM, label="RAG@40 misses evidence"), Patch(facecolor=VERM_L, label="RAG@40 has all of it")],
+             loc="upper center", bbox_to_anchor=(0.40, -0.16), ncol=1, fontsize=5.8, handlelength=0.95, handleheight=0.75,
+             labelspacing=0.25, handletextpad=0.35, borderaxespad=0.0)
+    save(fig, "vgs_access", W, H, ["results/p16/paper_stats.json (story.vgs_opens, story.*complete)"],
+         "lightweight reader; (a) share of evidence rounds in each similarity-rank bucket that VGS opens")
+
+
+# ------------------------------------------------------------------------------------------- Figure: gate
+def fig_gate():
+    S = stats()
+    W, H = COL_W, 1.80
+    fig, (a, b) = plt.subplots(1, 2, figsize=(W, H), layout="constrained", gridspec_kw={"width_ratios": [1.0, 1.0]})
+    fig.get_layout_engine().set(w_pad=0.03, h_pad=0.03, wspace=0.05)
+    x = np.arange(len(BENCH))
+    std = np.array([100 * (S[b_]["lite"]["std"] - S[b_]["lite"]["rag"]) for b_ in BENCH])
+    wid = np.array([100 * (S[b_]["lite"]["wid"] - S[b_]["lite"]["rag"]) for b_ in BENCH])
+    gate_std = [S[b_]["lite"]["share_std"] > 0.5 for b_ in BENCH]
+    a.bar(x - 0.19, std, 0.36, color=VERM_L, zorder=2)
+    a.bar(x + 0.19, wid, 0.36, color=VERM, zorder=2)
+    for xi, s_, w_, g in zip(x, std, wid, gate_std):
+        xv, v = (xi - 0.19, s_) if g else (xi + 0.19, w_)
+        a.plot([xv], [max(v, 0) + 1.3], marker="v", color=INK, markersize=3.6, linestyle="", zorder=4)
+    a.axhline(0, color=INK, linewidth=0.6)
+    a.set_xticks(x, [SHORT[b_] for b_ in BENCH]); ygrid(a)
+    a.set_ylim(-4, 16.5); a.set_yticks([0, 5, 10, 15]); a.set_ylabel("Accuracy − RAG@40 (points)")
+    a.set_title("(a) Fixed path and IVG")
+    a.legend(handles=[Patch(facecolor=VERM_L, label="standard path"), Patch(facecolor=VERM, label="widened path"),
+                      Line2D([], [], marker="v", color=INK, markersize=3.6, linestyle="", label="chosen by IVG")],
+             loc="upper center", bbox_to_anchor=(0.40, -0.15), ncol=2, fontsize=5.8, handlelength=0.95, handleheight=0.75,
+             columnspacing=0.6, labelspacing=0.25, handletextpad=0.35, borderaxespad=0.0)
+    mk = {"memeye": ("o", BLUE), "memlens": ("s", VERM), "visualmem": ("^", GREEN), "camroll": ("D", PURPLE)}
+    for b_ in BENCH:
+        pts = S[b_]["calibration"]["lite"]
+        m, c = mk[b_]
+        b.scatter([p[0] for p in pts], [100 * p[2] for p in pts], s=[max(7.0, p[1] / 4.5) for p in pts], marker=m,
+                  color=c, edgecolor="white", linewidth=0.4, zorder=3)
+    b.axhline(0, color=INK, linewidth=0.6)
+    b.axvline(0.45, color=INK2, linewidth=0.7, linestyle=(0, (1.2, 1.6)))
+    b.text(0.46, 13.2, r"$\tau$", ha="left", va="top", fontsize=6.6)
+    for lab, xx, yy in (("ML", 0.275, 11.4), ("VM", 0.40, -7.0), ("ME", 0.70, 6.3), ("CR", 0.955, -10.6)):
+        b.text(xx, yy, lab, ha="center", va="center", fontsize=6.0)
+    b.set_xlim(0.15, 1.05); b.set_xticks([0.2, 0.4, 0.6, 0.8, 1.0]); b.set_xlabel("History visibility $H(h)$", labelpad=1.5)
+    b.set_ylim(-16, 14); b.set_yticks([-15, -10, -5, 0, 5, 10]); b.set_ylabel("Widened − standard (points)")
+    b.yaxis.grid(True, color=GRID, linewidth=0.5)
+    b.set_title("(b) Visibility and widening")
+    save(fig, "vgs_gate", W, H, ["results/p16/paper_stats.json (lite.std, lite.wid, lite.share_std, calibration.lite)"],
+         "lightweight reader; (b) one point per history, per quintile of histories on MemLens; marker area grows with the number of questions")
+
+
+# ------------------------------------------------------------------------------------------- Figure: diagnosis details
+def fig_diag():
+    S = stats()
+    W, H = TEXT_W, 1.72
+    fig, (a, b, c) = plt.subplots(1, 3, figsize=(W, H), layout="constrained", gridspec_kw={"width_ratios": [1.0, 1.05, 0.9]})
+    fig.get_layout_engine().set(w_pad=0.04, h_pad=0.03, wspace=0.06)
+    x = np.arange(len(BENCH))
+    comp = np.array([100 * S[b_]["story"]["rag_complete"] for b_ in BENCH])
+    miss = np.array([100 * S[b_]["story"]["rag_incomplete"] for b_ in BENCH])
+    a.bar(x - 0.19, comp, 0.36, color=BLUE, zorder=2)
+    a.bar(x + 0.19, miss, 0.36, color=BLUE_L, zorder=2)
+    for xi, v, m in zip(x, comp, miss):
+        a.text(xi - 0.19, v + 1.2, f"{v:.0f}", ha="center", va="bottom", fontsize=6.0)
+        a.text(xi + 0.19, m + 1.2, f"{m:.0f}", ha="center", va="bottom", fontsize=6.0)
+    a.set_xticks(x, [SHORT[b_] for b_ in BENCH]); ygrid(a)
+    a.set_ylim(0, 92); a.set_yticks([0, 20, 40, 60, 80]); a.set_ylabel("RAG@40 accuracy (%)")
+    a.set_title("(a) Accuracy when evidence is missed")
+    a.legend(handles=[Patch(facecolor=BLUE, label="all evidence retrieved"), Patch(facecolor=BLUE_L, label="evidence missed")],
+             loc="upper center", bbox_to_anchor=(0.45, -0.15), ncol=2, handlelength=0.95, handleheight=0.75, columnspacing=0.9,
+             handletextpad=0.35, borderaxespad=0.0)
+    rows = json.load(open(P16 / "set_analysis_rows_v2.json"))
+    qss = {r["qid"]: r for r in json.load(open(P16 / "select_eval_compact_std.json"))["per_q"]}
+    bins = [(1, 1, "1"), (2, 3, "2–3"), (4, 5, "4–5"), (6, 99, "≥6")]
+    nb = [sum(lo <= r["g"] <= hi for r in rows) for lo, hi, _ in bins]
+    mean = lambda f: [100 * float(np.mean([f(r) for r in rows if lo <= r["g"] <= hi])) for lo, hi, _ in bins]  # noqa: E731
+    xk = np.arange(len(bins))
+    for lab, f, col, m, ls in (("cosine top-10", lambda r: r["cos10"], BLUE_L, "o", (0, (3, 1.5))),
+                               ("cosine top-40", lambda r: r["cos40"], BLUE, "s", (0, (3, 1.5))),
+                               ("selector (about 7 rounds)", lambda r: qss[r["qid"]]["full"], VERM, "D", "-")):
+        b.plot(xk, mean(f), marker=m, color=col, linestyle=ls, markeredgecolor="white", markeredgewidth=0.5, label=lab, zorder=3)
+    b.set_xticks(xk, [f"{l}\n$n$={n}" for (_, _, l), n in zip(bins, nb)], fontsize=6.0)
+    b.set_xlabel("Evidence rounds per question (MemEye)", labelpad=1.5)
+    b.set_ylim(-4, 104); b.set_yticks([0, 25, 50, 75, 100]); b.set_ylabel("Questions with all evidence (%)")
+    b.yaxis.grid(True, color=GRID, linewidth=0.5)
+    b.set_title("(b) Evidence returned in full")
+    b.legend(loc="lower left", fontsize=5.8, handlelength=1.9, labelspacing=0.25, borderaxespad=0.3)
+    vd = [("ME", 81.0, 21.6), ("VM", 60.9, 29.7), ("MG", 90.9, 89.2)]
+    xv = np.arange(len(vd))
+    c.bar(xv - 0.19, [v[1] for v in vd], 0.36, color=BLUE, zorder=2)
+    c.bar(xv + 0.19, [v[2] for v in vd], 0.36, color=GREY_L, zorder=2)
+    for xi, (_, w_, wo) in zip(xv, vd):
+        c.text(xi - 0.19, w_ + 1.2, f"{w_:.0f}", ha="center", va="bottom", fontsize=6.0)
+        c.text(xi + 0.19, wo + 1.2, f"{wo:.0f}", ha="center", va="bottom", fontsize=6.0)
+    c.set_xticks(xv, [v[0] for v in vd]); ygrid(c)
+    c.set_ylim(0, 104); c.set_yticks([0, 25, 50, 75, 100]); c.set_ylabel("Accuracy (%)")
+    c.set_title("(c) Visual information")
+    c.legend(handles=[Patch(facecolor=BLUE, label="with"), Patch(facecolor=GREY_L, label="without")],
+             loc="upper center", bbox_to_anchor=(0.45, -0.15), ncol=2, handlelength=0.95, handleheight=0.75, columnspacing=0.9,
+             handletextpad=0.35, borderaxespad=0.0)
+    save(fig, "diag", W, H,
+         ["results/p16/paper_stats.json (story.rag_complete, story.rag_incomplete)", "results/p16/set_analysis_rows_v2.json",
+          "results/p16/select_eval_compact_std.json", "panel (c): values of the paper's appendix (MemEye full context, strong reader; "
+          "VisualMem annotated evidence, lightweight reader; Mem-Gallery fixed half, full context, strong reader)"],
+         "(a) lightweight reader; (b) MemEye, 371 questions; (c) conditions differ by benchmark, see the appendix")
+
+
+# ------------------------------------------------------------------------------------------- Figure: cost
+def fig_cost():
+    T = json.load(open(P16 / "main_cells.json"))
+    W, H = TEXT_W, 3.05
+    fig, axes = plt.subplots(2, 4, figsize=(W, H), layout="constrained", sharex=True)
+    fig.get_layout_engine().set(w_pad=0.03, h_pad=0.035, wspace=0.04, hspace=0.05)
+    key = [("rag", "RAG@40", "o", BLUE, 22), ("rerank", "+ LLM rerank", "D", BLUE_L, 18), ("fc", "Full context", "s", INK, 18),
+           ("vgs", "VGS (ours)", "*", VERM, 62)]
+    other = [("simplemem", "SimpleMem", "^"), ("omni", "Omni-SimpleMem", "v"), ("telemem", "TeleMem", "<"), ("vmem", "V-Mem", ">"), ("mma", "MMA", "P")]
+    for i, (reader, rl) in enumerate((("lite", "Lightweight reader"), ("strong", "Strong reader"))):
+        for j, bench in enumerate(BENCH):
+            ax = axes[i, j]
+            for k, _, m in other:
+                v = T.get(f"{bench}|{reader}|{k}")
+                if v:
+                    ax.scatter(v["usd"], 100 * v["acc"], marker=m, s=15, color=GREY_L, edgecolor=GREY, linewidth=0.5, zorder=2)
+            for k, _, m, col, s in key:
+                v = T.get(f"{bench}|{reader}|{k}")
+                if v:
+                    ax.scatter(v["usd"], 100 * v["acc"], marker=m, s=s, color=col, edgecolor="white", linewidth=0.5, zorder=4 if k == "vgs" else 3)
+            ax.set_xscale("log"); ax.set_xlim(0.25, 260); ax.set_xticks([1, 10, 100], ["1", "10", "100"]); ax.minorticks_off()
+            ax.grid(True, color=GRID, linewidth=0.5)
+            lo, hi = ax.get_ylim(); pad = 0.06 * (hi - lo); ax.set_ylim(lo - pad, hi + pad)
+            if i == 0:
+                ax.set_title(NAME[bench])
+            if j == 0:
+                ax.set_ylabel(f"{rl}\nAccuracy (%)")
+    hs = [Line2D([], [], marker=m, color=col, linestyle="", markersize=7.0 if k == "vgs" else 4.4, markeredgecolor="white",
+                 markeredgewidth=0.5, label=l) for k, l, m, col, _ in key]
+    hs += [Line2D([], [], marker=m, color=GREY_L, linestyle="", markersize=4.0, markeredgecolor=GREY, markeredgewidth=0.5, label=l) for _, l, m in other]
+    fig.supxlabel("Cost in USD per 1,000 questions (log scale)", fontsize=6.8)
+    fig.legend(handles=hs, loc="outside lower center", ncol=9, fontsize=6.0, handletextpad=0.15, columnspacing=0.9, borderaxespad=0.2)
+    save(fig, "cost_panels", W, H, ["results/p16/main_cells.json (acc, usd)"],
+         "cost axis is logarithmic; accuracy axes differ between panels; cost includes memory construction and caches")
+
+
+if __name__ == "__main__":
+    what = sys.argv[1] if len(sys.argv) > 1 else "all"
+    todo = {"fig1": fig1, "access": fig_access, "gate": fig_gate, "diag": fig_diag, "cost": fig_cost}
+    with plt.rc_context(STYLE):
+        for k, f in todo.items():
+            if what in (k, "all"):
+                f()
+    mf = OUT / "figures_manifest.json"
+    old = json.load(open(mf)) if mf.exists() else {}
+    old.update(MANIFEST)
+    json.dump(old, open(mf, "w"), indent=1, sort_keys=True)
+    print("manifest:", mf)

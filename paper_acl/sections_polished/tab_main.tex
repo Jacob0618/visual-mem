@@ -8,19 +8,21 @@
 \multirow{2}{*}{\textbf{Method}} & \multicolumn{2}{c|}{\cellcolor{hME}\textbf{MemEye}} & \multicolumn{2}{c|}{\cellcolor{hML}\textbf{MemLens-32k}} & \multicolumn{2}{c|}{\cellcolor{hVM}\textbf{VisualMem}} & \multicolumn{2}{c}{\cellcolor{hCR}\textbf{CamRoll}} \\
  & \cellcolor{hME}Light & \cellcolor{hME}Strong & \cellcolor{hML}Light & \cellcolor{hML}Strong & \cellcolor{hVM}Light & \cellcolor{hVM}Strong & \cellcolor{hCR}Light & \cellcolor{hCR}Strong \\
 \midrule
-RAG@40 & .493 & .764 & .470 & .682 & .450 & .826 & .724 & .894 \\
-Full context & .500 & \textbf{.810} & .446 & .691 & .454 & \textbf{.967} & -- & -- \\
+RAG@40 & 49.3 & 76.4 & 47.0 & 68.2 & 45.0 & 82.6 & 72.4 & 89.4 \\
+\quad + BM25 (hybrid) & 46.3 & 77.0 & 45.9 & \textbf{70.0} & 45.7 & 83.6 & 70.2 & 89.1 \\
+\quad + LLM rerank & 47.4 & 79.0 & 44.6 & 67.4 & 49.9 & 86.1 & 73.4 & \textbf{90.1} \\
+Full context & 50.0 & \textbf{81.0} & 44.6 & 69.1 & 45.4 & \textbf{96.7} & -- & -- \\
 \midrule
-SimpleMem & .355 & .445 & .395 & .403 & .414 & .747 & .673 & .819 \\
-Omni-SimpleMem & .311 & .373 & .384 & .421 & .425 & .746 & .614 & .718 \\
-TeleMem & .339 & .398 & .200 & .159 & .368 & .703 & .639 & .744 \\
+SimpleMem & 35.5 & 44.5 & 39.5 & 40.3 & 41.4 & 74.7 & 67.3 & 81.9 \\
+Omni-SimpleMem & 31.1 & 37.3 & 38.4 & 42.1 & 42.5 & 74.6 & 61.4 & 71.8 \\
+TeleMem & 33.9 & 39.8 & 20.0 & 15.9 & 36.8 & 70.3 & 63.9 & 74.4 \\
 \midrule
-V-Mem & .469 & .730 & .461 & .665 & .427 & .809 & .691 & .828 \\
-MMA & .414 & .761 & .442 & .629 & .407 & .868 & .600 & .854 \\
+V-Mem & 46.9 & 73.0 & 46.1 & 66.5 & 42.7 & 80.9 & 69.1 & 82.8 \\
+MMA & 41.4 & 76.1 & 44.2 & 62.9 & 40.7 & 86.8 & 60.0 & 85.4 \\
 \midrule
-\oursrow \textbf{\vgs{} (ours)} & \textbf{.543}\,{\fontsize{6.2}{7}\selectfont$_{+10.1\%}$} & .793\,{\fontsize{6.2}{7}\selectfont$_{+3.8\%}$} & \textbf{.513}\,{\fontsize{6.2}{7}\selectfont$_{+9.1\%}$} & \textbf{.693}\,{\fontsize{6.2}{7}\selectfont$_{+1.6\%}$} & \textbf{.579}\,{\fontsize{6.2}{7}\selectfont$_{+28.8\%}$} & .921\,{\fontsize{6.2}{7}\selectfont$_{+11.5\%}$} & \textbf{.827}\,{\fontsize{6.2}{7}\selectfont$_{+14.2\%}$} & \textbf{.899}\,{\fontsize{6.2}{7}\selectfont$_{+0.6\%}$} \\
+\oursrow \textbf{\vgs{} (ours)} & \textbf{54.3}\,{\fontsize{6.2}{7}\selectfont$_{+5.0}$} & 79.3\,{\fontsize{6.2}{7}\selectfont$_{+2.9}$} & \textbf{51.3}\,{\fontsize{6.2}{7}\selectfont$_{+4.3}$} & 69.3\,{\fontsize{6.2}{7}\selectfont$_{+1.1}$} & \textbf{57.9}\,{\fontsize{6.2}{7}\selectfont$_{+12.9}$} & 92.1\,{\fontsize{6.2}{7}\selectfont$_{+9.5}$} & \textbf{82.7}\,{\fontsize{6.2}{7}\selectfont$_{+10.3}$} & 89.9\,{\fontsize{6.2}{7}\selectfont$_{+0.5}$} \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Main results.} Accuracy with the lightweight (Light) and the strong reader. Every method is evaluated on the same questions (371, 466, 696, and 1000) with the same readers, prompts, and judges. Subscripts give the relative change of \vgs{} over RAG@40; the best result per column is in bold. Costs are in Table~\ref{tab:cost}, and retrieval re-ranked by the selector model is compared in Table~\ref{tab:rerank}. Full context is not run on CamRoll, where a history holds about 800 photos.}
+\caption{\textbf{Main results.} Accuracy (\%) with the lightweight (Light) and the strong reader. Every method is evaluated on the same questions (371, 466, 696, and 1,000) with the same readers, prompts, and judges. The two rows under RAG@40 fuse BM25 with the dense ranking or re-rank the 100 most similar rounds with the selector model; both give the reader 40 rounds. Subscripts give the gain of \vgs{} over RAG@40 in points; the best result per column is in bold. Costs are in Table~\ref{tab:cost}. Full context is not run on CamRoll, where a history holds about 800 photos.}
 \label{tab:main}
 \end{table*}

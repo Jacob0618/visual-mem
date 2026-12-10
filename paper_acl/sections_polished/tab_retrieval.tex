@@ -7,16 +7,16 @@
 \multirow{2}{*}{\textbf{Retrieval}} & \multicolumn{2}{c|}{\cellcolor{hME}\textbf{MemEye}} & \multicolumn{2}{c|}{\cellcolor{hML}\textbf{MemLens}} & \multicolumn{2}{c|}{\cellcolor{hVM}\textbf{VisualMem}} & \multicolumn{2}{c}{\cellcolor{hCR}\textbf{CamRoll}} \\
  & \cellcolor{hME}Light & \cellcolor{hME}Strong & \cellcolor{hML}Light & \cellcolor{hML}Strong & \cellcolor{hVM}Light & \cellcolor{hVM}Strong & \cellcolor{hCR}Light & \cellcolor{hCR}Strong \\
 \midrule
-Dense top-10 & .449 & .670 & .442 & .543 & .405 & .750 & .754 & .853 \\
-Dense top-20 & .475 & .723 & .485 & .624 & .438 & .795 & .749 & .884 \\
-Dense top-30 & .479 & .750 & .459 & .652 & .438 & .806 & .730 & .890 \\
-Dense top-40 (RAG@40) & .493 & .764 & .470 & .682 & .450 & .826 & .724 & .894 \\
-BM25 + dense (RRF), top-40 & .463 & .770 & .459 & .700 & .457 & .836 & .702 & .891 \\
-Dense top-100 $\rightarrow$ LLM rerank, top-40 & .474 & .790 & .446 & .674 & .499 & .861 & .734 & .901 \\
+Dense top-10 & 44.9 & 67.0 & 44.2 & 54.3 & 40.5 & 75.0 & 75.4 & 85.3 \\
+Dense top-20 & 47.5 & 72.3 & 48.5 & 62.4 & 43.8 & 79.5 & 74.9 & 88.4 \\
+Dense top-30 & 47.9 & 75.0 & 45.9 & 65.2 & 43.8 & 80.6 & 73.0 & 89.0 \\
+Dense top-40 (RAG@40) & 49.3 & 76.4 & 47.0 & 68.2 & 45.0 & 82.6 & 72.4 & 89.4 \\
+BM25 + dense (RRF), top-40 & 46.3 & 77.0 & 45.9 & 70.0 & 45.7 & 83.6 & 70.2 & 89.1 \\
+Dense top-100 $\rightarrow$ LLM rerank, top-40 & 47.4 & 79.0 & 44.6 & 67.4 & 49.9 & 86.1 & 73.4 & 90.1 \\
 \midrule
-\oursrow \vgs{} & .543 & .793 & .513 & .693 & .579 & .921 & .827 & .899 \\
+\oursrow \vgs{} & 54.3 & 79.3 & 51.3 & 69.3 & 57.9 & 92.1 & 82.7 & 89.9 \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Retrieval baselines.} Accuracy with the lightweight and the strong reader. The reranker is the selector model with the selector instruction, applied to the 100 most similar rounds.}
+\caption{\textbf{Retrieval baselines.} Accuracy (\%) with the lightweight and the strong reader. The reranker is the selector model with the selector instruction, applied to the 100 most similar rounds.}
 \label{tab:retrieval}
 \end{table*}

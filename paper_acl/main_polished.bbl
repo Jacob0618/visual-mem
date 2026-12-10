@@ -1,4 +1,4 @@
-\begin{thebibliography}{38}
+\begin{thebibliography}{36}
 \providecommand{\natexlab}[1]{#1}
 
 \bibitem[{Bao et~al.(2026)Bao, Zhang, Zhang, Lou, Wen, and Luo}]{bao2026rawrag}
@@ -46,19 +46,6 @@ Prateek Chhikara, Dev Khant, Saket Aryan, Taranjeet Singh, and Deshraj Yadav.
   memory.
 \newblock \emph{arXiv preprint arXiv:2504.19413}.
 
-\bibitem[{Cormack and Grossman(2015)}]{cormack2015autonomy}
-Gordon~V. Cormack and Maura~R. Grossman. 2015.
-\newblock Autonomy and reliability of continuous active learning for
-  technology-assisted review.
-\newblock \emph{arXiv preprint arXiv:1504.06868}.
-
-\bibitem[{Gim et~al.(2023)Gim, Chen, Lee, Sarda, Khandelwal, and
-  Zhong}]{gim2023promptcache}
-In~Gim, Guojun Chen, Seung-seob Lee, Nikhil Sarda, Anurag Khandelwal, and Lin
-  Zhong. 2023.
-\newblock Prompt cache: Modular attention reuse for low-latency inference.
-\newblock \emph{arXiv preprint arXiv:2311.04934}.
-
 \bibitem[{Guo et~al.(2026{\natexlab{a}})Guo, Jiao, Liu, Pang
   et~al.}]{guo2026seeingsurvey}
 Minghao Guo, Qingyue Jiao, Xiujin Liu, Jianhong Pang, et~al.
@@ -94,12 +81,6 @@ Hongda Jiang, Xinyuan Zhang, Siddhant Garg, Rishab Arora, Shiun-Zu Kuo, Jiayang
 \newblock {Memory-QA}: Answering recall questions based on multimodal memories.
 \newblock In \emph{Proceedings of the 2025 Conference on Empirical Methods in
   Natural Language Processing}.
-
-\bibitem[{Jiang et~al.(2023)Jiang, Wu, Lin, Yang, and Qiu}]{jiang2023llmlingua}
-Huiqiang Jiang, Qianhui Wu, Chin-Yew Lin, Yuqing Yang, and Lili Qiu. 2023.
-\newblock {LLMLingua}: Compressing prompts for accelerated inference of large
-  language models.
-\newblock \emph{arXiv preprint arXiv:2310.05736}.
 
 \bibitem[{Jiang et~al.(2026)Jiang, Liao, Yin, Liu, Cuomo, and
   Bacci}]{jiang2026delivery}
@@ -169,9 +150,16 @@ Adyasha Maharana, Dong-Ho Lee, Sergey Tulyakov, Mohit Bansal, Francesco
 \newblock Evaluating very long-term conversational memory of {LLM} agents.
 \newblock \emph{arXiv preprint arXiv:2402.17753}.
 
-\bibitem[{Nguyen et~al.(2026)Nguyen, Nguyen, Patel, and
+\bibitem[{Nguyen et~al.(2026{\natexlab{a}})Nguyen, Singh, Kim, Lee, and
+  Li}]{nguyen2026camroll}
+Thao Nguyen, Krishna~Kumar Singh, Donghyun Kim, Yong~Jae Lee, and Yuheng Li.
+  2026{\natexlab{a}}.
+\newblock Personal {AI} agent for camera roll {VQA}.
+\newblock \emph{arXiv preprint arXiv:2606.05275}.
+
+\bibitem[{Nguyen et~al.(2026{\natexlab{b}})Nguyen, Nguyen, Patel, and
   Li}]{nguyen2026personalvisual}
-Viet Nguyen, Thao Nguyen, Vishal~M. Patel, and Yuheng Li. 2026.
+Viet Nguyen, Thao Nguyen, Vishal~M. Patel, and Yuheng Li. 2026{\natexlab{b}}.
 \newblock Personal visual memory from explicit and implicit evidence.
 \newblock \emph{arXiv preprint arXiv:2605.28806}.
 

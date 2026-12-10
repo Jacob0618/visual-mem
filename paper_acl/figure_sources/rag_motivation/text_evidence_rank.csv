@@ -1,0 +1,7 @@
+benchmark,questions,evidence_rounds,unit,beyond10_pct,beyond20_pct,beyond30_pct,beyond40_pct,beyond50_pct,beyond100_pct,questions_missing_at30_pct,questions_missing_at40_pct,questions_missing_at50_pct
+LoCoMo,1535,2331,round of two consecutive turns,27.4,18.4,13.4,10.3,8.5,3.7,12.0,9.4,8.3
+LongMemEval-S,479,893,round of two consecutive turns,7.8,2.0,1.1,0.6,0.4,0.1,1.7,0.6,0.4
+MemEye,371,1041,round,35.6,24.5,17.4,13.0,8.3,0.3,12.7,8.6,5.7
+MemLens-32k,466,2725,round,56.4,36.4,22.9,13.5,7.4,0.0,45.5,35.2,25.3
+VisualMem,696,697,round,70.3,63.4,58.8,54.7,52.1,40.0,58.8,54.6,52.0
+CamRoll,705,1025,round,25.7,16.5,13.6,10.6,9.8,6.9,16.6,13.5,12.3

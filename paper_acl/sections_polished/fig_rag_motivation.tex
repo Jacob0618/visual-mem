@@ -1,6 +1,6 @@
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures_polished/rag_motivation.pdf}
-\caption{\textbf{RAG nearly matches full context on text memory but not on multimodal memory.} Accuracy of RAG with \texttt{gemini-3.8-flash}; hatched segments and labels give the gap to full-context reading in points. RAG retrieves 100 turns on LoCoMo and 30 rounds elsewhere (Appendix~\ref{app:text}).}
+\caption{\textbf{RAG nearly matches full-context reading on text memory but not on multimodal memory, for two reasons.} (a)~Accuracy of RAG with \texttt{gemini-3.8-flash}; hatched segments and labels give the gap to full-context reading in points, and the axis starts at 60. RAG retrieves 100 turns on LoCoMo and 30 rounds elsewhere. (b)~Share of the evidence rounds that lie outside the rounds retrieved in (a), ranked by embedding similarity. (c)~Accuracy on MemEye when a strong reader is given the annotated evidence with the original images or with text descriptions in their place. Details are in Appendix~\ref{app:text}.}
 \label{fig:rag_motivation}
 \end{figure}

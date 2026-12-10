@@ -7,14 +7,14 @@
 \rowcolor{hHead} & \multicolumn{2}{c|}{\textbf{Token F1}} & \multicolumn{2}{c}{\textbf{BLEU-1}} \\
 \rowcolor{hHead} \textbf{Method} & MemEye & MemLens & MemEye & MemLens \\
 \midrule
-RAG@40 & .299 / .505 & .414 / .560 & .251 / .441 & .397 / .534 \\
-SimpleMem & .236 / .297 & .335 / .338 & .194 / .258 & .321 / .325 \\
-Omni-SimpleMem & .218 / .272 & .331 / .342 & .180 / .239 & .317 / .327 \\
-TeleMem & .248 / .279 & .207 / .131 & .210 / .243 & .197 / .125 \\
-V-Mem & .303 / .482 & .402 / .546 & .259 / .418 & .385 / .515 \\
-MMA & .286 / .499 & .389 / .534 & .238 / .440 & .370 / .505 \\
+RAG@40 & 29.9 / 50.5 & 41.4 / 56.0 & 25.1 / 44.1 & 39.7 / 53.4 \\
+SimpleMem & 23.6 / 29.7 & 33.5 / 33.8 & 19.4 / 25.8 & 32.1 / 32.5 \\
+Omni-SimpleMem & 21.8 / 27.2 & 33.1 / 34.2 & 18.0 / 23.9 & 31.7 / 32.7 \\
+TeleMem & 24.8 / 27.9 & 20.7 / 13.1 & 21.0 / 24.3 & 19.7 / 12.5 \\
+V-Mem & 30.3 / 48.2 & 40.2 / 54.6 & 25.9 / 41.8 & 38.5 / 51.5 \\
+MMA & 28.6 / 49.9 & 38.9 / 53.4 & 23.8 / 44.0 & 37.0 / 50.5 \\
 \midrule
-\oursrow \vgs{} (ours) & \textbf{.351} / \textbf{.514} & \textbf{.436} / \textbf{.578} & \textbf{.303} / \textbf{.449} & \textbf{.415} / \textbf{.552} \\
+\oursrow \vgs{} (ours) & \textbf{35.1} / \textbf{51.4} & \textbf{43.6} / \textbf{57.8} & \textbf{30.3} / \textbf{44.9} & \textbf{41.5} / \textbf{55.2} \\
 \bottomrule
 \end{tabular}\hfill
 \begin{tabular}[t]{l|ccc|ccc}
@@ -22,13 +22,13 @@ MMA & .286 / .499 & .389 / .534 & .238 / .440 & .370 / .505 \\
 \rowcolor{hHead} & \multicolumn{3}{c|}{\textbf{Recall@10}} & \multicolumn{3}{c}{\textbf{nDCG@10}} \\
 \rowcolor{hHead} \textbf{Method} & ME & ML & VM & ME & ML & VM \\
 \midrule
-RAG@40 & .790 & .584 & .297 & .676 & .548 & .225 \\
-V-Mem & .572 & .594 & .256 & .361 & .455 & .195 \\
-MMA & .697 & \textbf{.800} & .355 & .550 & \textbf{.808} & .246 \\
+RAG@40 & 79.0 & 58.4 & 29.7 & 67.6 & 54.8 & 22.5 \\
+V-Mem & 57.2 & 59.4 & 25.6 & 36.1 & 45.5 & 19.5 \\
+MMA & 69.7 & \textbf{80.0} & 35.5 & 55.0 & \textbf{80.8} & 24.6 \\
 \midrule
-\oursrow \vgs{} (ours) & \textbf{.879} & .620 & \textbf{.793} & \textbf{.803} & .714 & \textbf{.699} \\
+\oursrow \vgs{} (ours) & \textbf{87.9} & 62.0 & \textbf{79.3} & \textbf{80.3} & 71.4 & \textbf{69.9} \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Standard metrics on MemEye, MemLens, and VisualMem.} Left, answer metrics for lightweight / strong readers. Right, evidence metrics for methods returning raw rounds, using the lightweight path for \vgs{}. Definitions are in Appendix~\ref{app:latency}.}
+\caption{\textbf{Standard metrics on MemEye, MemLens, and VisualMem (\%).} Left, answer metrics for lightweight / strong readers. Right, evidence metrics for methods returning raw rounds, using the lightweight path for \vgs{}. Definitions are in Appendix~\ref{app:latency}.}
 \label{tab:std}
 \end{table*}

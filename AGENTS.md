@@ -165,3 +165,33 @@
 - Phase 18: Table 1 has no re-rank row (appendix `tab_rerank.tex`) and carries relative-gain subscripts on the VGS row;
   Fig. 1 uses a 60-100 axis (`make_figure.py`; full-axis version `make_figure_v2_fullaxis.py`). An index-free strong reader
   was tested and rejected by a pre-stated rule (MemEye -3.5 points; RESEARCH_LOG P18-D1..D8); runs in results/p18/.
+
+## Phase 23 notes (narrative revision after the collaborator's review, 2026-12-10)
+- Source of the review: `docs/审稿交流意见/` (PDF; the user's replies are the red text). Story now: RAG is strong on text memory
+  (recent work, Fig. 1a) -> it does not carry over to multimodal memory (ours) -> two limitations: (1) similarity retrieval limits
+  access to the visual evidence a question needs, (2) short summaries leave out visual details -> VGS with two modules:
+  GMI = Global Memory Index (index + selector + reading of the original rounds) and IVG = Index Visibility Gate. The user
+  asked for three-letter module names so that ablations can name them; "QSS" is no longer used in the paper. Contributions =
+  GMI, IVG, experiments. Do not go back to "multi-image evidence sets are the main reason" (the largest gain, VisualMem, is
+  single-image location). Title since this revision: "Beyond Similarity Retrieval: Evidence Access in Multimodal Agent Memory".
+- Caveats live in ONE place: Appendix A "Extended Limitations and Robustness Checks" (first appendix, right after the
+  references; a section between Limitations and References would count against the 8 pages). The Limitations section is a
+  short pointer to it. Do not spread hedges through the main text. Full-set recall is defined in the appendix only (Ablation
+  Protocol). No p-values or bootstrap intervals (the user's decision); one paragraph is kept inside `\iffalse` in Appendix A.
+- All accuracies in text, tables and figures are percentages, differences in points; Table 1 subscripts are absolute gains and
+  Table 1 now has the hybrid and LLM-rerank rows (VGS is not best in two strong-reader cells). Table 2 is a ladder:
+  RAG@40 -> + GMI -> + GMI + IVG.
+- Figures: `scripts/p23_figures.py` (exact physical size, constrained layout, Okabe-Ito blue #0072B2 = RAG, vermillion #D55E00
+  = VGS, hatched white = what RAG misses or a summary loses). Fig. 1 = three panels: (a) RAG vs full context; (b) evidence
+  rounds outside the rounds RAG retrieves in (a), text and multimodal; (c) images vs descriptions on MemEye.
+  Panel (b) text bars: `scripts/p23_text_ranks.py --memdelta <Mem-Delta checkout>` (no API calls; needs that project's data
+  and cached gemini-embedding-2 vectors, which exist on the Windows machine only) -> `text_evidence_rank.csv`. At EQUAL
+  budgets LoCoMo is close to CamRoll and MemEye (Table "Evidence rounds outside the top k"); the figure uses the budgets of
+  panel (a). Panel (c) uses phase-1 numbers (REPORT.md 4.2 / RESEARCH_LOG D5, D7) stored in `representation_memeye.csv`; a
+  re-run with the current reader prompt is still open.
+- Open analyses that need the per-question files (not in a fresh clone): accuracy by question type, tokens per question, a
+  real case study, and RAG vs full context on the questions with missed evidence. From the previous-version files in
+  `paper_acl/figure_sources/rag_motivation/` that last gap is 25.5 (MemEye), 11.8 (MemLens, 150 q) and 28.7 (VisualMem)
+  points, against about 3 on LoCoMo; recompute it from the current files before using it in the paper.
+- Fixed while revising: the gate paragraph said any threshold between 0.35 and 0.55 gives the same routing; that holds for the
+  development data only (VisualMem histories have H = 0.39-0.41).
