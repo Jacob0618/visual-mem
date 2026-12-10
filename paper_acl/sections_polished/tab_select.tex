@@ -1,18 +1,18 @@
 \begin{table}[t]
 \centering
 \tabfont
-\begin{tabularx}{\columnwidth}{lY|YY|Y}
+\begin{tabularx}{\columnwidth}{lY|Y|YY}
 \toprule
- & & \multicolumn{2}{c|}{\textbf{Cosine}} & \\
-\textbf{Benchmark} & \textbf{Rounds} & same $k$ & top-40 & \textbf{\gmi{}} \\
+ & & & \multicolumn{2}{c}{\textbf{Cosine}} \\
+\textbf{Benchmark} & $k$ & \textbf{\gmi{}} & @$k$ & @40 \\
 \midrule
-\cME MemEye & 7.2 & 52.3 & \textbf{91.4} & 86.0 \\
-\cME \quad $\ge$4 rounds & 11.4 & 17.4 & \textbf{79.1} & 74.4 \\
-\cML MemLens & 5.8 & 16.5 & \textbf{64.8} & 37.3 \\
-\cVM VisualMem & 6.0 & 25.4 & 45.4 & \textbf{78.7} \\
-\cCR CamRoll & 7.4 & 59.9 & 86.5 & \textbf{86.8} \\
+\cME MemEye & 7.2 & 86.0 & 52.3 & \textbf{91.4} \\
+\cME \quad $\ge$4 rounds & 11.4 & 74.4 & 17.4 & \textbf{79.1} \\
+\cML MemLens & 5.8 & 37.3 & 16.5 & \textbf{64.8} \\
+\cVM VisualMem & 6.0 & \textbf{78.7} & 25.4 & 45.4 \\
+\cCR CamRoll & 7.4 & \textbf{86.8} & 59.9 & 86.5 \\
 \bottomrule
 \end{tabularx}
-\caption{\textbf{Selection without answering.} \fsr{} (\%) of the rounds chosen by the selector of \gmi{} on the standard path, of cosine retrieval with as many rounds $k$ as each selection (\emph{Rounds}, mean per question), and of top-40 retrieval. The second row covers the 86 MemEye questions that have at least four evidence rounds.}
+\caption{\textbf{Selection without answering.} \fsr{} (\%) of the $k$ rounds that \gmi{} selects on the standard path and of cosine retrieval with $k$ or with 40 rounds; $k$ is the mean per question. The second row covers the 86 MemEye questions with at least four evidence rounds.}
 \label{tab:select}
 \end{table}

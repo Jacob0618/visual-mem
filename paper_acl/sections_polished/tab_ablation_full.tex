@@ -3,20 +3,21 @@
 \tabfont
 \begin{tabularx}{\textwidth}{l|YY|YY|YY|YY}
 \toprule
-\multirow{2}{*}{\textbf{Reading}} & \multicolumn{2}{c|}{\cME\textbf{MemEye}} & \multicolumn{2}{c|}{\cML\textbf{MemLens-32k}} & \multicolumn{2}{c|}{\cVM\textbf{VisualMem}} & \multicolumn{2}{c}{\cCR\textbf{CamRoll}} \\
+\multirow{2}{*}{\textbf{Variant}} & \multicolumn{2}{c|}{\cME\textbf{MemEye}} & \multicolumn{2}{c|}{\cML\textbf{MemLens-32k}} & \multicolumn{2}{c|}{\cVM\textbf{VisualMem}} & \multicolumn{2}{c}{\cCR\textbf{CamRoll}} \\
  & \cME \fsr{} & \cME Acc. & \cML \fsr{} & \cML Acc. & \cVM \fsr{} & \cVM Acc. & \cCR \fsr{} & \cCR Acc. \\
 \midrule
-RAG@40 & 91.4 & 49.3 & 64.8 & 47.0 & 45.4 & 45.0 & 86.5 & 72.4 \\
-Cosine top-$k$, same $k$ & 52.8 & 46.5 & 16.5 & 38.2 & 25.9 & 39.2 & 64.1 & 75.3 \\
-LLM ranking top-8 & 79.2 & 50.0 & 46.6 & 43.1 & 55.3 & 53.2 & 82.8 & 79.9 \\
-LLM ranking top-$k$, same $k$ & 85.4 & 50.4 & 36.5 & 45.3 & 54.6 & 51.9 & 84.1 & 82.9 \\
+\oursrow \textbf{\vgs{} (full)} & 86.0 & \textbf{54.3} & 27.0 & \textbf{51.3} & 80.5 & \textbf{57.9} & 86.8 & \textbf{82.7} \\
+\quad w/o \gmi{} (RAG@40) & 91.4 & 49.3 & 64.8 & 47.0 & 45.4 & 45.0 & 86.5 & 72.4 \\
+\quad w/o \ivg{}, never widen & 86.0 & 54.3 & 37.3 & 45.3 & 78.7 & 56.9 & 86.8 & 82.7 \\
+\quad w/o \ivg{}, always widen & 85.7 & 47.6 & 27.0 & 51.3 & 80.5 & 57.9 & 86.8 & 81.5 \\
 \midrule
-\gmi{} over the top-100 rounds & 87.6 & 50.7 & 37.3 & 45.3 & 54.7 & 52.2 & 84.5 & 81.6 \\
-\gmi{} (standard path) & 86.0 & 54.3 & 37.3 & 45.3 & 78.7 & 56.9 & 86.8 & 82.7 \\
-\ivg{} widens every history & 85.7 & 47.6 & 27.0 & 51.3 & 80.5 & 57.9 & 86.8 & 81.5 \\
-\oursrow \textbf{\vgs{} (\gmi{} + \ivg{})} & 86.0 & \textbf{54.3} & 27.0 & \textbf{51.3} & 80.5 & \textbf{57.9} & 86.8 & \textbf{82.7} \\
+\multicolumn{9}{l}{\emph{Selector on the top-100 index}} \\
+\quad LLM selector & 87.6 & 50.7 & 37.3 & 45.3 & 54.7 & 52.2 & 84.5 & 81.6 \\
+\quad w/o selector (cosine) & 52.8 & 46.5 & 16.5 & 38.2 & 25.9 & 39.2 & 64.1 & 75.3 \\
+\quad w/o set output (ranking) & 85.4 & 50.4 & 36.5 & 45.3 & 54.6 & 51.9 & 84.1 & 82.9 \\
+\quad ranking, top-8 & 79.2 & 50.0 & 46.6 & 43.1 & 55.3 & 53.2 & 82.8 & 79.9 \\
 \bottomrule
 \end{tabularx}
-\caption{\textbf{Full ablation with the lightweight reader.} Full-set recall (\fsr{}, \%) of the rounds handed to the reader and answer accuracy (Acc., \%). \emph{Same $k$} means as many rounds as the selector chose. The ranking and matched-size controls use the same 100-round candidate pool as the third row from the bottom; MemLens histories have at most 83 rounds, so the pool is the whole history.}
+\caption{\textbf{Ablation with full-set recall.} \fsr{} (\%) of the rounds given to the lightweight reader and its accuracy (Acc., \%) for the variants of Table~\ref{tab:ablation}. The last row cuts the ranking at eight rounds.}
 \label{tab:ablation_full}
 \end{table*}

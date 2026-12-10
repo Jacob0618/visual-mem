@@ -202,13 +202,30 @@
   uses `\oursrow`; block titles inside a table are italic `\multicolumn` rows as in Table 2; vertical rules only between
   column groups. `tab_rerank.tex` was removed (its rows are in Table 1 and Table 3). Pages that hold only floats start at
   the top of the page (`\@fptop` etc. in the preamble).
-- Page budget: the main text ends on page 8 with about three lines to spare. The "5.5 Cost" heading has to stay on page 7:
-  if the text before it grows by two lines, it moves to page 8 and the Conclusion spills onto page 9. The captions of
-  Tables 1-3 and Figures 3-4 were shortened for this. Check where the Conclusion ends after every edit of Sections 1-7.
-- Overview figure (Figure 2): `sections_polished/fig_overview.tex`, TikZ, 16 cm wide, with small icons defined as `pics`
-  (robot, lens, glasses, user, receipt, chat, note, tick, cross). It keeps the example of the earlier figure (receipts of a
-  Lisbon trip). Colours follow the data figures; grey marks what every method shares (raw memory, reader). Prompts for an
-  image model that draws a more cartoon version are in `paper_acl/figure_sources/overview/image_prompt.md`, next to
-  `overview_reference.png` (the TikZ figure at 420 dpi, to attach as the reference image; re-export it after editing the figure).
+- Page budget (after the prose revision of 2026-12-10): the main text ends on page 8 with about 60 lines to spare, so
+  there is room for one or two appendix items (the longer-histories table, the selector-models table) if the user wants them
+  in the main text. Check where the Conclusion ends after every edit of Sections 1-7.
+- Overview figure (Figure 2): `sections_polished/fig_overview.tex`, TikZ, 16 x 8.7 cm. The user asked for the look of the
+  MIRIX-2.0 overview (arXiv 2611.12068): records drawn as strips of cells, explicit links, filled boxes for model calls. Top
+  row = the standard path (raw rounds, the index as one strip of cells per round, the selector, the evidence set as one
+  node linked to its member rounds with their similarity ranks, the reader); bottom row = the Index Visibility Gate (kept
+  and dropped words as filled and hatched cells) and the widened path. Only the visual idiom is borrowed; do not copy that
+  figure's layout or elements. It keeps the example of the earlier figures (receipts of a Lisbon trip).
+  `paper_acl/figure_sources/overview/` holds `overview_reference.png` (this figure at 420 dpi; re-export it after every
+  edit) and a prompt for an image model that redraws it from that reference.
+- Writing rules the user set on 2026-12-10 (references they named: HiPS, arXiv 2608.25329, for contributions and
+  experiments; MIRIX-2.0 for the figure):
+  - No explanatory parentheses in running text. Parentheses are for citations, first definitions of abbreviations, the
+    numbering (1)/(2), and a few pointers. Write the explanation into the sentence or leave it out.
+  - Few pointers: one per figure or table where it is discussed ("As shown in Table 1, ..."), and appendix pointers only
+    where the evidence is nowhere in the main text.
+  - Results do not recite numbers. Each paragraph states a finding, gives one or two numbers, and explains it; the tables
+    hold the rest. Run-in headings name the comparison or the finding.
+  - Abstract: "However, we find ..." for the turn. Introduction: the question is a question ("This raises a natural
+    question: does ...?"), followed by "We find that it does not."
+  - Contributions: three bullets of about 25 words. Captions: one bold lead and one or two sentences.
+  - Ablation tables: `VGS (full)` first, then `w/o ...` rows with short labels, no qualifiers such as "same k" in the
+    label (they go into the caption or the appendix). The benchmarks are abbreviated ME, ML, VM, CR; the abbreviations
+    are defined once in Section 4 and in the caption of Figure 3.
 - Cost figure (`fig_cost` in `scripts/p23_figures.py`): the legend sits above the panels and the axis title below them; with
   both at the bottom they overlapped.
