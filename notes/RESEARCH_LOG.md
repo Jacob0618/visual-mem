@@ -2561,3 +2561,34 @@ no code); (4) git init + .gitignore + commit + push to https://github.com/Jacob0
   items of the appendix need new content; sensitivity to (tau, sigma) and the comparison with fixed 600-character
   lines are new and can be computed offline first. The gated index is almost the 600-character index on these
   benchmarks (P26), so that comparison is expected to tie.
+
+## P28 (2026-12-11, Windows machine): the gate in the index -- Section 5.4, Figure 4, gate settings (no accuracy runs)
+- User: push (done: bee2b47 on paper-revision-20261210), then see whether the two groups that are not replacements of
+  numbers can be done here: the content that described the two reading paths, and the analyses the soft gate needs
+  (sensitivity to tau and sigma, comparison with every line at 600 characters).
+- Decision: everything that needs no answer run is done here; answer runs are not started without the user's word
+  (they planned the re-run on the Mac, MemLens needs the Qwen judge, CamRoll is not on this machine).
+- Image descriptions for all MemEye and VisualMem images were generated (2,063 calls, $2.34; total $68.88).
+- Bug found by the consistency check of the new script: mm2.line_budget cached budgets under (round id, message
+  length, image count); VisualMem personas share event ids, 183 keys are shared and 22 of them need different budgets.
+  Fixed (key = content). MemLens (466 test histories) and MemEye: 0 budgets differ, so P26 is unaffected. No VisualMem
+  run with the gate existed.
+- scripts/p28_gate_stats.py -> results/p28/gate_stats.json; Figure 4 from it (scripts/p23_figures.py gate).
+  ME / ML / VM: message cut by the base line 3.5 / 57.7 / 16.9% of lines, all of them lengthened, mean budget 332 /
+  549 / 402; visibility of these lines 0.864 -> 0.918, 0.602 -> 0.903, 0.794 -> 0.918; H(h) mean 0.904 -> 0.909,
+  0.735 -> 0.909, 0.885 -> 0.906; index characters +1.8 / +38.5 / +3.0% (every line at 600: +2.7 / +38.5 / +3.0%).
+  The gated index and the 600-character index differ on 15 / 3 / 2 lines. The 15 are in Card_Playlog_Test: turn logs
+  of a card game ("Player 0 plays yellow-4-number ...") whose words repeat, so the set-based visibility of the base
+  line is 0.76-1.00 and the gate keeps the line near L0 although what differs between turns (digits) is cut. This is
+  the one place where the gate and a fixed length disagree, and it shows a limit of a set-based word recall.
+  Sensitivity (share of lines with the text of tau 0.8, sigma 0.1): one parameter moved to tau 0.7 / 0.9 or sigma
+  0.05 / 0.2 keeps at least 97%; tau 0.6 keeps 81% on MemLens; a hard threshold 95% (MemLens) and 91% (VisualMem).
+  Why v < 1 on lines that hold the whole message: the compression drops function words that the content-word list
+  still counts, and descriptions are cut at 220 characters (40% of the MemEye descriptions are longer).
+- Paper: Table 2 has one row w/o IVG (= every line at 200, the earlier never-widen numbers); Section 5.4 and
+  Figure 4 are index statistics; Appendix F has line visibility, gate settings and fixed lengths, and the additions
+  the method no longer uses (notes, top-40 rounds; old measurements). The tie with a fixed length of 600 characters
+  is stated in Section 5.4 and in Appendix F. No experimental number of the old tables was changed, the row
+  "always widen" and the routing table were removed. 20 pages, main text ends on page 8 (ruler 599 of 605).
+- Not done: any accuracy with the soft gate under the paper's protocol; sensitivity of accuracy to tau and sigma (the
+  index is what the gate changes, and settings within 3% of the lines were not run); CamRoll per-line statistics.

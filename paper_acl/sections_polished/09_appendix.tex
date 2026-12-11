@@ -3,12 +3,15 @@
 
 This appendix gathers the caveats of our evaluation and the checks behind the main results.
 
-% PENDING RE-RUN (soft gate, 2026-12-10): the appendix still describes the previous configuration of IVG wherever it
-% mentions widening, the widened paths, notes, the standard path, or H(h) with the threshold 0.45: Robustness Checks,
-% Prompts, Additional Results, Ablation Protocol, Visibility Analyses, Cost and Deployment.
-\draftnote{Draft note: paragraphs and tables of the appendix that mention widening, the widened or standard path, or notes describe the previous configuration of \ivg{} and await the re-run with the soft gate.}
+% PENDING RE-RUN (soft gate, 2026-12-10): the VGS accuracies, costs and latencies of the appendix come from the previous
+% configuration of IVG (variation across runs, retrieval LLMs, longer histories, retrieval baselines, the VGS rows of
+% tab_select / tab_ablation_full / tab_std / tab_latency, index in the context of the answer LLM, cost figure).
+% Already for the soft gate (2026-12-11): the wording everywhere, and the Visibility Analyses (line visibility, gate
+% settings, shorter lines). Table "Additions that VGS does not use" keeps measurements of the earlier
+% method on purpose.
+\draftnote{Draft note: the \vgs{} accuracies, costs, and latencies in this appendix come from the previous configuration of \ivg{} and await the re-run with the soft gate. The analyses of the gate in Appendix~\ref{app:vis} already describe it.}
 
-\paragraph{Variation across runs.} The retrieval LLM thinks at a low level, and the rounds it returns vary across runs. Three independent retrieval draws give accuracies of 54.3, 52.7, and 51.8 with the lightweight answer LLM on the standard path of MemEye and 51.3, 51.9, and 51.7 on the widened path of MemLens-32k; Table~\ref{tab:main} reports the first draw. Averaged over the draws, the gain over RAG@40 is 3.6 points on MemEye and 4.6 on MemLens. The lightweight answer LLM runs at temperature 0 without thinking, but it is sensitive to its instruction. Removing one example phrase from the instruction changed 39\% to 58\% of the MemEye answers and 13\% to 16\% of their scores, in both directions, and moved the accuracy of individual conditions by up to 1.8 points. Differences of this size on MemEye are therefore within the variation between runs, and the 5.0-point gain on its eight histories is less certain than the gains on the larger benchmarks.
+\paragraph{Variation across runs.} The retrieval LLM thinks at a low level, and the rounds it returns vary across runs. Three independent retrieval draws give accuracies of 54.3, 52.7, and 51.8 with the lightweight answer LLM on MemEye and 51.3, 51.9, and 51.7 on MemLens-32k; Table~\ref{tab:main} reports the first draw. Averaged over the draws, the gain over RAG@40 is 3.6 points on MemEye and 4.6 on MemLens. The lightweight answer LLM runs at temperature 0 without thinking, but it is sensitive to its instruction. Removing one example phrase from the instruction changed 39\% to 58\% of the MemEye answers and 13\% to 16\% of their scores, in both directions, and moved the accuracy of individual conditions by up to 1.8 points. Differences of this size on MemEye are therefore within the variation between runs, and the 5.0-point gain on its eight histories is less certain than the gains on the larger benchmarks.
 
 \paragraph{Consistency across histories.} The gain over RAG@40 with the lightweight answer LLM is positive on 7 of the 8 MemEye histories, 9 of the 10 VisualMem personas, and 17 of the 20 CamRoll camera rolls. Every MemLens question has its own history.
 
@@ -24,13 +27,11 @@ This appendix gathers the caveats of our evaluation and the checks behind the ma
 
 \input{sections_polished/tab_selectors}
 
-\paragraph{Routing per question.} \ivg{} separates histories but does not single out questions. Table~\ref{tab:gate} shows that, within a benchmark, a per-question estimate of visibility ranks the questions that gain from widening barely better than chance, with an AUC of 0.47 to 0.63, while a per-question oracle would add 2 to 9 points.
-
 \paragraph{Strong answer LLM and scale.} With a strong answer LLM, \vgs{} improves on similarity retrieval only when histories are long: on MemEye, MemLens, and CamRoll it matches RAG@40, hybrid retrieval, and a reranker over the 100 most similar rounds. Reading the whole index costs more as the history grows: at about 4,000 rounds \vgs{} costs four times as much as RAG@40 with the strong answer LLM.
 
 \paragraph{Benchmarks and annotations.} Our experiments cover English histories whose answers depend on images. On text-dominant benchmarks such as Mem-Gallery, where RAG is already strong, an earlier version of \vgs{} gave no gain over RAG@40, and we did not re-run the final method there. MemLens uses evidence rounds derived from session annotations, which can omit useful context. VisualMem, where the gain with the strong answer LLM is largest, uses multiple-choice questions about generated images; CamRoll uses real photos, and there the strong answer LLM gains nothing over RAG@40. The comparison of images with their descriptions in Figure~\ref{fig:rag_motivation}c covers MemEye only and used an earlier version of the answer instruction. For Figure~\ref{fig:rag_motivation}b, the text benchmarks are ranked in rounds of two turns, while the LoCoMo run of Figure~\ref{fig:rag_motivation}a retrieved single turns; Table~\ref{tab:ranks} shows that, at equal budgets, LoCoMo lies close to CamRoll.
 
-\paragraph{Design choices revised during development.} The gate was revised twice. After first runs on MemEye, MemLens, and VisualMem, it moved from the question to the history level and sent histories with low visibility to a widened reading path that differed between the two answer LLMs. It then became the per-round soft gate of Section~\ref{sec:gate}, after results on all four benchmarks were known. This last revision removed the paths that were specific to each answer LLM and tuned no parameter. All reported results use the final configuration.
+\paragraph{Design choices revised during development.} The gate was revised twice. After first runs on MemEye, MemLens, and VisualMem, it moved from the question to the history level and sent histories with low visibility to a widened reading path that differed between the two answer LLMs. It then became the per-round soft gate of Section~\ref{sec:gate}, after results on all four benchmarks were known. This last revision removed the paths that were specific to each answer LLM and tuned no parameter; Table~\ref{tab:swap} reports what these paths added. All reported results use the final configuration.
 
 \paragraph{Models and baselines.} The retrieval and answer LLMs, the captioner, and one judge are Gemini models. The memory-system baselines run with released code and our shared models, and cost comparisons depend on one provider's prices and caching terms. Assistant replies are not indexed, so evidence stated only by the assistant must be found through the user's turns.
 
@@ -44,10 +45,6 @@ You are the retrieval step of a personal assistant's long-term memory. You get a
 \end{quote}
 
 \paragraph{Ranking control and LLM rerank.} The ranking control receives the same candidate index lines and the same instruction as the retrieval LLM, but ranks all candidates by their need to be opened. The ablation cuts this ranking at the number of rounds that the retrieval LLM chose or at eight rounds; the \emph{LLM rerank} baseline gives the answer LLM its top 40 rounds.
-
-\paragraph{Strong widened path.} The strong answer LLM receives the rounds chosen by the retrieval LLM and the 40 rounds most similar to the question, in chronological order and without duplicates, together with the cached index on persistent histories.
-
-\paragraph{Per-member notes.} On the widened path, \texttt{gemini-2.5-flash-lite} reads each retrieved round with its images and extracts facts relevant to the question, including items to total, count, compare, or order, changes of state, and dates for computations. It copies exact numbers, names, labels, and dates and cites each fact's round identifier. The answer LLM receives these notes before the raw rounds.
 
 \paragraph{Answer LLM.} All conditions with the same answer LLM share one system instruction. It asks for concise answers grounded in the provided history and images. The answer LLM should inspect images, use the names given to them in the conversation, prefer the latest evidence when sources conflict, and state when information is absent.
 
@@ -130,9 +127,9 @@ Table~\ref{tab:retrieval} varies the retrieval budget and adds two stronger retr
 \section{Ablation Protocol}
 \label{app:dev}
 
-Table~\ref{tab:ablation} removes one design choice of \vgs{} at a time. Without \gmi{} there is no index to retrieve from, and the method is RAG@40. Without \ivg{}, every history takes the standard path in the row that never widens and the widened path in the row that always widens. Without the global index, the retrieval LLM reads only the index lines of the 100 rounds most similar to the question, and \ivg{} still chooses the path. The bottom block keeps this 100-round index, never widens, and replaces the retrieval LLM by cosine retrieval of the same number of rounds or by a ranking of the 100 lines. The same LLM produces this ranking from the retrieval instruction, and the ranking is cut at the number of rounds the retrieval LLM chose. Table~\ref{tab:ablation_full} adds the ranking cut at eight rounds, which changes both the output rule and the budget. MemLens histories contain at most 83 rounds, so the 100-round index covers the whole history.
+Table~\ref{tab:ablation} removes one design choice of \vgs{} at a time. Without \gmi{} there is no index to retrieve from, and the method is RAG@40. Without \ivg{}, every index line keeps the base length $L_0$. Without the global index, the retrieval LLM reads only the index lines of the 100 rounds most similar to the question, with the lengths that \ivg{} sets. The bottom block keeps this 100-round index with base lines and replaces the retrieval LLM by cosine retrieval of the same number of rounds or by a ranking of the 100 lines. The same LLM produces this ranking from the retrieval instruction, and the ranking is cut at the number of rounds the retrieval LLM chose. Table~\ref{tab:ablation_full} adds the ranking cut at eight rounds, which changes both the output rule and the budget. MemLens histories contain at most 83 rounds, so the 100-round index covers the whole history.
 
-\paragraph{Full-set recall.} Tables~\ref{tab:selectors}, \ref{tab:select}, and \ref{tab:ablation_full} report full-set recall (\fsr{}), the share of questions for which the rounds handed to the answer LLM contain all the annotated evidence rounds, that is, the mean of $\mathbf{1}[G(q)\subseteq S(q)]$ for the opened rounds $S(q)$. It is the per-question form of the all-recall measure used in multi-hop retrieval~\citep{gutierrez2024hipporag}. \fsr{} depends on the number of rounds read: top-40 retrieval can reach a higher \fsr{} than seven rounds chosen by the retrieval LLM and still answer less accurately, so Table~\ref{tab:select} reports both. A lower \fsr{} can also come with a higher accuracy when the evidence is presented differently: on MemLens, the widened path opens 4.2 rounds per question against 5.8 on the standard path and has a lower \fsr{}, but its notes help the lightweight answer LLM use the rounds it opens.
+\paragraph{Full-set recall.} Tables~\ref{tab:selectors}, \ref{tab:select}, and \ref{tab:ablation_full} report full-set recall (\fsr{}), the share of questions for which the rounds handed to the answer LLM contain all the annotated evidence rounds, that is, the mean of $\mathbf{1}[G(q)\subseteq S(q)]$ for the opened rounds $S(q)$. It is the per-question form of the all-recall measure used in multi-hop retrieval~\citep{gutierrez2024hipporag}. \fsr{} depends on the number of rounds read: top-40 retrieval can reach a higher \fsr{} than seven rounds chosen by the retrieval LLM and still answer less accurately, so Table~\ref{tab:select} reports both. A lower \fsr{} can also come with a higher accuracy: on MemLens, the retrieval LLM opens 4.2 rounds per question from the lengthened lines against 5.8 from base lines and has a lower \fsr{}, yet the answers are more accurate.
 
 \input{sections_polished/tab_select}
 
@@ -143,28 +140,26 @@ Table~\ref{tab:ablation} removes one design choice of \vgs{} at a time. Without 
 
 \paragraph{Gold rounds of MemLens.} MemLens annotates answer sessions and flags the user turns that state the evidence. Evidence images usually appear in another turn of the same session. We count as gold the rounds in an answer session that contain a flagged turn or an evidence image. This gives an average of 5.9 gold rounds per question, including 4.1 with an image.
 
-\paragraph{History visibility.} $H(h)$ ranges from 0.55 to 0.85 over the eight MemEye histories, with a mean of 0.69. It ranges from 0.22 to 0.35 over the 32k MemLens histories and from 0.24 to 0.31 over the 64k ones, with a mean of 0.28, and from 0.39 to 0.41 over the ten VisualMem personas. It is 0.99 for the 20 CamRoll camera rolls. Figure~\ref{fig:vis}b plots the gain from widening with the lightweight answer LLM against $H(h)$, with one point per history and one per quintile of the MemLens histories.
+\paragraph{Line visibility.} At the base length, the mean visibility $H(h)$ of a history ranges from 0.86 to 0.94 over the eight MemEye histories, from 0.62 to 0.88 over the 466 MemLens-32k histories, and from 0.87 to 0.90 over the ten VisualMem personas, and it is 0.99 for the 20 CamRoll camera rolls. The base line cuts the message of 3.5\%, 57.7\%, and 16.9\% of the MemEye, MemLens, and VisualMem rounds. \ivg{} lengthens each of these lines, with budgets of 332, 549, and 402 characters on average, and their visibility rises from 0.86 to 0.92, from 0.60 to 0.90, and from 0.79 to 0.92; $H(h)$ then lies between 0.87 and 0.94 on MemLens. Budgets are rounded to ten characters, and a line whose message fits the base length is never changed. Such lines already hold their whole message. About a tenth of their content words stays hidden, mainly function words that the compression drops and words of image descriptions beyond 220 characters, which a longer budget for the message cannot show.
 
-\paragraph{Routing policies.} Table~\ref{tab:gate} compares \ivg{} with fixed paths and per-question routers. The per-question estimate $\hat v(q)$ takes the ten rounds most similar to the question and averages, over those that share a content word with it, the share of the shared words that the index line shows; it routes a question to the standard path when $\hat v(q)\ge0.7$, which holds for 90\%, 13\%, 27\%, and nearly 100\% of the MemEye, MemLens, VisualMem, and CamRoll questions. The message-length router widens when the user messages in the ten most similar rounds average at least 165 characters; both thresholds were set on the development data. Random routing uses the path shares of $\hat v(q)$, and the oracle takes the better path for each question. AUC uses $-\hat v(q)$ to rank the questions that gain from widening above those that lose.
+\paragraph{Gate settings.} Table~\ref{tab:gate} rebuilds the index under other settings and counts the lines that keep the text they have under the setting of Section~\ref{sec:gate}. A threshold of 0.7 or 0.9 and a width of 0.05 or 0.2 leave at least 97\% of the lines unchanged. At $\tau{=}0.6$, lines that show more than 60\% of their round receive less than half of the additional budget, and 19\% of the MemLens lines become shorter. A hard threshold gives a cut line either $L_0$ or $L_{\max}$ and changes 5\% and 9\% of the MemLens and VisualMem lines. The last rows give every line one length: the base length, 300 characters, or 400 characters. A larger $L_{\max}$ does not help: on MemLens-32k with the lightweight answer LLM, a fixed length of 2,000 characters gives 48.5, against 48.3 for 600 characters.
 
 \input{sections_polished/tab_gate}
 
-\paragraph{Widened paths by answer LLM.} Table~\ref{tab:swap} exchanges the widened paths of the two answer LLMs. The lightweight answer LLM loses 4.3 and 6.0 points on MemLens and VisualMem when it reads the rounds of the retrieval LLM together with the top-40 rounds instead of notes; the strong one loses 2.6 to 6.5 points on every benchmark when it reads notes instead of the added rounds. The two therefore use added material differently.
+\paragraph{Additions that \vgs{} does not use.} Before the soft gate, the method added material for histories with low visibility, and Table~\ref{tab:swap} applies each addition to every history. \emph{Notes} are facts that \texttt{gemini-2.5-flash-lite} extracts for the question from each retrieved round and its images; the answer LLM reads them before the rounds, and the index lines have 600 characters. \emph{Top-40 rounds} are the 40 rounds most similar to the question, read together with the retrieved ones. Notes help the lightweight answer LLM on MemLens, where lines of 600 characters give 48.3 without notes and 51.3 with them. They cost it 6.7 points on MemEye, and they cost the strong answer LLM 3.9 and 6.3 points on MemEye and VisualMem. The added rounds help the strong answer LLM on MemEye and MemLens and cost the lightweight one 5.0 points on MemEye and on VisualMem. Neither addition helps both answer LLMs on every benchmark, and each makes reading more expensive, so \vgs{} uses neither.
 
 \input{sections_polished/tab_swap}
 
-\paragraph{Parts of the widened path.} On MemLens-32k with the lightweight answer LLM, longer index lines and notes contribute about equally. The standard path scores 45.3. Lines of 600 characters without notes give 48.3, notes with the standard 200-character lines give 48.9, and both together give 51.3. Lines of 2,000 characters do not help further and give 48.5.
-
-\paragraph{Shorter index lines.} Truncating the user text on MemEye's index lines to 60 or 30 characters lowers its history visibility from 0.69 to 0.64 and 0.58, which remains above $\tau$. The standard path keeps most of its accuracy, with 52.6 and 52.9 against 54.3, because image descriptions carry most of the indexed content of these histories.
+\paragraph{Shorter index lines.} Truncating the user text on MemEye's index lines to 60 or 30 characters lowers the mean visibility of its lines from 0.92 to 0.80 and 0.67. Accuracy with the lightweight answer LLM falls only from 54.3 to 52.6 and 52.9, because image descriptions carry most of the indexed content of these histories.
 
 \section{Cost and Deployment}
 \label{app:cost}
 
 \paragraph{Cost model.} All prices are list prices in US dollars per million tokens. Input, cached input, and output including thinking cost 0.75, 0.075, and 3.75 for \texttt{gemini-3.8-flash} and 0.10, 0.01, and 0.40 for \texttt{gemini-2.5-flash-lite}. Embeddings with \texttt{gemini-embedding-2} cost 0.20 for text and 0.45 for images. We use the cached-token counts reported by the API. Costs include explicit cache creation and storage, divided over the questions asked of each history. Building the index requires one short caption per image, which costs about a tenth of a cent with \texttt{gemini-3.8-flash}, and one embedding per round.
 
-\paragraph{Index size.} The index averages 5.8k tokens on a MemEye history, 3.2k on a 32k MemLens history, and 44k on a VisualMem persona or a CamRoll camera roll; the 600-character snippets of the widened path add little on MemEye and VisualMem and raise the MemLens index to 4.0k. On persistent histories, each index is cached once per user and history version.
+\paragraph{Index size.} The index averages 5.8k tokens on a MemEye history, 3.2k on a 32k MemLens history, and 44k on a VisualMem persona or a CamRoll camera roll; the lines that \ivg{} lengthens add little on MemEye and VisualMem and raise the MemLens index to 4.0k. On persistent histories, each index is cached once per user and history version.
 
-\paragraph{Index in the context of the answer LLM.} On persistent histories the strong answer LLM receives the cached index together with the opened rounds. Without it, accuracy falls from 79.3 to 75.8 on MemEye and changes by $+0.9$ points on CamRoll and $-0.7$ on VisualMem, while the cost per question falls by 6\%, 40\%, and 29\%. We keep the index for every history; for photo collections it could be dropped to save cost.
+\paragraph{Index in the context of the answer LLM.} The strong answer LLM receives the index together with the opened rounds; on persistent histories the index is cached. Without it, accuracy falls from 79.3 to 75.8 on MemEye and changes by $+0.9$ points on CamRoll and $-0.7$ on VisualMem, while the cost per question falls by 6\%, 40\%, and 29\%. We keep the index for every history; for photo collections it could be dropped to save cost.
 
 \begin{figure*}[t]
 \centering
@@ -194,7 +189,7 @@ The project repository contains the code, the logs, and the per-question outputs
 
 \paragraph{Answer metrics.} Table~\ref{tab:std} reports token F1 and BLEU-1, computed as in the LoCoMo evaluation. We lowercase answers and references, remove punctuation and articles, and split tokens on white space. BLEU-1 uses clipped unigram precision with the brevity penalty.
 
-\paragraph{Evidence metrics.} Recall@10 is the fraction of all gold evidence rounds recovered within the first ten retrieved rounds. We use cosine rank for top-40 retrieval, the retrieval LLM's order for \vgs{} on its lightweight path, and the returned order for V-Mem and MMA. nDCG@10 uses binary relevance.
+\paragraph{Evidence metrics.} Recall@10 is the fraction of all gold evidence rounds recovered within the first ten retrieved rounds. We use cosine rank for top-40 retrieval, the retrieval LLM's order for \vgs{}, and the returned order for V-Mem and MMA. nDCG@10 uses binary relevance.
 
 \paragraph{Latency.} We time each question from receipt to the final answer, with the memory already built. Questions run one at a time on the same machine and network. The samples contain 30 questions from one MemEye history of 120 rounds, 10 MemLens-32k questions with separate histories, and 30 questions from one VisualMem persona of 1,013 rounds. Each method runs its own retrieval, including model calls, followed by the common answer call. We exclude the first question of a persistent history because it creates the context cache. About 3\% of each method's calls stalled until the 240-s client timeout and were retried, so Table~\ref{tab:latency} reports medians. Construction times use each system's default parallelism; MemLens construction time is the median over the ten histories.
 
@@ -215,3 +210,32 @@ The five systems use released code with the retrieval budgets and adaptations in
 \paragraph{Retrieval and long context.} Long-context models use evidence unevenly across positions~\citep{liu2024lost}, and retrieval still helps models with long context windows~\citep{xu2024retrievalmeets}. Adaptive retrieval decides per question whether and how to retrieve~\citep{asai2023selfrag,jeong2024adaptiverag}, whereas \ivg{} acts once per round, when the round is stored. Document expansion adds predicted queries to every document~\citep{nogueira2019doc2query}, and proposition indexes split every passage into atomic statements~\citep{chen2024densex}; \ivg{} lengthens only the lines that show little of their rounds. RAPTOR and GraphRAG retrieve from summaries written at indexing time~\citep{sarthi2024raptor,edge2024graphrag}, whereas \gmi{} uses its lines only to locate the original rounds.
 
 \paragraph{Retrieval over images.} Visual Haystacks tests retrieval over large image collections~\citep{wu2025visualhaystacks}. Embedding the images themselves is an alternative to describing them~\citep{faysse2025colpali,yu2024visrag}. Image and text embeddings, however, occupy separate regions of a shared space~\citep{liang2022modalitygap}, and contrastive encoders capture relations between objects poorly~\citep{yuksekgonul2023bow}.
+
+% ---------------------------------------------------------------------------------------------------------------------
+% Draft only: what the change to the soft gate still needs. Hidden by \draftnotesfalse; delete before submission.
+\ifdraftnotes
+\clearpage
+\section{Checklist for the Re-run (draft only)}
+\label{app:todo}
+{\small\color{blue!55!black}
+\paragraph{Runs with the soft gate.}
+\begin{enumerate}
+\item \vgs{} with both answer LLMs on the four benchmarks. The lightweight answer LLM on CamRoll keeps its numbers, since no line changes there.
+\item \emph{w/o global index}: the 100 most similar rounds with the lengths that \ivg{} sets, lightweight answer LLM, four benchmarks.
+\item MemLens, lightweight answer LLM: every line at 300 characters, every line at 400 characters, and the hard threshold. These fill the top of Table~\ref{tab:length}.
+\item No new run: split the MemLens questions of run 1 and of the existing run with base lines by $H(h)$ of their history. This fills the bottom of Table~\ref{tab:length}.
+\item \vgs{} on MemLens-64k and on the enlarged MemEye histories, and the three repeated runs behind the variation across runs.
+\end{enumerate}
+\paragraph{Tables and figures that take new numbers.}
+\begin{itemize}
+\item Table~\ref{tab:main}, the abstract, the introduction, and Section~\ref{sec:res-main}: every \vgs{} accuracy.
+\item Table~\ref{tab:ablation}: the rows \emph{\vgs{} (full)} and \emph{w/o global index}, and the loss of 6.0 points on MemLens stated in Section~\ref{sec:res-ablation}. Table~\ref{tab:ablation_full} follows.
+\item Table~\ref{tab:length}: the cells marked --, and one paragraph in Section~\ref{sec:res-vis} that reads them.
+\item Figure~\ref{fig:access}, Table~\ref{tab:retrieval}, and Table~\ref{tab:select}: rounds opened and full-set recall of \vgs{}.
+\item Table~\ref{tab:cost}, Figure~\ref{fig:cost}, and Table~\ref{tab:latency}: cost and latency of \vgs{}.
+\item Table~\ref{tab:long} and Table~\ref{tab:std}: the \vgs{} rows.
+\item Figure~\ref{fig:vis}, Table~\ref{tab:gate}, and the statistics of Appendix~\ref{app:vis}: recompute with \texttt{scripts/p28\_gate\_stats.py --tex} and \texttt{scripts/p23\_figures.py gate} on the machine that holds the image descriptions of the runs; this adds the CamRoll lines.
+\end{itemize}
+\paragraph{Unchanged.} RAG, hybrid retrieval, reranking, full context, and the memory systems; the rows \emph{w/o \gmi{}} and \emph{w/o \ivg{}} and the lower block of Table~\ref{tab:ablation}; Table~\ref{tab:selectors} and Table~\ref{tab:swap}.
+}
+\fi

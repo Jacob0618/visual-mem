@@ -227,7 +227,9 @@ def line_budget(r: Round, short_caps: Dict[str, str]) -> int:
     """User-snippet characters of round r's index line under VIS_RULE (SNIPPET is the base length L0)."""
     if not VIS_RULE:
         return SNIPPET
-    key = (VIS_RULE, VIS_SCOPE, SNIPPET, TELEGRAPH, r.rid, len(r.user), len(r.images))
+    # keyed by the round's content, not its id: ids repeat across histories (the VisualMem personas share event ids)
+    key = (VIS_RULE, VIS_SCOPE, SNIPPET, TELEGRAPH, r.user, (r.assistant or "") if VIS_SCOPE == "round" else "",
+           tuple(short_caps.get(p, "") for p in r.images))
     if key in _BUDGET:
         return _BUDGET[key]
     p = VIS_RULE.split(":")

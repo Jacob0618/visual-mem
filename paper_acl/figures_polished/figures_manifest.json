@@ -37,11 +37,12 @@
   "width_in": 3.03
  },
  "vgs_gate": {
-  "height_in": 1.8,
+  "height_in": 1.84,
   "inputs": [
-   "results/p16/paper_stats.json (lite.std, lite.wid, lite.share_std, calibration.lite)"
+   "results/p28/gate_stats.json (memeye, memlens, visualmem)",
+   "results/p16/hvis_camroll.json (H200 = H600: no line changes)"
   ],
-  "note": "lightweight answer LLM; (b) one point per history, per quintile of histories on MemLens; marker area grows with the number of questions",
+  "note": "index statistics only, no accuracy; (a) each row is scaled to its own largest bin, bins of 0.05, lines with v(r) below 0.2 (0.2% of MemLens) are outside the axis; (b) mean over histories of the mean line visibility, labels = growth of the index in characters",
   "width_in": 3.03
  }
 }

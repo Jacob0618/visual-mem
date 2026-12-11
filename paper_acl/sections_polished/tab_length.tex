@@ -1,0 +1,24 @@
+% Placeholder (2026-12-11): index statistics from results/p28/gate_stats.json (MemLens-32k test, final); the accuracy
+% cells marked -- wait for the re-run with the soft gate. 45.3 is the measured accuracy with base lines (Table 2, w/o IVG).
+\begin{table}[t]
+\centering
+\tabfont
+\begin{tabularx}{\columnwidth}{l|YYYY}
+\toprule
+\textbf{Index lines} & \textbf{Whole} & $\boldsymbol{H(h)}$ & \textbf{Size} & \textbf{Acc.} \\
+\midrule
+\oursrow \textbf{\ivg{}} & 99.3 & 0.91 & +38.5 & -- \\
+\quad base lines (200) & 42.3 & 0.73 & 0.0 & 45.3 \\
+\quad 300 characters & 63.4 & 0.85 & +23.2 & -- \\
+\quad 400 characters & 87.8 & 0.90 & +34.3 & -- \\
+\quad hard threshold & 93.9 & 0.90 & +37.9 & -- \\
+\midrule
+\multicolumn{5}{l}{\emph{Accuracy by history visibility with base lines}} \\
+ & \textbf{Low} & \textbf{Mid} & \textbf{High} & \textbf{All} \\
+\oursrow \textbf{\ivg{}} & -- & -- & -- & -- \\
+\quad w/o \ivg{} & -- & -- & -- & 45.3 \\
+\bottomrule
+\end{tabularx}
+\caption{\textbf{Line length on MemLens.} Top: share of lines that show their whole message (\%), history visibility, index size against base lines (\%), and accuracy (\%) with the lightweight answer LLM. Bottom: accuracy on the thirds of the histories with the lowest, middle, and highest $H(h)$.}
+\label{tab:length}
+\end{table}

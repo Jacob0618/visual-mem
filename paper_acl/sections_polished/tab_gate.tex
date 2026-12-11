@@ -1,25 +1,25 @@
-\begin{table*}[t]
+\begin{table}[t]
 \centering
 \tabfont
-\begin{tabularx}{\textwidth}{l|YYYY|YYYY}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabularx}{\columnwidth}{l|YYY|YYY}
 \toprule
- & \multicolumn{4}{c|}{\textbf{Lightweight answer LLM}} & \multicolumn{4}{c}{\textbf{Strong answer LLM}} \\
-\textbf{Routing} & \cME ME & \cML ML & \cVM VM & \cCR CR & \cME ME & \cML ML & \cVM VM & \cCR CR \\
+ & \multicolumn{3}{c|}{\textbf{Same line (\%)}} & \multicolumn{3}{c}{\textbf{Index growth (\%)}} \\
+\textbf{Setting} & \cME ME & \cML ML & \cVM VM & \cME ME & \cML ML & \cVM VM \\
 \midrule
-\multicolumn{9}{l}{\emph{One path for every history}} \\
-\quad never widen & 54.3 & 45.3 & 56.9 & 82.7 & 79.3 & 58.4 & 92.5 & 89.9 \\
-\quad always widen & 47.6 & 51.3 & 57.9 & 81.5 & 81.9 & 69.3 & 92.1 & 90.7 \\
-\oursrow \textbf{\ivg{}} & 54.3 & 51.3 & 57.9 & 82.7 & 79.3 & 69.3 & 92.1 & 89.9 \\
+\oursrow \textbf{\ivg{}} & 100.0 & 100.0 & 100.0 & 1.8 & 38.5 & 3.0 \\
+\quad $\tau=0.6$ & 96.5 & 81.2 & 87.3 & 0.2 & 35.5 & 1.9 \\
+\quad $\tau=0.7$ & 97.1 & 97.4 & 97.2 & 0.9 & 38.3 & 2.8 \\
+\quad $\tau=0.9$ & 98.2 & 99.99 & 99.98 & 2.4 & 38.5 & 3.0 \\
+\quad $\sigma=0.05$ & 97.8 & 98.9 & 98.0 & 1.6 & 38.4 & 2.9 \\
+\quad $\sigma=0.2$ & 98.1 & 99.8 & 99.98 & 2.1 & 38.5 & 3.0 \\
+\quad hard threshold & 97.3 & 94.6 & 90.9 & 1.1 & 37.9 & 2.2 \\
 \midrule
-\multicolumn{9}{l}{\emph{Routing per question}} \\
-\quad visibility estimate $\hat v(q)$ & 54.9 & 50.9 & 58.0 & 82.7 & 79.9 & 69.1 & 92.0 & 89.9 \\
-\quad message length & 52.4 & 50.6 & 57.8 & 82.7 & 78.7 & 69.5 & 92.1 & 89.9 \\
-\quad random & 53.6 & 50.5 & 57.6 & 82.7 & 79.6 & 67.9 & 92.2 & 89.9 \\
-\quad oracle & 62.8 & 57.9 & 63.8 & 86.1 & 85.6 & 74.2 & 94.4 & 92.7 \\
-\midrule
-AUC of $\hat v(q)$ & 0.49 & 0.50 & 0.51 & 0.50 & 0.58 & 0.63 & 0.47 & 0.50 \\
+\quad base lines & 96.5 & 42.3 & 83.1 & 0.0 & 0.0 & 0.0 \\
+\quad 300 characters & 97.2 & 63.4 & 99.1 & 1.6 & 23.2 & 2.8 \\
+\quad 400 characters & 97.9 & 87.8 & 99.95 & 2.4 & 34.3 & 2.9 \\
 \bottomrule
 \end{tabularx}
-\caption{\textbf{Routing policies.} Accuracy (\%) with one path for every history, with \ivg{}, and with routers that decide per question. The last row is the AUC with which $\hat v(q)$ ranks the questions that gain from widening.}
+\caption{\textbf{Gate settings.} Share of index lines whose text is the same as under \ivg{} with $\tau{=}0.8$ and $\sigma{=}0.1$, and growth of the index in characters over base lines, when one parameter changes, when the gate is a hard threshold on $v(r)$, and when every line has one length. On CamRoll no setting changes a line.}
 \label{tab:gate}
-\end{table*}
+\end{table}

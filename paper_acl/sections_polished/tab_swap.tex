@@ -5,13 +5,15 @@
 \toprule
 \textbf{Answer LLM} & \textbf{Added} & \cME\textbf{ME} & \cML\textbf{ML} & \cVM\textbf{VM} \\
 \midrule
-\multirow{2}{*}{Light} & notes & 47.6 & \textbf{51.3} & \textbf{57.9} \\
- & top-40 rounds & \textbf{49.3} & 47.0 & 51.9 \\
+\multirow{3}{*}{Light} & nothing & 54.3 & 45.3 & 56.9 \\
+ & notes & 47.6 & 51.3 & 57.9 \\
+ & top-40 rounds & 49.3 & 47.0 & 51.9 \\
 \midrule
-\multirow{2}{*}{Strong} & top-40 rounds & \textbf{81.9} & \textbf{69.3} & \textbf{92.1} \\
+\multirow{3}{*}{Strong} & nothing & 79.3 & 58.4 & 92.5 \\
  & notes & 75.4 & 66.7 & 86.2 \\
+ & top-40 rounds & 81.9 & 69.3 & 92.1 \\
 \bottomrule
 \end{tabularx}
-\caption{\textbf{Exchanging the widened paths.} Accuracy (\%) when every history is widened with notes or with the 40 most similar rounds. The first row of each block is the answer LLM's own path.}
+\caption{\textbf{Additions that \vgs{} does not use.} Accuracy (\%) when the answer LLM reads the retrieved rounds with nothing added, with notes on each of them, or together with the 40 most similar rounds. The first and third rows of each block use base lines, the second one lines of 600 characters.}
 \label{tab:swap}
 \end{table}

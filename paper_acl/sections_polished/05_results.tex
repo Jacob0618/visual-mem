@@ -1,11 +1,14 @@
 \section{Results}
 \label{sec:results}
 
-% PENDING RE-RUN (soft gate, 2026-12-10): every VGS number below was measured with the previous configuration of IVG.
-% Unchanged by construction: RAG, hybrid, rerank, full context, the memory systems, and VGS on CamRoll.
-% To be re-run: VGS on MemLens and VisualMem (both answer LLMs), VGS on the two MemEye histories with long messages,
-% the IVG rows of Table 2, Section 5.4 with Figure 4, the VGS row of the cost table, and the abstract's two gains.
-\draftnote{Draft note: the \vgs{} results in this section and in the appendix were measured with the previous configuration of \ivg{}, a history-level threshold with one widened path per answer LLM. They are being re-run with the soft gate of Section~\ref{sec:gate}; Sections~\ref{sec:res-ablation} and~\ref{sec:res-vis}, Figure~\ref{fig:vis}, and the \vgs{} numbers on MemLens and VisualMem will change.}
+% PENDING RE-RUN (soft gate, 2026-12-10): every VGS accuracy, cost and latency below was measured with the previous
+% configuration of IVG. Unchanged by construction: RAG, hybrid, rerank, full context, the memory systems, VGS on CamRoll
+% with the lightweight answer LLM, and the row "w/o IVG" of Table 2 (every line at the base length).
+% To be re-run: VGS on MemLens and VisualMem (both answer LLMs), VGS on the two MemEye histories with long messages, the
+% rows "VGS (full)" and "w/o global index" of Table 2, the VGS row of the cost table, and the abstract's two gains.
+% Already for the soft gate (2026-12-11, no accuracy involved): Section 5.4, Figure 4 and Table "Gate settings"
+% (scripts/p28_gate_stats.py -> results/p28/gate_stats.json -> scripts/p23_figures.py gate).
+\draftnote{Draft note: the \vgs{} accuracies in this section and in the appendix were measured with the previous configuration of \ivg{}, a history-level threshold with one widened path per answer LLM. They are being re-run with the soft gate of Section~\ref{sec:gate}, and the \vgs{} numbers on MemLens and VisualMem will change. The index statistics of Section~\ref{sec:res-vis} and Figure~\ref{fig:vis} already describe the soft gate.}
 
 \subsection{Main Results}
 \label{sec:res-main}
@@ -28,28 +31,33 @@
 \label{fig:access}
 \end{figure}
 
-Figure~\ref{fig:access} relates these gains to evidence access. RAG@40 never opens a round ranked beyond 40, whereas \vgs{} opens most of these rounds: 85\% on MemEye, 72\% on VisualMem, and 61\% on CamRoll. It does so with a small budget, since the retrieval LLM opens six to seven rounds per question on the standard path. The accuracy gain follows this evidence. On VisualMem and CamRoll, \vgs{} gains far more on the questions for which RAG@40 misses evidence than on the others, 22.1 against 1.9 points on VisualMem. MemLens is the exception: \vgs{} rarely opens low-ranked rounds there, and its gain comes from \ivg{}.
+Figure~\ref{fig:access} relates these gains to evidence access. RAG@40 never opens a round ranked beyond 40, whereas \vgs{} opens most of these rounds: 85\% on MemEye, 72\% on VisualMem, and 61\% on CamRoll. It does so with a small budget, since the retrieval LLM opens four to seven rounds per question. The accuracy gain follows this evidence. On VisualMem and CamRoll, \vgs{} gains far more on the questions for which RAG@40 misses evidence than on the others, 22.1 against 1.9 points on VisualMem. MemLens is the exception: \vgs{} rarely opens low-ranked rounds there, and its gain comes from \ivg{}.
 
 \subsection{Ablation Study}
 \label{sec:res-ablation}
 
 \input{sections_polished/tab_ablation}
 
-\paragraph{Both modules contribute.} Table~\ref{tab:ablation} removes one design choice of \vgs{} at a time. Without \gmi{}, the method reduces to RAG@40 and loses 4.3 to 12.9 points. Without \ivg{}, every history takes the same path. When no history is widened, accuracy is unchanged on MemEye and CamRoll, whose index lines keep most of each round, and falls by 6.0 points on MemLens, whose lines keep the least. Widening every history recovers MemLens and costs 6.7 points on MemEye, so neither fixed path replaces the gate.
+\paragraph{Both modules contribute.} Table~\ref{tab:ablation} removes one design choice of \vgs{} at a time. Without \gmi{}, the method reduces to RAG@40 and loses 4.3 to 12.9 points. Without \ivg{}, every line keeps the base length. Accuracy is then unchanged on MemEye and CamRoll, where the gate lengthens few lines or none, and falls by 6.0 points on MemLens, where it lengthens more than half of them.
 
 \paragraph{The retrieval LLM needs the whole index.} Limiting the index to the 100 rounds most similar to the question lowers accuracy on three benchmarks, by 6.0 points on VisualMem, where these rounds miss part of the evidence for 40\% of the questions. On this smaller index, replacing the retrieval LLM with cosine retrieval of the same size lowers accuracy by 4 to 13 points, while a ranking of the lines by the same LLM performs about as well as its set. The gain therefore comes from reading the index lines together, and the form of the output matters little. It also depends on which model serves as the retrieval LLM: GPT-5-mini reproduces the gain on MemLens but not on VisualMem, and two open-weight models do not reproduce it (Appendix~\ref{app:robust}).
 
-\subsection{When \ivg{} Widens Access}
+\subsection{Which Lines \ivg{} Lengthens}
 \label{sec:res-vis}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures_polished/vgs_gate.pdf}
-\caption{\textbf{\ivg{} chooses the reading path.} (a)~Accuracy of the lightweight answer LLM relative to RAG@40 with every history on the standard or on the widened path; triangles mark the path \ivg{} chooses. (b)~Gain from widening against history visibility $H(h)$; the dotted line marks $\tau$.}
+\caption{\textbf{\ivg{} lengthens the lines that hide their rounds.} (a)~Index lines by their visibility at the base length; the dotted line marks $\tau$. (b)~History visibility $H(h)$ with base lines and with \ivg{}; labels give the growth of the index in characters.}
 \label{fig:vis}
 \end{figure}
 
-Figure~\ref{fig:vis} compares the two paths for the lightweight answer LLM. Widening lowers accuracy on MemEye, whose short messages are almost fully visible in the index. It raises accuracy on MemLens, where evidence often lies beyond the indexed part of a message, and changes little on VisualMem. With one threshold, \ivg{} chooses the better path on all four benchmarks, two of which were not used to set it. For the strong answer LLM, widening adds the 40 most similar rounds to those the retrieval LLM returns. It raises accuracy by 10.9 points on MemLens, where \ivg{} applies it, and by at most 2.6 points elsewhere, and \ivg{} keeps the cheaper standard path on MemEye and CamRoll. Exchanging the widened paths of the two answer LLMs lowers accuracy in five of six cases, so each answer LLM keeps its own.
+\paragraph{The gate acts where base lines cut their messages.} As shown in Figure~\ref{fig:vis}, the base line cuts the message of 58\% of the MemLens rounds. \ivg{} lengthens each of these lines, which raises the visibility of a MemLens history from 0.73 to 0.91, level with MemEye and VisualMem. On those two benchmarks it lengthens far fewer lines, and on CamRoll none, since a message there is a capture time. The index therefore grows where its lines were cut, by 38\% on MemLens and by at most 3\% elsewhere, and removing \ivg{} lowers accuracy on MemLens and changes little on the other benchmarks.
+
+\paragraph{The index is stable under other settings.} Moving $\tau$ to 0.7 or 0.9, or $\sigma$ to 0.05 or 0.2, leaves at least 97\% of the lines unchanged. A hard threshold on $v(r)$ in place of the soft gate changes 5\% and 9\% of the MemLens and VisualMem lines (Appendix~\ref{app:vis}).
+
+\input{sections_polished/tab_length}
+\draftnote{Draft note: Table~\ref{tab:length} is a placeholder for the accuracy of these indexes; its index statistics are final, and the paragraph that reads it will be written from the re-run.}
 
 \subsection{Cost}
 \label{sec:res-cost}

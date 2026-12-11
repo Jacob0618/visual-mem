@@ -9,6 +9,7 @@ Inputs are summary files tracked in the repository:
     results/p16/paper_stats.json                                        ranks, missed evidence, paths, visibility
     results/p16/set_analysis_rows_v2.json, select_eval_compact_std.json evidence completeness by evidence count
     results/p16/main_cells.json                                         accuracy and cost of every method
+    results/p28/gate_stats.json                                         line visibility and the gated index (p28_gate_stats.py)
 Outputs go to paper_acl/figures_polished/ as PDF (vector, Type 42 fonts) plus a PNG preview, together with
 figures_manifest.json (sizes, inputs, notes).
 
@@ -225,44 +226,76 @@ def fig_access():
 
 # ------------------------------------------------------------------------------------------- Figure: gate
 def fig_gate():
-    S = stats()
-    W, H = COL_W, 1.80
-    fig, (a, b) = plt.subplots(1, 2, figsize=(W, H), layout="constrained", gridspec_kw={"width_ratios": [1.0, 1.0]})
-    fig.get_layout_engine().set(w_pad=0.03, h_pad=0.03, wspace=0.05)
-    x = np.arange(len(BENCH))
-    std = np.array([100 * (S[b_]["lite"]["std"] - S[b_]["lite"]["rag"]) for b_ in BENCH])
-    wid = np.array([100 * (S[b_]["lite"]["wid"] - S[b_]["lite"]["rag"]) for b_ in BENCH])
-    gate_std = [S[b_]["lite"]["share_std"] > 0.5 for b_ in BENCH]
-    a.bar(x - 0.19, std, 0.36, color=VERM_L, zorder=2)
-    a.bar(x + 0.19, wid, 0.36, color=VERM, zorder=2)
-    for xi, s_, w_, g in zip(x, std, wid, gate_std):
-        xv, v = (xi - 0.19, s_) if g else (xi + 0.19, w_)
-        a.plot([xv], [max(v, 0) + 1.3], marker="v", color=INK, markersize=3.6, linestyle="", zorder=4)
-    a.axhline(0, color=INK, linewidth=0.6)
-    a.set_xticks(x, [SHORT[b_] for b_ in BENCH]); ygrid(a)
-    a.set_ylim(-4, 16.5); a.set_yticks([0, 5, 10, 15]); a.set_ylabel("Accuracy − RAG@40 (points)")
-    a.set_title("(a) Fixed path and IVG")
-    a.legend(handles=[Patch(facecolor=VERM_L, label="standard path"), Patch(facecolor=VERM, label="widened path"),
-                      Line2D([], [], marker="v", color=INK, markersize=3.6, linestyle="", label="chosen by IVG")],
-             loc="upper center", bbox_to_anchor=(0.40, -0.15), ncol=2, fontsize=5.8, handlelength=0.95, handleheight=0.75,
-             columnspacing=0.6, labelspacing=0.25, handletextpad=0.35, borderaxespad=0.0)
-    mk = {"memeye": ("o", BLUE), "memlens": ("s", VERM), "visualmem": ("^", GREEN), "camroll": ("D", PURPLE)}
+    """What IVG does to the index (results/p28/gate_stats.json, written by scripts/p28_gate_stats.py; no accuracy).
+    (a) lines by their visibility at the base length, the lengthened ones in orange; (b) history visibility with base
+    lines and with IVG, labelled with the growth of the index. A benchmark without per-line statistics on this
+    machine (CamRoll) enters (b) through results/p16/hvis_camroll.json: its lines hold a capture time, so the gate
+    changes none of them (H200 = H600 in that file)."""
+    G = json.load(open(ROOT / "results/p28/gate_stats.json"))
+    tau = G["setting"]["tau"]
+    G = G["bench"]
+    rows = [b_ for b_ in BENCH if b_ in G]
+    W, H = COL_W, 1.84
+    fig = plt.figure(figsize=(W, H), layout="constrained")
+    fig.get_layout_engine().set(w_pad=0.03, h_pad=0.012, wspace=0.07, hspace=0.0)
+    gs = fig.add_gridspec(len(rows), 2, width_ratios=[1.3, 1.0])
+    axes = []
+    for i, b_ in enumerate(rows):
+        ax = fig.add_subplot(gs[i, 0], sharex=axes[0] if axes else None)
+        axes.append(ax)
+        g = G[b_]
+        edges = np.array(g["hist_edges"]); mid = (edges[:-1] + edges[1:]) / 2
+        kept = 100 * np.array(g["hist_kept"]) / g["rounds"]; lng = 100 * np.array(g["hist_lengthened"]) / g["rounds"]
+        ax.bar(mid, kept, 0.042, color=GREY_L, zorder=2)
+        ax.bar(mid, lng, 0.042, bottom=kept, color=VERM, zorder=2)
+        ax.axvline(tau, color=INK2, linewidth=0.7, linestyle=(0, (1.2, 1.6)), zorder=3)
+        top = float((kept + lng).max())
+        tick = max(t for t in (5, 10, 15, 20, 25, 50, 75) if t <= top)
+        ax.set_ylim(0, 1.22 * top); ax.set_yticks([0, tick])
+        ax.yaxis.grid(True, color=GRID, linewidth=0.5)
+        ax.text(0.03, 0.80, f"{SHORT[b_]}: {100 * g['lengthened']:.0f}% lengthened", transform=ax.transAxes, ha="left", va="center", fontsize=6.0)
+        ax.tick_params(axis="x", labelbottom=(i == len(rows) - 1))
+    axes[0].text(tau + 0.012, 0.80, r"$\tau$", transform=axes[0].get_xaxis_transform(), ha="left", va="center", fontsize=6.6)
+    axes[0].set_xlim(0.2, 1.0); axes[0].set_xticks([0.2, 0.4, 0.6, 0.8, 1.0])
+    axes[0].set_title("(a) Lines by visibility")
+    k = len(rows) // 2
+    axes[k].set_ylabel("Lines (%)", y=0.5 if len(rows) % 2 else 1.0)
+    axes[-1].set_xlabel("Line visibility $v(r)$ at $L_0$", labelpad=1.5)
+    # both legends sit in the bottom margin of the figure, so that they share one baseline
+    fig.legend(handles=[Patch(facecolor=GREY_L, label="kept at $L_0$"), Patch(facecolor=VERM, label="lengthened by IVG")],
+               loc="outside lower left", ncol=2, fontsize=5.8, handlelength=0.95, handleheight=0.75, columnspacing=0.8,
+               handletextpad=0.35, borderaxespad=0.15)
+
+    b = fig.add_subplot(gs[:, 1])
+    pts = [(SHORT[b_], G[b_]["history_visibility_base"]["mean"], G[b_]["history_visibility_gate"]["mean"],
+            100 * (G[b_]["gate"]["chars_rel_base"] - 1)) for b_ in rows]
+    src = [f"results/p28/gate_stats.json ({', '.join(rows)})"]
     for b_ in BENCH:
-        pts = S[b_]["calibration"]["lite"]
-        m, c = mk[b_]
-        b.scatter([p[0] for p in pts], [100 * p[2] for p in pts], s=[max(7.0, p[1] / 4.5) for p in pts], marker=m,
-                  color=c, edgecolor="white", linewidth=0.4, zorder=3)
-    b.axhline(0, color=INK, linewidth=0.6)
-    b.axvline(0.45, color=INK2, linewidth=0.7, linestyle=(0, (1.2, 1.6)))
-    b.text(0.46, 13.2, r"$\tau$", ha="left", va="top", fontsize=6.6)
-    for lab, xx, yy in (("ML", 0.275, 11.4), ("VM", 0.40, -7.0), ("ME", 0.70, 6.3), ("CR", 0.955, -10.6)):
-        b.text(xx, yy, lab, ha="center", va="center", fontsize=6.0)
-    b.set_xlim(0.15, 1.05); b.set_xticks([0.2, 0.4, 0.6, 0.8, 1.0]); b.set_xlabel("History visibility $H(h)$", labelpad=1.5)
-    b.set_ylim(-16, 14); b.set_yticks([-15, -10, -5, 0, 5, 10]); b.set_ylabel("Widened − standard (points)")
-    b.yaxis.grid(True, color=GRID, linewidth=0.5)
-    b.set_title("(b) Visibility and widening")
-    save(fig, "vgs_gate", W, H, ["results/p16/paper_stats.json (lite.std, lite.wid, lite.share_std, calibration.lite)"],
-         "lightweight answer LLM; (b) one point per history, per quintile of histories on MemLens; marker area grows with the number of questions")
+        f = P16 / f"hvis_{b_}.json"
+        if b_ not in G and f.exists():
+            hist = {v["hist"]: v for v in json.load(open(f)).values()}
+            h2 = float(np.mean([v["H200"] for v in hist.values()])); h6 = float(np.mean([v["H600"] for v in hist.values()]))
+            assert abs(h2 - h6) < 1e-9, "the fallback only applies when longer lines change nothing"
+            pts.append((SHORT[b_], h2, h2, 0.0))
+            src.append(f"results/p16/hvis_{b_}.json (H200 = H600: no line changes)")
+    x = np.arange(len(pts))
+    for xi, (_, h0, h1, gr) in zip(x, pts):
+        b.plot([xi, xi], [h0, h1], color=VERM, linewidth=1.3, zorder=2, solid_capstyle="butt")
+        b.plot([xi], [h0], marker="o", markersize=4.2, markerfacecolor="white", markeredgecolor=INK2, markeredgewidth=0.8, linestyle="", zorder=3)
+        b.plot([xi], [h1], marker="o", markersize=4.2, markerfacecolor=VERM, markeredgecolor="white", markeredgewidth=0.5, linestyle="", zorder=4)
+        b.text(xi, max(h0, h1) + 0.022, f"+{gr:.0f}%" if gr >= 0.5 else "0%", ha="center", va="bottom", fontsize=6.0)
+    b.set_xticks(x, [p_[0] for p_ in pts]); b.set_xlim(-0.55, len(pts) - 0.45)
+    b.set_ylim(0.68, 1.07); b.set_yticks([0.7, 0.8, 0.9, 1.0]); b.set_ylabel("History visibility $H(h)$")
+    b.yaxis.grid(True, color=GRID, linewidth=0.5); b.tick_params(axis="x", length=0)
+    b.set_title("(b) Effect on the index")
+    fig.legend(handles=[Line2D([], [], marker="o", markersize=4.2, markerfacecolor="white", markeredgecolor=INK2, markeredgewidth=0.8,
+                               linestyle="", label="base lines"),
+                        Line2D([], [], marker="o", markersize=4.2, markerfacecolor=VERM, markeredgecolor="white", markeredgewidth=0.5,
+                               linestyle="", label="with IVG")],
+               loc="outside lower right", ncol=2, fontsize=5.8, handletextpad=0.1, columnspacing=0.8, borderaxespad=0.15)
+    save(fig, "vgs_gate", W, H, src,
+         "index statistics only, no accuracy; (a) each row is scaled to its own largest bin, bins of 0.05, lines with v(r) below 0.2 "
+         "(0.2% of MemLens) are outside the axis; (b) mean over histories of the mean line visibility, labels = growth of the index in characters")
 
 
 # ------------------------------------------------------------------------------------------- Figure: diagnosis details

@@ -293,7 +293,8 @@
   selector's index and each opened round names its line; `--xcache` works, the index block is the cached prefix).
   The paper's earlier strong runs used `--compact noassist,telegraph` (full round ids): they are a different index
   rendering, so "one index for both readers" needs the shortid form for the strong reader on all four benchmarks.
-- Re-run checklist (Mac, Qwen judge for MemLens). Unchanged by construction: RAG, hybrid, rerank, full context, the memory
+- Re-run checklist (Mac, Qwen judge for MemLens). Phase 28 has since done item 3, the layout of item 2 and the offline
+  part of item 5; what is left of them are the numbers named there. Unchanged by construction: RAG, hybrid, rerank, full context, the memory
   systems, lightweight VGS on CamRoll (its lines hold capture times only) and on the six MemEye histories without long
   messages (all but Card_Playlog_Test and Cartoon_Entertainment_Companion).
   1. Table 1, abstract, Section 5.1: VGS, both readers, MemLens-32k test, VisualMem, MemEye (two histories for the
@@ -367,3 +368,75 @@
   Do not write "one index for the retrieval LLM and both answer LLMs": the lightweight answer LLM does not read the
   index, so the phrase is easy to misread. Say that the gate setting is the same for every benchmark.
 
+## Phase 28 notes (the gate in the index: Section 5.4, Figure 4, gate settings; 2026-12-11, on the Windows machine)
+- User (2026-12-11): push the state of phase 27 (done, `bee2b47`), then see whether the two groups that are not
+  replacements of numbers can be done on the Windows machine: (a) content that described the two reading paths,
+  (b) sensitivity to tau and sigma and the comparison with every line at 600 characters. Both are done WITHOUT accuracy
+  runs. Spend: $2.34 for the image descriptions of MemEye and VisualMem (2,063 calls; total on this machine $68.88).
+- BUG FIXED in `src/mm2.py` (`line_budget`): the budget cache was keyed by round id and message length, and the
+  VisualMem personas share event ids, so 22 of 10,166 VisualMem lines took the budget of another persona's round when
+  all personas ran in one process. The key is now the round's content. MemLens and MemEye never collided with a
+  different value (checked: 0 differing budgets), so the phase-26 results stand. Pull this before any VisualMem run
+  with `--vis_rule`.
+- `scripts/p28_gate_stats.py [memeye memlens visualmem camroll] [--offline] [--tex]`: index statistics only (line
+  visibility at L0, which lines the gate lengthens, visibility and index size with base lines / the gate / every line
+  at L_max, the grid over tau and sigma, other L_max, what stays hidden on lines that hold their whole message).
+  Budgets are computed in closed form and asserted equal to `mm2.line_budget` under two rules. Output
+  `results/p28/gate_stats.json` (ignored by git: add it with `git add -f`); `--tex` writes `tab_gate.tex`.
+  `scripts/p23_figures.py gate` draws Figure 4 from that file; a benchmark without per-line statistics (CamRoll here)
+  enters panel (b) from `results/p16/hvis_camroll.json`, where H200 = H600 shows that no line changes.
+  The first run on a machine writes the image descriptions (about $0.001 each). On the Mac: run it once with CamRoll
+  and the Mac's descriptions (`python scripts/p28_gate_stats.py --tex`, then `python scripts/p23_figures.py gate`)
+  and update the numbers of Section 5.4 and Appendix F if they move; MemLens there needs `results/memlens_test.json`
+  or the tracked `results/p16/hvis_memlens.json` (the script falls back to its keys).
+- Facts (descriptions generated on the Windows machine; MemEye 8 histories / 848 lines, MemLens-32k test 466 / 30,207,
+  VisualMem 10 / 10,166): the base line cuts the message of 3.5% / 57.7% / 16.9% of the rounds and the gate lengthens
+  every one of them (mean budget 332 / 549 / 402); their visibility goes 0.86 -> 0.92, 0.60 -> 0.90, 0.79 -> 0.92;
+  H(h) averaged over histories 0.904 -> 0.909, 0.735 -> 0.909, 0.885 -> 0.906 (CamRoll 0.99, unchanged); index
+  characters +1.8% / +38.5% / +3.0%. Lines identical to the paper's setting: tau 0.7: 97.1 / 97.4 / 97.2%; tau 0.9:
+  98.2 / 99.99 / 99.98%; sigma 0.05: 97.8 / 98.9 / 98.0%; sigma 0.2: 98.1 / 99.8 / 99.98%; tau 0.6: 96.5 / 81.2 /
+  87.3%; hard threshold: 97.3 / 94.6 / 90.9%. The statement "at least 97%" holds when ONE parameter moves; at
+  tau 0.7 with sigma 0.05 it is 91% (MemLens) and 89% (VisualMem), so do not write it as a joint range.
+  Every line at 600 characters: the index differs from the gated one on 15 MemEye lines (all in Card_Playlog_Test, a
+  card-game log whose turns repeat the same words, so v is high although the message is long), 3 MemLens and 2
+  VisualMem lines. On lines that hold their whole message about 9-10% of the content words stay hidden: function
+  words dropped by the compression (30% / 82% / 74% of them) and words of descriptions beyond 220 characters
+  (68% / 4% / 15%); 24-42% of the descriptions are longer than 220 characters.
+- Paper after this phase. Table 2 and tab_ablation_full have ONE row `w/o IVG` (the earlier "never widen" numbers,
+  54.3 / 45.3 / 56.9 / 82.7: every line at 200 characters, still valid); the "always widen" row is gone.
+  Section 5.3 says what `w/o IVG` is. Section 5.4 is "Which Lines IVG Lengthens" with the new Figure 4 (index
+  statistics, no accuracy) and one sentence on the tie with a single length of L_max. Appendix: "Routing per
+  question", "Routing policies" and the prompt paragraphs of the two widened paths are removed; Appendix F has
+  "Line visibility", "Gate settings and fixed lengths" (tab_gate.tex, written by the script; "we claim no
+  difference" from fixed 600), "Additions that VGS does not use" (tab_swap.tex: nothing / notes / top-40 rounds for
+  both answer LLMs, measurements of the earlier method from `results/p16/swap.json`, kept on purpose) and "Shorter
+  index lines" (visibility 0.92 -> 0.80 / 0.67 at 60 / 30 characters). No "standard path" or "widened path" is left
+  outside the draft note and the paragraph on revised design choices. Main text ends at ruler line 599 of 605 on
+  page 8; 20 pages.
+- Still waiting for the re-run (unchanged list): every VGS accuracy, cost and latency; in Table 2 the rows
+  `VGS (full)` and `w/o global index`; the accuracy clauses of Sections 5.3 and 5.4 are qualitative and were written
+  to survive it (MemLens falls without IVG, the others change little). The 4.2 rounds per question and FSR 27.0 of
+  MemLens with lengthened lines are the Mac's numbers for the selection on 600-character lines.
+- What the Windows machine could still run if the user asks (not run, cost stated to the user): VisualMem and MemEye
+  with base lines and with the gate, both answer LLMs, about $25 (their scoring is the paper's: exact letter, MemEye
+  judge on gemini-3.8-flash); MemLens only with the Gemini judge, or its predictions judged on the Mac.
+
+### Phase 28b (2026-12-11): the paper reports the robustness of the gate only
+
+Decision of the user: the paper does not compare IVG with one fixed length of L_max for every line. Section 5.4 and
+Appendix F report the sensitivity to tau and sigma and the hard threshold; Table `tab_gate.tex` ends with the base-length
+row. `results/p28/gate_stats.json` still holds the fixed-length statistics (`fixed_lmax`, `gate_equals_fixed_lmax`, and
+`fixed` for 300 / 400 / 500 characters) for internal use. Do not add the fixed-L_max comparison back without asking.
+Still in the appendix: "a fixed length of 2,000 characters gives 48.5, against 48.3 for 600" (justifies L_max) and the
+48.3 in the notes paragraph; both are old measurements of fixed 600-character lines on MemLens.
+
+### Phase 28c (2026-12-11): placeholder table and the checklist in the paper
+
+- `paper_acl/sections_polished/tab_length.tex` (Table 3, Section 5.4, hand-written): MemLens only. Top: base lines, 300,
+  400, hard threshold, IVG with final index statistics and an empty accuracy column (45.3 for base lines is measured).
+  Bottom: accuracy by thirds of the histories by H(h), empty. Only this table was added to the main text on purpose.
+- `tab_gate.tex` has rows for 300 and 400 characters (script: `fixed` in `gate_stats.json`).
+- The appendix ends with "Checklist for the Re-run (draft only)", inside `\ifdraftnotes`: runs, tables and figures that
+  take new numbers, and what is unchanged. It replaces the phase-27 list above as the current one.
+- Pages: with draft notes the main text ends on page 9 (ruler 600); with `\draftnotesfalse` it ends at the bottom of
+  page 8, so the paragraph that will read Table 3 needs about its own length cut elsewhere.
