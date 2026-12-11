@@ -70,6 +70,8 @@ def main():
     ap.add_argument("--snippet", type=int, default=200, help="user-message characters per index line")
     ap.add_argument("--snippet_mode", default="head", help="head | query (head + question-matched window)")
     ap.add_argument("--compact", default="", help="index compression flags: comma list of noassist, shortid, telegraph")
+    ap.add_argument("--vis_rule", default=None, help="per-round index line length from round visibility (mm2.VIS_RULE)")
+    ap.add_argument("--vis_scope", default="user", help="content a round's visibility is measured on: user | round")
     ap.add_argument("--index", default="lines", help="index layout: lines (one line per round) | iac (image-anchored)")
     ap.add_argument("--iac_kw", type=int, default=12, help="IAC: key words per session header")
     ap.add_argument("--iac_b", type=int, default=20, help="IAC: user words per image-round line")
@@ -93,6 +95,7 @@ def main():
     _cf = set(x for x in a.compact.split(",") if x)
     mm2.NO_ASSIST, mm2.SHORT_IDS, mm2.TELEGRAPH = "noassist" in _cf, "shortid" in _cf, "telegraph" in _cf
     mm2.MASK_P = a.mask_p
+    mm2.VIS_RULE, mm2.VIS_SCOPE = a.vis_rule, a.vis_scope
     mm2.TOC_MODE = a.toc_mode
     mm2.INDEX_MODE, mm2.IAC_KW, mm2.IAC_B = a.index, a.iac_kw, a.iac_b
     th = (int(a.thinking or 0) if a.reader.startswith("gemini-2.5") else (a.thinking or "low"))
@@ -346,7 +349,7 @@ def main():
             recs[i] = r
         for i in fi:
             recs[i]["warm"] = True                  # first question of a history: may include cache creation
-        slug = cond.replace("|", "__").replace(":", "-") + f"__{a.reader}" + (f"__think{a.thinking}" if a.thinking else "") + (f"__selthink{a.sel_thinking}" if a.sel_thinking else "") + (f"__snip{a.snippet}" if a.snippet != 200 else "") + ("__qsnip" if a.snippet_mode == "query" else "") + ("__gist" if a.snippet_mode == "gist" else "") + (f"__c{a.compact.replace(',', '+')}" if a.compact else "") + (f"__iac{a.iac_kw}-{a.iac_b}" if a.index == "iac" else "") + (f"__mask{a.mask_p}" if a.mask_p else "") + (f"__toc{a.toc_mode}" if a.toc_mode != "full" else "") + (f"__usage{a.usage}" if a.usage else "") + (f"-src{a.usage_src}" if a.usage and a.usage_src != "toc38-40" else "") + (f"-frac{a.usage_frac}" if a.usage and a.usage_frac < 1 else "") + (f"__seed{a.seed}" if a.seed is not None else "") + ("__xcache" if a.xcache else "") + a.tag
+        slug = cond.replace("|", "__").replace(":", "-") + f"__{a.reader}" + (f"__think{a.thinking}" if a.thinking else "") + (f"__selthink{a.sel_thinking}" if a.sel_thinking else "") + (f"__snip{a.snippet}" if a.snippet != 200 else "") + (f"__vis{a.vis_rule.replace(':', '-')}" + ("-round" if a.vis_scope == "round" else "") if a.vis_rule else "") + ("__qsnip" if a.snippet_mode == "query" else "") + ("__gist" if a.snippet_mode == "gist" else "") + (f"__c{a.compact.replace(',', '+')}" if a.compact else "") + (f"__iac{a.iac_kw}-{a.iac_b}" if a.index == "iac" else "") + (f"__mask{a.mask_p}" if a.mask_p else "") + (f"__toc{a.toc_mode}" if a.toc_mode != "full" else "") + (f"__usage{a.usage}" if a.usage else "") + (f"-src{a.usage_src}" if a.usage and a.usage_src != "toc38-40" else "") + (f"-frac{a.usage_frac}" if a.usage and a.usage_frac < 1 else "") + (f"__seed{a.seed}" if a.seed is not None else "") + ("__xcache" if a.xcache else "") + a.tag
         with open(out / f"{slug}.jsonl", "w") as f:
             for r in recs:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")

@@ -196,6 +196,66 @@ def short_id(ep: Episode, r: Round) -> str:
     return f"r{ep.rid2idx[r.rid]}"
 
 
+# Phase 26: the length of an index line follows the visibility of its round (no history-level gate, no second path).
+# round visibility v_r(L) = share of the round's content words that a line with an L-character user snippet shows.
+VIS_RULE = None      # None = every line keeps SNIPPET characters. Otherwise one of
+#   "q:<tau>:<cap>"          shortest line that shows a share tau of the round (quantile of the round's content)
+#   "g:<tau>:<sigma>:<cap>"  L0 + (cap - L0) * Phi((tau - v_r(L0)) / sigma)                (Gaussian soft gate)
+#   "b:<tau>:<m>:<cap>"      the same with sigma_r = sqrt(v(1 - v) / m): a question needs m words of the round, each
+#                            shown with probability v; Phi is the normal approximation of P(fewer than tau*m are shown)
+#   "lin:<cap>"              L0 + (cap - L0) * (1 - v_r(L0))   (m = 1: the one needed word is hidden with prob. 1 - v)
+VIS_SCOPE = "user"   # what a round's content is: "user" = message + image descriptions | "round" = + assistant reply
+_BUDGET: Dict[tuple, int] = {}
+
+
+def _phi(z: float) -> float:
+    return 0.5 * (1.0 + math.erf(z / math.sqrt(2.0)))
+
+
+def round_visibility(r: Round, short_caps: Dict[str, str], n: int, scope: Optional[str] = None) -> float:
+    """Share of the round's content words shown by an index line whose user snippet has n characters."""
+    caps = [short_caps.get(p, "") for p in r.images]
+    full = set(_words(r.user + " " + " ".join(caps) + (" " + (r.assistant or "") if (scope or VIS_SCOPE) == "round" else "")))
+    if not full:
+        return 1.0
+    ut = telegraph(r.user) if TELEGRAPH else r.user
+    line = set(_words(_trunc(ut, n) + " " + " ".join(_trunc(c, 220) for c in caps)))
+    return len(full & line) / len(full)
+
+
+def line_budget(r: Round, short_caps: Dict[str, str]) -> int:
+    """User-snippet characters of round r's index line under VIS_RULE (SNIPPET is the base length L0)."""
+    if not VIS_RULE:
+        return SNIPPET
+    key = (VIS_RULE, VIS_SCOPE, SNIPPET, TELEGRAPH, r.rid, len(r.user), len(r.images))
+    if key in _BUDGET:
+        return _BUDGET[key]
+    p = VIS_RULE.split(":")
+    cap = int(p[-1])
+    ulen = len(" ".join((telegraph(r.user) if TELEGRAPH else r.user).split()))
+    if ulen <= SNIPPET:                      # the base line already shows the whole message
+        n = SNIPPET
+    elif p[0] == "q":
+        tau, n = float(p[1]), SNIPPET
+        while n < cap and round_visibility(r, short_caps, n) < tau:
+            n += 20
+        n = min(n, cap)
+    else:
+        v = round_visibility(r, short_caps, SNIPPET)
+        if p[0] == "g":
+            w = _phi((float(p[1]) - v) / float(p[2]))
+        elif p[0] == "b":
+            sd = math.sqrt(max(v * (1.0 - v), 1e-6) / float(p[2]))
+            w = _phi((float(p[1]) - v) / sd)
+        elif p[0] == "lin":
+            w = 1.0 - v
+        else:
+            raise ValueError(VIS_RULE)
+        n = int(round((SNIPPET + (cap - SNIPPET) * w) / 10.0)) * 10
+    _BUDGET[key] = n
+    return n
+
+
 def toc_line(r: Round, short_caps: Dict[str, str], ep: Optional[Episode] = None) -> str:
     if SHORT_IDS and ep is not None:
         s = f"{short_id(ep, r)}"
@@ -207,7 +267,7 @@ def toc_line(r: Round, short_caps: Dict[str, str], ep: Optional[Episode] = None)
             s += f" U: {_trunc(r.user, 100)} | GIST: {GISTS[_gist_key(r)]}"
         else:
             ut = telegraph(r.user) if TELEGRAPH else r.user
-            s += f" U: {query_snippet(ut, qq) if (SNIPPET_MODE == 'query' and qq) else _trunc(ut, SNIPPET)}"
+            s += f" U: {query_snippet(ut, qq) if (SNIPPET_MODE == 'query' and qq) else _trunc(ut, line_budget(r, short_caps))}"
     for j, p in enumerate(r.images):
         lab = f"img{j + 1}" if SHORT_IDS else mm._image_label(r, j)
         s += f" | IMG {lab}" + (f": {_trunc(short_caps[p], 220)}" if TOC_MODE != "text" else "")
@@ -855,11 +915,25 @@ def _context_parts(ep: Episode, idxs: Sequence[int], res: str, caps, with_toc: b
         parts.append(f"=== INDEX OF THE WHOLE HISTORY ({len(ep.rounds)} rounds in {len(hs)} sessions; session headers "
                      f"list key words of rounds without images; image summaries are lossy, the opened rounds below show "
                      f"the original images) ===\n{txt}\n=== END INDEX ===\n")
+    elif with_toc and SHORT_IDS:   # Phase 26: the reader gets the selector's index; opened rounds carry its line ids
+        parts.append(f"=== INDEX OF THE WHOLE HISTORY ({len(ep.rounds)} rounds, one line per round, named r<k>; image "
+                     f"summaries are lossy, the opened rounds below show the original images and name their index "
+                     f"line) ===\n{toc(ep, caps['short'])}\n=== END INDEX ===\n")
     elif with_toc:
         parts.append(f"=== INDEX OF THE WHOLE HISTORY ({len(ep.rounds)} rounds; image summaries are lossy, the "
                      f"opened rounds below show the original images) ===\n{toc(ep, caps['short'])}\n=== END INDEX ===\n")
     rr = {"raw": f"raw:{res}", "both": f"both:dense:{res}", "cap": "cap:dense", "none": "none"}[rep]
-    return parts + mm.build_prompt(ep, _NoQ(), idxs, rr, caps)  # tail (dummy question) cut by _strip_q
+    body = mm.build_prompt(ep, _NoQ(), idxs, rr, caps)  # tail (dummy question) cut by _strip_q
+    if with_toc and SHORT_IDS and INDEX_MODE != "iac":
+        tags = {f"| round {ep.rounds[i].rid}]": f"| round {ep.rounds[i].rid} | index line r{i}]" for i in idxs}
+        body = [(_retag(x, tags) if isinstance(x, str) else x) for x in body]
+    return parts + body
+
+
+def _retag(text: str, tags: Dict[str, str]) -> str:
+    for a, b in tags.items():
+        text = text.replace(a, b)
+    return text
 
 
 class _NoQ:

@@ -1,0 +1,347 @@
+{
+ "judge": "official MemLens prompts on gemini-3.8-flash (the paper uses Qwen3-VL-235B)",
+ "n": {
+  "dev": 233,
+  "test": 466
+ },
+ "rows": [
+  {
+   "reader": "lite",
+   "path": "long lines + notes (current lightweight path)",
+   "dev": 56.2,
+   "test": 54.7,
+   "pooled": 55.2,
+   "rounds": 4.0,
+   "usd_per_1k": 4.56
+  },
+  {
+   "reader": "lite",
+   "path": "selected U top-20, notes on every round",
+   "dev": 54.1,
+   "test": null,
+   "pooled": null,
+   "rounds": 21.5,
+   "usd_per_1k": 5.79
+  },
+  {
+   "reader": "lite",
+   "path": "long lines + notes + top-40 raw",
+   "dev": 54.9,
+   "test": 53.0,
+   "pooled": 53.6,
+   "rounds": 40.2,
+   "usd_per_1k": 6.02
+  },
+  {
+   "reader": "lite",
+   "path": "long lines U top-40",
+   "dev": 53.6,
+   "test": null,
+   "pooled": null,
+   "rounds": 40.2,
+   "usd_per_1k": 5.49
+  },
+  {
+   "reader": "lite",
+   "path": "long lines only",
+   "dev": 57.1,
+   "test": 50.6,
+   "pooled": 52.8,
+   "rounds": 4.0,
+   "usd_per_1k": 4.05
+  },
+  {
+   "reader": "lite",
+   "path": "notes + top-40 raw",
+   "dev": 52.4,
+   "test": null,
+   "pooled": null,
+   "rounds": 40.4,
+   "usd_per_1k": 5.55
+  },
+  {
+   "reader": "lite",
+   "path": "selected U top-40 (current strong path)",
+   "dev": 51.9,
+   "test": null,
+   "pooled": null,
+   "rounds": 40.4,
+   "usd_per_1k": 4.85
+  },
+  {
+   "reader": "lite",
+   "path": "notes + top-20 raw",
+   "dev": 50.2,
+   "test": null,
+   "pooled": null,
+   "rounds": 21.5,
+   "usd_per_1k": 4.64
+  },
+  {
+   "reader": "lite",
+   "path": "notes (200-character lines)",
+   "dev": 49.8,
+   "test": null,
+   "pooled": null,
+   "rounds": 6.0,
+   "usd_per_1k": 4.16
+  },
+  {
+   "reader": "lite",
+   "path": "RAG@40",
+   "dev": 52.8,
+   "test": 48.1,
+   "pooled": 49.6,
+   "rounds": 40.0,
+   "usd_per_1k": 1.74
+  },
+  {
+   "reader": "lite",
+   "path": "selected U top-20",
+   "dev": 48.5,
+   "test": null,
+   "pooled": null,
+   "rounds": 21.5,
+   "usd_per_1k": 3.95
+  },
+  {
+   "reader": "lite",
+   "path": "standard path (200-character lines)",
+   "dev": 50.2,
+   "test": 47.4,
+   "pooled": 48.4,
+   "rounds": 6.0,
+   "usd_per_1k": 3.49
+  },
+  {
+   "reader": "strong",
+   "path": "selected U top-40 (current strong path)",
+   "dev": 68.2,
+   "test": 73.2,
+   "pooled": 71.5,
+   "rounds": 40.4,
+   "usd_per_1k": 18.2
+  },
+  {
+   "reader": "strong",
+   "path": "RAG@40",
+   "dev": 68.2,
+   "test": 72.3,
+   "pooled": 71.0,
+   "rounds": 40.0,
+   "usd_per_1k": 14.89
+  },
+  {
+   "reader": "strong",
+   "path": "long lines only",
+   "dev": 72.1,
+   "test": 69.5,
+   "pooled": 70.4,
+   "rounds": 4.0,
+   "usd_per_1k": 7.03
+  },
+  {
+   "reader": "strong",
+   "path": "long lines U top-40",
+   "dev": 69.1,
+   "test": null,
+   "pooled": null,
+   "rounds": 40.2,
+   "usd_per_1k": 18.97
+  },
+  {
+   "reader": "strong",
+   "path": "long lines + notes + top-40 raw",
+   "dev": 68.2,
+   "test": 69.3,
+   "pooled": 69.0,
+   "rounds": 40.2,
+   "usd_per_1k": 19.11
+  },
+  {
+   "reader": "strong",
+   "path": "notes + top-40 raw",
+   "dev": 67.4,
+   "test": null,
+   "pooled": null,
+   "rounds": 40.4,
+   "usd_per_1k": 19.11
+  },
+  {
+   "reader": "strong",
+   "path": "long lines + notes (current lightweight path)",
+   "dev": 67.0,
+   "test": null,
+   "pooled": null,
+   "rounds": 4.1,
+   "usd_per_1k": 7.8
+  },
+  {
+   "reader": "strong",
+   "path": "standard path (200-character lines)",
+   "dev": 64.4,
+   "test": 62.0,
+   "pooled": 62.8,
+   "rounds": 6.0,
+   "usd_per_1k": 7.35
+  }
+ ],
+ "paired": {
+  "lite | dev | long lines only - standard path (200-character lines)": [
+   6.9,
+   3.0,
+   10.7
+  ],
+  "lite | test | long lines only - standard path (200-character lines)": [
+   3.2,
+   0.2,
+   6.4
+  ],
+  "lite | pooled | long lines only - standard path (200-character lines)": [
+   4.4,
+   2.0,
+   6.9
+  ],
+  "lite | dev | long lines only - long lines + notes (current lightweight path)": [
+   0.9,
+   -3.9,
+   5.6
+  ],
+  "lite | test | long lines only - long lines + notes (current lightweight path)": [
+   -4.1,
+   -7.7,
+   -0.4
+  ],
+  "lite | pooled | long lines only - long lines + notes (current lightweight path)": [
+   -2.4,
+   -5.3,
+   0.4
+  ],
+  "lite | dev | long lines only - RAG@40": [
+   4.3,
+   -0.4,
+   9.0
+  ],
+  "lite | test | long lines only - RAG@40": [
+   2.6,
+   -1.1,
+   6.4
+  ],
+  "lite | pooled | long lines only - RAG@40": [
+   3.1,
+   0.1,
+   6.0
+  ],
+  "lite | dev | long lines + notes + top-40 raw - long lines + notes (current lightweight path)": [
+   -1.3,
+   -5.2,
+   2.6
+  ],
+  "lite | test | long lines + notes + top-40 raw - long lines + notes (current lightweight path)": [
+   -1.7,
+   -4.9,
+   1.3
+  ],
+  "lite | pooled | long lines + notes + top-40 raw - long lines + notes (current lightweight path)": [
+   -1.6,
+   -4.1,
+   0.9
+  ],
+  "lite | dev | long lines + notes (current lightweight path) - RAG@40": [
+   3.4,
+   -2.1,
+   9.0
+  ],
+  "lite | test | long lines + notes (current lightweight path) - RAG@40": [
+   6.7,
+   2.6,
+   10.7
+  ],
+  "lite | pooled | long lines + notes (current lightweight path) - RAG@40": [
+   5.6,
+   2.1,
+   8.9
+  ],
+  "strong | dev | long lines only - standard path (200-character lines)": [
+   7.7,
+   3.4,
+   12.0
+  ],
+  "strong | test | long lines only - standard path (200-character lines)": [
+   7.5,
+   4.1,
+   10.7
+  ],
+  "strong | pooled | long lines only - standard path (200-character lines)": [
+   7.6,
+   5.0,
+   10.3
+  ],
+  "strong | dev | long lines only - selected U top-40 (current strong path)": [
+   3.9,
+   0.0,
+   8.2
+  ],
+  "strong | test | long lines only - selected U top-40 (current strong path)": [
+   -3.6,
+   -6.9,
+   -0.4
+  ],
+  "strong | pooled | long lines only - selected U top-40 (current strong path)": [
+   -1.1,
+   -3.7,
+   1.4
+  ],
+  "strong | dev | long lines only - RAG@40": [
+   3.9,
+   0.0,
+   8.2
+  ],
+  "strong | test | long lines only - RAG@40": [
+   -2.8,
+   -6.0,
+   0.4
+  ],
+  "strong | pooled | long lines only - RAG@40": [
+   -0.6,
+   -3.1,
+   2.0
+  ],
+  "strong | dev | long lines + notes + top-40 raw - selected U top-40 (current strong path)": [
+   0.0,
+   -4.3,
+   4.3
+  ],
+  "strong | test | long lines + notes + top-40 raw - selected U top-40 (current strong path)": [
+   -3.9,
+   -7.3,
+   -0.6
+  ],
+  "strong | pooled | long lines + notes + top-40 raw - selected U top-40 (current strong path)": [
+   -2.6,
+   -5.3,
+   0.0
+  ],
+  "strong | dev | selected U top-40 (current strong path) - RAG@40": [
+   0.0,
+   -2.6,
+   2.1
+  ],
+  "strong | test | selected U top-40 (current strong path) - RAG@40": [
+   0.9,
+   -0.9,
+   2.6
+  ],
+  "strong | pooled | selected U top-40 (current strong path) - RAG@40": [
+   0.6,
+   -0.9,
+   2.0
+  ]
+ },
+ "spend_usd": {
+  "total": 50.3,
+  "gemini-3.8-flash": 41.6,
+  "gemini-embedding-2": 4.21,
+  "gemini-2.5-flash-lite": 4.49
+ }
+}
