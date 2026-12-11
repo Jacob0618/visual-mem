@@ -48,11 +48,11 @@ Figure~\ref{fig:access} relates these gains to evidence access. RAG@40 never ope
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures_polished/vgs_gate.pdf}
-\caption{\textbf{\ivg{} lengthens the lines that hide their rounds.} (a)~Index lines by their visibility at the base length; the dotted line marks $\tau$. (b)~History visibility $H(h)$ with base lines and with \ivg{}; labels give the growth of the index in characters.}
+\caption{\textbf{\ivg{} lengthens the lines that hide their rounds.} (a)~MemLens index lines by visibility, with base lines and with \ivg{}; the dotted line marks $\tau$. (b)~Mean visibility of the lines that \ivg{} lengthens, before and after, with their share of all lines.}
 \label{fig:vis}
 \end{figure}
 
-\paragraph{The gate acts where base lines cut their messages.} As shown in Figure~\ref{fig:vis}, the base line cuts the message of 58\% of the MemLens rounds. \ivg{} lengthens each of these lines, which raises the visibility of a MemLens history from 0.73 to 0.91, level with MemEye and VisualMem. On those two benchmarks it lengthens far fewer lines, and on CamRoll none, since a message there is a capture time. The index therefore grows where its lines were cut, by 38\% on MemLens and by at most 3\% elsewhere, and removing \ivg{} lowers accuracy on MemLens and changes little on the other benchmarks.
+\paragraph{The gate acts where base lines cut their messages.} As shown in Figure~\ref{fig:vis}, a base line shows the whole message of only 42\% of the MemLens rounds, and the visibility of its lines spreads down to 0.3. \ivg{} lengthens the other 58\%, which raises their visibility from 0.60 to 0.90 and leaves 4\% of the lines below $\tau$, against 55\% before. On VisualMem and MemEye it lengthens 17\% and 4\% of the lines, to the same visibility, and on CamRoll none, since a message there is a capture time. The index therefore grows where its lines were cut, by 38\% on MemLens and by at most 3\% elsewhere, and removing \ivg{} lowers accuracy on MemLens and changes little on the other benchmarks.
 
 \paragraph{The index is stable under other settings.} Moving $\tau$ to 0.7 or 0.9, or $\sigma$ to 0.05 or 0.2, leaves at least 97\% of the lines unchanged. A hard threshold on $v(r)$ in place of the soft gate changes 5\% and 9\% of the MemLens and VisualMem lines (Appendix~\ref{app:vis}).
 

@@ -207,6 +207,7 @@ def bench_stats(bench, offline):
         "hist_edges": EDGES,
         "hist_kept": np.histogram(np.clip(v0[~longer], 0, 0.9999), bins=EDGES)[0].tolist(),
         "hist_lengthened": np.histogram(np.clip(v0[longer], 0, 0.9999), bins=EDGES)[0].tolist(),
+        "hist_gate": np.histogram(np.clip(vg, 0, 0.9999), bins=EDGES)[0].tolist(),   # all lines, at the length IVG sets
         "grid": [], "caps": [],
         "visibility_at_60_30": [float(np.mean([ln.vis(n) for ln in flat])) for n in (60, 30)],
         "hidden_on_fitting_lines": hidden(hist, caps),

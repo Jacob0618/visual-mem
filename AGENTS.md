@@ -440,3 +440,12 @@ Still in the appendix: "a fixed length of 2,000 characters gives 48.5, against 4
   take new numbers, and what is unchanged. It replaces the phase-27 list above as the current one.
 - Pages: with draft notes the main text ends on page 9 (ruler 600); with `\draftnotesfalse` it ends at the bottom of
   page 8, so the paragraph that will read Table 3 needs about its own length cut elsewhere.
+
+### Phase 28d (2026-12-11): Figure 4 redrawn (not pushed when written)
+
+The user found that the first phase-28 Figure 4 (per-benchmark histograms and history visibility 0.90 -> 0.91 on three
+benchmarks) made the method look small. Now: (a) MemLens lines by visibility with base lines and with IVG (whole
+message on 42% -> 99% of the lines; 55% -> 4% below tau); (b) mean visibility of the lines IVG lengthens, before and
+after (ML 0.60 -> 0.90, VM 0.79 -> 0.92, ME 0.86 -> 0.92), tick labels = share of lines lengthened, y-axis from 0.5.
+History-level means dilute the effect with the lines that needed nothing: keep them in the appendix text only.
+`gate_stats.json` gained `hist_gate`. Candidate replacement once the re-run exists: accuracy by thirds of H(h).

@@ -39,10 +39,9 @@
  "vgs_gate": {
   "height_in": 1.84,
   "inputs": [
-   "results/p28/gate_stats.json (memeye, memlens, visualmem)",
-   "results/p16/hvis_camroll.json (H200 = H600: no line changes)"
+   "results/p28/gate_stats.json (memlens for (a); memlens, visualmem, memeye for (b))"
   ],
-  "note": "index statistics only, no accuracy; (a) each row is scaled to its own largest bin, bins of 0.05, lines with v(r) below 0.2 (0.2% of MemLens) are outside the axis; (b) mean over histories of the mean line visibility, labels = growth of the index in characters",
+  "note": "index statistics only, no accuracy; (a) MemLens-32k test lines, bins of 0.05, lines with v(r) below 0.2 (0.2%) are outside the axis; (b) mean visibility of the lines whose text IVG changes, at the base length and at the length IVG sets; the tick labels give the share of all lines that IVG lengthens; the y-axis starts at 0.5",
   "width_in": 3.03
  }
 }
