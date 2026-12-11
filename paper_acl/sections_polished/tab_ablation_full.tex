@@ -11,13 +11,13 @@
 \quad w/o \ivg{}, never widen & 86.0 & 54.3 & 37.3 & 45.3 & 78.7 & 56.9 & 86.8 & 82.7 \\
 \quad w/o \ivg{}, always widen & 85.7 & 47.6 & 27.0 & 51.3 & 80.5 & 57.9 & 86.8 & 81.5 \\
 \midrule
-\multicolumn{9}{l}{\emph{Selector on the top-100 index}} \\
-\quad LLM selector & 87.6 & 50.7 & 37.3 & 45.3 & 54.7 & 52.2 & 84.5 & 81.6 \\
-\quad w/o selector (cosine) & 52.8 & 46.5 & 16.5 & 38.2 & 25.9 & 39.2 & 64.1 & 75.3 \\
+\multicolumn{9}{l}{\emph{Retrieval LLM on the top-100 index}} \\
+\quad retrieval LLM & 87.6 & 50.7 & 37.3 & 45.3 & 54.7 & 52.2 & 84.5 & 81.6 \\
+\quad w/o retrieval LLM (cosine) & 52.8 & 46.5 & 16.5 & 38.2 & 25.9 & 39.2 & 64.1 & 75.3 \\
 \quad w/o set output (ranking) & 85.4 & 50.4 & 36.5 & 45.3 & 54.6 & 51.9 & 84.1 & 82.9 \\
 \quad ranking, top-8 & 79.2 & 50.0 & 46.6 & 43.1 & 55.3 & 53.2 & 82.8 & 79.9 \\
 \bottomrule
 \end{tabularx}
-\caption{\textbf{Ablation with full-set recall.} \fsr{} (\%) of the rounds given to the lightweight reader and its accuracy (Acc., \%) for the variants of Table~\ref{tab:ablation}. The last row cuts the ranking at eight rounds.}
+\caption{\textbf{Ablation with full-set recall.} \fsr{} (\%) of the rounds given to the lightweight answer LLM and its accuracy (Acc., \%) for the variants of Table~\ref{tab:ablation}. The last row cuts the ranking at eight rounds.}
 \label{tab:ablation_full}
 \end{table*}

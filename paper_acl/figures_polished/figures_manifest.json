@@ -13,9 +13,9 @@
    "results/p16/paper_stats.json (story.rag_complete, story.rag_incomplete)",
    "results/p16/set_analysis_rows_v2.json",
    "results/p16/select_eval_compact_std.json",
-   "panel (c): values of the paper's appendix (MemEye full context, strong reader; VisualMem annotated evidence, lightweight reader; Mem-Gallery fixed half, full context, strong reader)"
+   "panel (c): values of the paper's appendix (MemEye full context, strong answer LLM; VisualMem annotated evidence, lightweight answer LLM; Mem-Gallery fixed half, full context, strong answer LLM)"
   ],
-  "note": "(a) lightweight reader; (b) MemEye, 371 questions; (c) conditions differ by benchmark, see the appendix",
+  "note": "(a) lightweight answer LLM; (b) MemEye, 371 questions; (c) conditions differ by benchmark, see the appendix",
   "width_in": 6.3
  },
  "rag_motivation": {
@@ -33,7 +33,7 @@
   "inputs": [
    "results/p16/paper_stats.json (story.vgs_opens, story.*complete)"
   ],
-  "note": "lightweight reader; (a) share of evidence rounds in each similarity-rank bucket that VGS opens",
+  "note": "lightweight answer LLM; (a) share of evidence rounds in each similarity-rank bucket that VGS opens",
   "width_in": 3.03
  },
  "vgs_gate": {
@@ -41,7 +41,7 @@
   "inputs": [
    "results/p16/paper_stats.json (lite.std, lite.wid, lite.share_std, calibration.lite)"
   ],
-  "note": "lightweight reader; (b) one point per history, per quintile of histories on MemLens; marker area grows with the number of questions",
+  "note": "lightweight answer LLM; (b) one point per history, per quintile of histories on MemLens; marker area grows with the number of questions",
   "width_in": 3.03
  }
 }

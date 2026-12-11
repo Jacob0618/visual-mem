@@ -229,3 +229,114 @@
     are defined once in Section 4 and in the caption of Figure 3.
 - Cost figure (`fig_cost` in `scripts/p23_figures.py`): the legend sits above the panels and the axis title below them; with
   both at the bottom they overlapped.
+
+## Phase 25 notes (one widened path for both readers; 2026-12-10, on the Windows machine)
+- The Windows clone can run experiments now: `.venv` (Python 3.11; `.venv/Scripts/python.exe`), google-genai pinned to
+  2.33.0 (3.x defaults to API v1, which answers "Developer instruction is not enabled" to every call with a system
+  prompt). Run with `PYTHONUTF8=1` (the runners open files without an encoding; the default is GBK there) and with
+  `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1`. The Gemini key is NOT in this clone: export
+  `GEMINI_API_KEY` in the launching shell from the user's other project's `.env`; never copy or print it.
+- Data present there: MemLens 32k (data/MemLens, with the official judge prompts), MemEye (data/MemEye), VisualMem
+  (data.json, originals in data/visualmem_data, 1,024-px copies in data/visualmem_data_1024 made by
+  `scripts/p25_vm_prep.py`). `results/memlens_dev.json` / `memlens_test.json` were rebuilt from the keys of
+  `results/p16/hvis_memlens_dev.json` / `hvis_memlens.json`; `results/memeye_split.json` there is a placeholder (only
+  `--split all` works). No CamRoll, no OpenRouter key: MemLens is judged with the official prompts on gemini-3.8-flash
+  through `scripts/p25_run.py` (run_mm2 with that judge), so its MemLens numbers are NOT comparable with the paper's.
+- One API process at a time: two processes appending to `cache/usage.jsonl` tore a line, and `gem.spend()` then ended a run
+  at the end of a condition (its per-question file was already written). `p25_run.py` installs a tolerant `spend()`.
+  run_mm2 prints its summaries only when the process ends (stdout is block-buffered when redirected): look at the
+  per-question files, not at the log.
+- Runs: `scripts/p25_dev.sh lite|strong|rest|test|test2` (MemLens dev 233 / test 466), tables with
+  `scripts/p25_analyze.py [results/p25/dev|test]`, everything in `results/p25/summary.json`, narrative in RESEARCH_LOG P25.
+- Findings (Gemini judge; dev / test / pooled 699): the selector reading 600-character index lines, with nothing else
+  changed, is the shared core of both widened paths: lightweight 57.1 / 50.6 / 52.8 against standard 50.2 / 47.4 / 48.4
+  and RAG@40 52.8 / 48.1 / 49.6; strong 72.1 / 69.5 / 70.4 against standard 64.4 / 62.0 / 62.8, RAG@40 68.2 / 72.3 / 71.0
+  and the current union path 68.2 / 73.2 / 71.5 at 39% of its cost. On test alone it is 4.1 (lightweight) and 3.6
+  (strong) below the reader's current path: the expectation stated before the test run failed. Notes help the lightweight
+  reader (+2.4 pooled) and cost the strong reader about 3 points, also when the raw rounds are present, so no single path
+  with notes works for both. With long lines as the only change the gate is close to a no-op above the threshold (the
+  MemEye index is identical on 6 of 8 histories, CamRoll's on all): "always widen hurts MemEye" was an effect of the notes.
+- Open, the user's decision: which widened path the paper uses, and whether the gate stays. The paper was not changed.
+
+## Phase 26 notes (line length from visibility; 2026-12-10, on the Windows machine)
+- User, after phase 25: "index length from visibility" is the story they like; long lines alone lose too much; the method
+  should not look written for the datasets; the length rule may use a Gaussian or another distribution.
+- Code: `mm2.VIS_RULE` / `VIS_SCOPE` / `line_budget()` / `round_visibility()`, `run_mm2 --vis_rule <rule> --vis_scope
+  user|round`. Rules: `q:<tau>:<cap>` (shortest line showing a share tau), `g:<tau>:<sigma>:<cap>` (Gaussian soft gate),
+  `b:<tau>:<m>:<cap>`, `lin:<cap>`. With `--compact ...shortid...` and `read+toc`, the reader gets the selector's index and
+  every opened round names its index line (`mm2._context_parts`). Runs: `scripts/p26_runs.sh`, `p26_more.sh`,
+  `p26_memeye.sh`; offline: `p26_where.py`, `p26_rule_stats.py`, `p26_analyze.py` (results/p26/summary.json).
+- Facts to keep (Gemini judge, MemLens dev + test = 699): every rule that gives long messages more room yields the
+  600-character index (soft gate g:0.8:0.1:600: 100% of the lines), so the rule's form is presentation only. The annotated
+  evidence alone gives the lightweight reader 52.5 and the strong reader 70.7; long lines alone give 52.8 and 70.4. The
+  strong reader with the index in its context: 71.7 at $10.1 per 1k (union path 71.5 at $18.2, RAG@40 71.0 at $14.9);
+  the index hurts the lightweight reader (49.9). High image resolution does not help the strong reader (dev 73.0 vs 72.1).
+  The notes prompt names MemLens question types; all has_answer turns of MemLens are user turns, so H(h) with the
+  assistant reply in the denominator stays at 0.33 even when the whole user message is shown.
+- Decided by the user on 2026-12-10 (see phase 27): the soft gate is the method. Paper numbers need the Qwen judge (Mac).
+
+## Phase 27 notes (paper rewritten for the soft gate, numbers pending; 2026-12-10, on the Windows machine)
+- User decision (2026-12-10): the method is the per-round Gaussian soft gate on the index line length. One index for the
+  selector and both readers; the strong reader also reads the index on every benchmark; notes and the union path are out of
+  the method; visibility counts the user message and the image descriptions (`--vis_scope user`). The user re-runs the
+  experiments on the Mac. Until then the paper KEEPS THE OLD NUMBERS: do not replace a number with an estimate.
+- State of the paper. New method: abstract, Sections 1-4 and 6-8, Figure 2 and its caption, the appendix paragraph on
+  revised design choices. Previous configuration (old numbers, and old wording wherever it says widen / widened or
+  standard path / notes / H(h) with the threshold 0.45): Section 5, every table, Figures 3 and 4, and the appendix sections
+  Robustness Checks, Prompts, Additional Results, Ablation Protocol, Visibility Analyses, Cost and Deployment.
+  `\draftnote{...}` prints this in the PDF at the start of Section 5 and of the appendix (hide with `\draftnotesfalse` in
+  `main_polished.tex`; the sources carry `% PENDING RE-RUN` comments). Delete the notes when the numbers are in.
+- Method text = code. Eq. 1: `mm2.round_visibility(r, caps, 200)`; Eq. 2-3: `mm2.line_budget` with
+  `--vis_rule g:0.8:0.1:600 --vis_scope user --compact noassist,shortid,telegraph`. Not in the paper yet: the budget is
+  rounded to ten characters, and a message that fits in 200 characters keeps its line (put both into the appendix).
+  Lightweight reader `toc38:40|read:medium`; strong reader `toc38:40|read+toc:low` (with shortid the reader gets the
+  selector's index and each opened round names its line; `--xcache` works, the index block is the cached prefix).
+  The paper's earlier strong runs used `--compact noassist,telegraph` (full round ids): they are a different index
+  rendering, so "one index for both readers" needs the shortid form for the strong reader on all four benchmarks.
+- Re-run checklist (Mac, Qwen judge for MemLens). Unchanged by construction: RAG, hybrid, rerank, full context, the memory
+  systems, lightweight VGS on CamRoll (its lines hold capture times only) and on the six MemEye histories without long
+  messages (all but Card_Playlog_Test and Cartoon_Entertainment_Companion).
+  1. Table 1, abstract, Section 5.1: VGS, both readers, MemLens-32k test, VisualMem, MemEye (two histories for the
+     lightweight reader), and the strong reader on all four with the shortid index.
+  2. Table 2 and Section 5.3: `VGS (full)` from 1; `w/o IVG` = every line at 200 characters (the lightweight "never
+     widen" numbers 54.3 / 45.3 / 56.9 / 82.7 are this condition and stay valid); optional row with every line at 600
+     (MemLens 48.3 is in the appendix; on MemLens the gate index equals it); `w/o global index` on the gated index.
+  3. Section 5.4 and Figure 4 need a new design (fixed 200 / fixed 600 / IVG, and which lines the gate lengthens). The
+     routing table (tab_gate), the swap table (tab_swap) and "Parts of the widened path" lose their subject: their
+     numbers can move to one appendix paragraph on additions that VGS does not use (notes, the 40 most similar rounds).
+  4. Figure 3 / Section 5.2, tab_select, tab_ablation_full, tab_std, tab_latency, tab_cost and the cost figure: VGS rows
+     on MemLens and VisualMem (and the strong reader everywhere). tab_long: MemLens-64k and the enlarged MemEye histories.
+  5. Appendix: visibility per benchmark under the new definition (`scripts/p26_rule_stats.py`, offline once the captions
+     are cached), the share of lines the gate lengthens, the same index for other (tau, sigma), the three selection draws
+     on MemLens. Optional: the lightweight reader with the index in its context (the index did not help it: MemEye
+     .522 against .541 in phase 2 and .520 against .526 in the phase-16 exploration; MemLens here 49.9 against 52.8,
+     Gemini judge). The method section no longer mentions this, see the terminology note below.
+  The table scripts (`p16_compose.py`, `p17_final.py`) compose VGS from a standard and a widened run: with the soft
+  gate VGS is ONE run per reader and benchmark, so they need a new source mapping before they are run again.
+- Figures: one soft palette for all of them (`scripts/p23_figures.py` and `fig_overview.tex`): blue #5289C6 / #8BBAE1,
+  orange #DC7B44 / #E7A77C, teal #007F68, purple #6A4FA9, gold #E3B662 (image descriptions, overview only). The four
+  categorical colours pass the dataviz validator with `--pairs all` (worst pair CVD 9.3, normal 15.2), the light tints
+  as ordinal pairs. Hatched orange on a light fill = what RAG misses or a summary loses; labels inside bars are ink.
+  The user asked for softer colours for Figure 1 because it did not match the later figures; all five data figures were
+  redrawn from the same summary files, with unchanged numbers.
+- Overview figure (Figure 2, 16 x 9.3 cm): the top row keeps the pipeline; the index strips now have different lengths,
+  with dashed guides at L0 and Lmax and an orange outline around the cells the gate added. Bottom row = the gate in
+  three steps with its formulas: line visibility (cells shown / hidden by the base line), the Gaussian soft gate as a
+  function plot (curve Phi((0.8 - v)/0.1), bell N(tau, sigma^2), dashed hard threshold, right axis = line length), and
+  line length. The three example rounds are consistent across the panels (one cell = 50 characters; see the comment at
+  the top of the file); keep them consistent when editing. Curve coordinates are literal lists: recompute them if tau,
+  sigma or the plot box change. `figure_sources/overview/overview_reference.png` was re-exported.
+- Terms in the paper (the user, 2026-12-10: "selector" and "reader" are not common in the memory field): the model that
+  reads the index and returns the rounds is the **retrieval LLM** (code and logs: selector, `toc38`), the model that
+  writes the answer is the **answer LLM** (code and logs: reader, `read`), "lightweight / strong answer LLM"; the step
+  is "evidence retrieval", `S(q) = Ret(q, I(h))`, its output "the retrieved rounds". "Selector" and "reader" no longer
+  appear in the paper (only in the labels `tab:selectors`, `sec:select`, `tab:select` and in file names). Because the
+  step of VGS is now called retrieval too, the baseline is "similarity retrieval" or RAG: do not write bare
+  "retrieval" where only the baseline is meant. "Set Reading" in the method's name, the paragraph "Reading" and
+  "full-context reading" stay. The quoted prompts in the appendix are the real ones and were not edited (the
+  retrieval prompt itself begins "You are the retrieval step ..."). Survey behind the choice: RESEARCH_LOG P27b.
+- Removed at the user's request (2026-12-10): the sentence that explained why the lightweight answer LLM does not
+  receive the index. The method keeps the original statement only ("The strong answer LLM also receives the index").
+  Do not write "one index for the retrieval LLM and both answer LLMs": the lightweight answer LLM does not read the
+  index, so the phrase is easy to misread. Say that the gate setting is the same for every benchmark.
+

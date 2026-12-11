@@ -1,16 +1,22 @@
 \section{Results}
 \label{sec:results}
 
+% PENDING RE-RUN (soft gate, 2026-12-10): every VGS number below was measured with the previous configuration of IVG.
+% Unchanged by construction: RAG, hybrid, rerank, full context, the memory systems, and VGS on CamRoll.
+% To be re-run: VGS on MemLens and VisualMem (both answer LLMs), VGS on the two MemEye histories with long messages,
+% the IVG rows of Table 2, Section 5.4 with Figure 4, the VGS row of the cost table, and the abstract's two gains.
+\draftnote{Draft note: the \vgs{} results in this section and in the appendix were measured with the previous configuration of \ivg{}, a history-level threshold with one widened path per answer LLM. They are being re-run with the soft gate of Section~\ref{sec:gate}; Sections~\ref{sec:res-ablation} and~\ref{sec:res-vis}, Figure~\ref{fig:vis}, and the \vgs{} numbers on MemLens and VisualMem will change.}
+
 \subsection{Main Results}
 \label{sec:res-main}
 
 \input{sections_polished/tab_main}
 
-\paragraph{Overall comparison.} As shown in Table~\ref{tab:main}, \vgs{} improves over RAG@40 in all eight settings. With the lightweight reader it is the most accurate method on every benchmark, ahead of RAG@40 by 4.3 to 12.9 points. With the strong reader the gain concentrates on VisualMem, where it reaches 9.5 points. VisualMem has the longest histories, and most of its evidence lies beyond the 40 most similar rounds. On the other three benchmarks RAG@40 already retrieves the complete evidence for most questions, which leaves a strong reader little room. Longer histories restore the gain: when the MemEye histories are enlarged to 1,171 and 4,088 rounds, the advantage of \vgs{} with the strong reader grows from 2.9 points to 6.6 and 4.8 (Appendix~\ref{app:more}).
+\paragraph{Overall comparison.} As shown in Table~\ref{tab:main}, \vgs{} improves over RAG@40 in all eight settings. With the lightweight answer LLM it is the most accurate method on every benchmark, ahead of RAG@40 by 4.3 to 12.9 points. With the strong answer LLM the gain concentrates on VisualMem, where it reaches 9.5 points. VisualMem has the longest histories, and most of its evidence lies beyond the 40 most similar rounds. On the other three benchmarks RAG@40 already retrieves the complete evidence for most questions, which leaves a strong answer LLM little room. Longer histories restore the gain: when the MemEye histories are enlarged to 1,171 and 4,088 rounds, the advantage of \vgs{} with the strong answer LLM grows from 2.9 points to 6.6 and 4.8 (Appendix~\ref{app:more}).
 
-\paragraph{Stronger retrieval and full context.} Hybrid retrieval, LLM re-ranking, and full-context reading all leave the lightweight reader within 5 points of RAG@40, and none of them matches \vgs{}. Both retrievers still draw their candidates from the most similar rounds, so they inherit the access limit of similarity retrieval. With the strong reader, the better of the two is ahead of \vgs{} by at most 0.7 points on MemLens and CamRoll, and both are behind it by at least 6.0 points on VisualMem. Full-context reading is the most accurate method there, at about seven times the cost of \vgs{}.
+\paragraph{Stronger retrieval baselines and full context.} Hybrid retrieval, LLM re-ranking, and full-context reading all leave the lightweight answer LLM within 5 points of RAG@40, and none of them matches \vgs{}. Both retrievers still draw their candidates from the most similar rounds, so they inherit the access limit of similarity retrieval. With the strong answer LLM, the better of the two is ahead of \vgs{} by at most 0.7 points on MemLens and CamRoll, and both are behind it by at least 6.0 points on VisualMem. Full-context reading is the most accurate method there, at about seven times the cost of \vgs{}.
 
-\paragraph{Memory systems.} RAG@40 is more accurate than the five memory systems in 39 of 40 comparisons, so the advantage of simple retrieval over memory systems extends from text to multimodal memory. The three systems that write text records at ingestion fall furthest behind, by 26 to 52 points on MemEye and MemLens with the strong reader, which matches the loss of visual detail described in Section~\ref{sec:problem}. \vgs{} is more accurate than every memory system on every benchmark.
+\paragraph{Memory systems.} RAG@40 is more accurate than the five memory systems in 39 of 40 comparisons, so the advantage of simple retrieval over memory systems extends from text to multimodal memory. The three systems that write text records at ingestion fall furthest behind, by 26 to 52 points on MemEye and MemLens with the strong answer LLM, which matches the loss of visual detail described in Section~\ref{sec:problem}. \vgs{} is more accurate than every memory system on every benchmark.
 
 \subsection{Reaching Evidence That Similarity Misses}
 \label{sec:res-select}
@@ -18,11 +24,11 @@
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures_polished/vgs_access.pdf}
-\caption{\textbf{\vgs{} opens the evidence that similarity ranks low.} (a)~Share of evidence rounds that \vgs{} opens, by similarity rank. (b)~Lightweight-reader gain of \vgs{} over RAG@40 on the questions where RAG@40 misses evidence and on the others. ME, ML, VM, and CR denote MemEye, MemLens, VisualMem, and CamRoll.}
+\caption{\textbf{\vgs{} opens the evidence that similarity ranks low.} (a)~Share of evidence rounds that \vgs{} opens, by similarity rank. (b)~Gain of \vgs{} over RAG@40 with the lightweight answer LLM, on the questions where RAG@40 misses evidence and on the others. ME, ML, VM, and CR denote MemEye, MemLens, VisualMem, and CamRoll.}
 \label{fig:access}
 \end{figure}
 
-Figure~\ref{fig:access} relates these gains to evidence access. RAG@40 never opens a round ranked beyond 40, whereas \vgs{} opens most of these rounds: 85\% on MemEye, 72\% on VisualMem, and 61\% on CamRoll. It does so with a small budget, since the selector opens six to seven rounds per question on the standard path. The accuracy gain follows this evidence. On VisualMem and CamRoll, \vgs{} gains far more on the questions for which RAG@40 misses evidence than on the others, 22.1 against 1.9 points on VisualMem. MemLens is the exception: \vgs{} rarely opens low-ranked rounds there, and its gain comes from \ivg{}.
+Figure~\ref{fig:access} relates these gains to evidence access. RAG@40 never opens a round ranked beyond 40, whereas \vgs{} opens most of these rounds: 85\% on MemEye, 72\% on VisualMem, and 61\% on CamRoll. It does so with a small budget, since the retrieval LLM opens six to seven rounds per question on the standard path. The accuracy gain follows this evidence. On VisualMem and CamRoll, \vgs{} gains far more on the questions for which RAG@40 misses evidence than on the others, 22.1 against 1.9 points on VisualMem. MemLens is the exception: \vgs{} rarely opens low-ranked rounds there, and its gain comes from \ivg{}.
 
 \subsection{Ablation Study}
 \label{sec:res-ablation}
@@ -31,7 +37,7 @@ Figure~\ref{fig:access} relates these gains to evidence access. RAG@40 never ope
 
 \paragraph{Both modules contribute.} Table~\ref{tab:ablation} removes one design choice of \vgs{} at a time. Without \gmi{}, the method reduces to RAG@40 and loses 4.3 to 12.9 points. Without \ivg{}, every history takes the same path. When no history is widened, accuracy is unchanged on MemEye and CamRoll, whose index lines keep most of each round, and falls by 6.0 points on MemLens, whose lines keep the least. Widening every history recovers MemLens and costs 6.7 points on MemEye, so neither fixed path replaces the gate.
 
-\paragraph{The selector needs the whole index.} Limiting the index to the 100 rounds most similar to the question lowers accuracy on three benchmarks, by 6.0 points on VisualMem, where these rounds miss part of the evidence for 40\% of the questions. On this smaller index, replacing the selector with cosine retrieval of the same size lowers accuracy by 4 to 13 points, while a ranking produced by the selector model performs about as well as the selector. The gain therefore comes from reading the index lines together, and the form of the output matters little. It also depends on the selector model: GPT-5-mini reproduces the gain on MemLens but not on VisualMem, and two open-weight models do not reproduce it (Appendix~\ref{app:robust}).
+\paragraph{The retrieval LLM needs the whole index.} Limiting the index to the 100 rounds most similar to the question lowers accuracy on three benchmarks, by 6.0 points on VisualMem, where these rounds miss part of the evidence for 40\% of the questions. On this smaller index, replacing the retrieval LLM with cosine retrieval of the same size lowers accuracy by 4 to 13 points, while a ranking of the lines by the same LLM performs about as well as its set. The gain therefore comes from reading the index lines together, and the form of the output matters little. It also depends on which model serves as the retrieval LLM: GPT-5-mini reproduces the gain on MemLens but not on VisualMem, and two open-weight models do not reproduce it (Appendix~\ref{app:robust}).
 
 \subsection{When \ivg{} Widens Access}
 \label{sec:res-vis}
@@ -39,15 +45,15 @@ Figure~\ref{fig:access} relates these gains to evidence access. RAG@40 never ope
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures_polished/vgs_gate.pdf}
-\caption{\textbf{\ivg{} chooses the reading path.} (a)~Lightweight-reader accuracy relative to RAG@40 with every history on the standard or on the widened path; triangles mark the path \ivg{} chooses. (b)~Gain from widening against history visibility $H(h)$; the dotted line marks $\tau$.}
+\caption{\textbf{\ivg{} chooses the reading path.} (a)~Accuracy of the lightweight answer LLM relative to RAG@40 with every history on the standard or on the widened path; triangles mark the path \ivg{} chooses. (b)~Gain from widening against history visibility $H(h)$; the dotted line marks $\tau$.}
 \label{fig:vis}
 \end{figure}
 
-Figure~\ref{fig:vis} compares the two paths for the lightweight reader. Widening lowers accuracy on MemEye, whose short messages are almost fully visible in the index. It raises accuracy on MemLens, where evidence often lies beyond the indexed part of a message, and changes little on VisualMem. With one threshold, \ivg{} selects the better path on all four benchmarks, two of which were not used to set it. For the strong reader, widening adds the 40 most similar rounds to the selected ones. It raises accuracy by 10.9 points on MemLens, where \ivg{} applies it, and by at most 2.6 points elsewhere, and \ivg{} keeps the cheaper standard path on MemEye and CamRoll. Exchanging the widened paths of the two readers lowers accuracy in five of six cases, so each reader keeps its own.
+Figure~\ref{fig:vis} compares the two paths for the lightweight answer LLM. Widening lowers accuracy on MemEye, whose short messages are almost fully visible in the index. It raises accuracy on MemLens, where evidence often lies beyond the indexed part of a message, and changes little on VisualMem. With one threshold, \ivg{} chooses the better path on all four benchmarks, two of which were not used to set it. For the strong answer LLM, widening adds the 40 most similar rounds to those the retrieval LLM returns. It raises accuracy by 10.9 points on MemLens, where \ivg{} applies it, and by at most 2.6 points elsewhere, and \ivg{} keeps the cheaper standard path on MemEye and CamRoll. Exchanging the widened paths of the two answer LLMs lowers accuracy in five of six cases, so each answer LLM keeps its own.
 
 \subsection{Cost}
 \label{sec:res-cost}
 
 \input{sections_polished/tab_cost}
 
-Table~\ref{tab:cost} reports the cost per 1,000 questions. Selection adds one call that reads the index, and opening fewer rounds offsets part of it. With the strong reader, \vgs{} costs less than RAG@40 on MemEye, about the same on MemLens, and 1.4 to 2.6 times as much on CamRoll and VisualMem, whose indexes hold tens of thousands of tokens. It stays far below full-context reading, which costs \$154 on VisualMem against \$23.1 for \vgs{}. With the lightweight reader the selector call dominates, and \vgs{} costs \$1.6 to \$6.6 against \$0.9 to \$1.7 for RAG@40. Median answer latency ranges from 5.0 to 14.0~s, against 5.4 to 16.5~s for RAG@40.
+Table~\ref{tab:cost} reports the cost per 1,000 questions. The retrieval LLM adds one call that reads the index, and opening fewer rounds offsets part of it. With the strong answer LLM, \vgs{} costs less than RAG@40 on MemEye, about the same on MemLens, and 1.4 to 2.6 times as much on CamRoll and VisualMem, whose indexes hold tens of thousands of tokens. It stays far below full-context reading, which costs \$154 on VisualMem against \$23.1 for \vgs{}. With the lightweight answer LLM the retrieval call dominates, and \vgs{} costs \$1.6 to \$6.6 against \$0.9 to \$1.7 for RAG@40. Median answer latency ranges from 5.0 to 14.0~s, against 5.4 to 16.5~s for RAG@40.

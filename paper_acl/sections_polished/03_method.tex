@@ -1,38 +1,48 @@
 \section{Visibility-Gated Set Reading}
 \label{sec:method}
 
-As Figure~\ref{fig:overview} shows, \vgs{} keeps the raw history as RAG does and changes how evidence is located and read. Its two modules follow the two limitations of Section~\ref{sec:problem}. The Global Memory Index (\gmi{}) gives a selector a view of the whole history for locating evidence, and the reader answers from the original rounds. The Index Visibility Gate (\ivg{}) measures how much of a history the index retains and widens evidence access when it retains little. All benchmarks share one selector prompt, index format, and gate threshold, and no component is trained.
+As Figure~\ref{fig:overview} shows, \vgs{} keeps the raw history as RAG does and changes how evidence is located and read. Its two modules follow the two limitations of Section~\ref{sec:problem}. The Global Memory Index (\gmi{}) gives a retrieval LLM a view of the whole history for locating evidence, and the answer LLM reads the original rounds. The Index Visibility Gate (\ivg{}) measures how much of each round its index line shows and sets the length of the line accordingly. The retrieval prompt, the index format, and the gate setting are the same for all benchmarks and both answer LLMs, and no component is trained.
 
 \subsection{Global Memory Index (\gmi{})}
 \label{sec:index}
 
-\paragraph{Index.} We store each raw round and its images alongside a short index line. Lines are grouped under one header per session, which gives the session's label and date, and each line names its round by its position in the history. A line keeps the first 200 characters of the user message after removing function words and adds a one-sentence description of each image, at most 220 characters long. Assistant replies are not indexed, because they mostly restate the user's content. Image descriptions are generated once from the images alone. The index gives the selector a compact view of the whole history, while the raw store preserves the details that the lines omit.
+\paragraph{Index.} We store each raw round and its images alongside a short index line. Lines are grouped under one header per session, which gives the session's label and date, and each line names its round by its position in the history. The line $\ell(r)$ of round $r$ keeps the first $L(r)$ characters of the user message after removing function words and adds a one-sentence description of each image, at most 220 characters long. The budget $L(r)$ starts from a base length $L_0$ and is set by \ivg{}. Assistant replies are not indexed, because they mostly restate the user's content. Image descriptions are generated once from the images alone. The index $I(h)$ collects the lines of a history and gives the retrieval LLM a compact view of it, while the raw store preserves the details that the lines omit.
 
-\paragraph{Evidence selection.}
+\paragraph{Evidence retrieval.}
 \label{sec:select}
-Given the index and the question, a selector model returns the identifiers of the rounds to open and chooses how many are needed, up to $N{=}40$. Its prompt, given in Appendix~\ref{app:prompts}, asks for all potential evidence, including members of a referenced group, rounds that define the question's labels, and images whose short descriptions leave their relevance uncertain. Because the selector reads all lines together, it can resolve references across rounds and choose a round that shares little with the question. The selector reads only the index and never sees the images.
+Given the index and the question, a retrieval LLM returns the rounds to open, $S(q)=\mathrm{Ret}(q, I(h))$, and chooses how many are needed, up to $N{=}40$. Its prompt, given in Appendix~\ref{app:prompts}, asks for all potential evidence, including members of a referenced group, rounds that define the question's labels, and images whose short descriptions leave their relevance uncertain. Because the retrieval LLM reads all lines together, it can resolve references across rounds and choose a round that shares little with the question. It reads only the index and never sees the images.
 
-For histories beyond the selector's context limit, a cosine prefilter can restrict the index to $P$ candidate rounds. The main benchmarks fit without this restriction.
+For histories beyond the retrieval LLM's context limit, a cosine prefilter can restrict the index to $P$ candidate rounds. The main benchmarks fit without this restriction.
 
 \paragraph{Reading.}
 \label{sec:read}
-The reader receives the selected rounds with their original text and images in chronological order, so its answer does not depend on what an index line kept. For persistent histories, the strong reader also receives the cached index, which supplies context beyond the opened rounds. We call selection over the base index followed by this reading the \emph{standard path}.
+The answer LLM receives the retrieved rounds with their original text and images in chronological order, so its answer does not depend on what an index line kept. The strong answer LLM also receives the index, which supplies context beyond the opened rounds.
 
 \subsection{Index Visibility Gate (\ivg{})}
 \label{sec:gate}
 
-\paragraph{Index visibility.} Selection depends on what the index retains, and an index line is a summary of its round. We therefore measure \emph{index visibility}, the share of a history's content that its index lines still show. Let $W(x)$ be the content words of text $x$, $\ell(r)$ the index line of round $r$, and $\bar r$ its full dialogue text and image descriptions. For a history $h$,
+\paragraph{Line visibility.} Retrieval depends on what the index shows, and an index line is a summary of its round. A line of the base length shows a short message in full and cuts a long one, so the detail a later question asks for may lie in the part that is cut. We therefore measure the \emph{visibility} of each round, the share of its content that its base line shows. Let $W(x)$ be the set of content words of a text $x$, $\ell_0(r)$ the line of round $r$ at the base length $L_0$, and $\bar r$ the content the index describes, which is the user message and the image descriptions of the round. Then
 \begin{equation}
-H(h)=\frac{1}{|h|}\sum_{r\in h}\frac{|W(\ell(r))\cap W(\bar r)|}{|W(\bar r)|}.
+v(r)=\frac{|W(\ell_0(r))\cap W(\bar r)|}{|W(\bar r)|}.
 \label{eq:vis}
 \end{equation}
-We lowercase words and remove stopwords and single-character tokens. $H(h)$ is computed when the index is written, without a question or a model call, and is updated as rounds arrive.
+We lowercase words and remove stopwords and single-character tokens. Visibility is computed when a round is stored, without a question or a model call. We write $H(h)$ for its mean over the rounds of a history $h$.
 
-\paragraph{Gate.} A history takes the standard path when $H(h)\ge\tau$ and the \emph{widened path} otherwise, with $\tau{=}0.45$ for all benchmarks and readers. On the development data, this value separates histories with long messages, whose index lines are truncated and whose visibility is at most 0.35, from histories with short messages, whose visibility is at least 0.55.
+\paragraph{Soft gate.} A hard threshold on $v(r)$ would treat two rounds on either side of it very differently, although lexical visibility is only a noisy measure of what a question will need. \ivg{} therefore uses a Gaussian soft gate,
+\begin{equation}
+g(r)=\Phi\!\left(\frac{\tau-v(r)}{\sigma}\right),
+\label{eq:gate}
+\end{equation}
+where $\Phi$ is the standard normal distribution function. The gate value $g(r)$ is the probability that the noisy visibility $v(r)+\varepsilon$, with $\varepsilon\sim\mathcal{N}(0,\sigma^2)$, falls below the threshold $\tau$. It is close to 1 for a round whose base line hides much of it and close to 0 for a round that the line shows almost in full, and it becomes a hard threshold as $\sigma$ goes to zero.
 
-\paragraph{Widened evidence access.} On the widened path the selector still chooses rounds from the index, and the path adds what the index may have dropped in a form suited to the reader. For the lightweight reader, the selector reads index lines with 600-character user snippets to see more of each message. A lightweight note writer then extracts question-relevant facts from each selected round and its images, preserving exact values and round identifiers, and the reader receives these notes followed by the selected raw rounds. The strong reader instead receives the selected rounds together with the 40 rounds most similar to the question, so widening adds evidence without removing any that the selector found. This path relies on the strong reader's ability to process a broader context directly.
+\paragraph{Line length.} The gate sets the budget of the index line between the base length and a maximum $L_{\max}$:
+\begin{equation}
+L(r)=L_0+g(r)\,(L_{\max}-L_0).
+\label{eq:len}
+\end{equation}
+This is the expected budget of a line that is extended to $L_{\max}$ with probability $g(r)$. We use the expectation instead of a sample, so the index is deterministic and can be cached. We set $L_0{=}200$ and $L_{\max}{=}600$ characters, $\tau{=}0.8$, and $\sigma{=}0.1$ for all benchmarks and answer LLMs. With these values, a line that shows less than 60\% of its round receives almost the full budget, and a line that already shows its whole round is left practically unchanged. The retrieval LLM reads the whole index for every question, so every added character is paid on every call, and the gate adds characters only to the rounds whose base lines hide content. \ivg{} needs no model call and changes only the index, so retrieval and reading proceed in the same way for every history.
 
 \subsection{Caching}
 \label{sec:cache}
 
-For persistent histories, \vgs{} caches the index for each user and history version, and selection calls send only the question against the cached prefix. Measured costs include cache creation and storage. Compressing the lines halves the index without changing what the selector can find: on VisualMem, the index shrinks from 99k to 44k tokens, and with either index the selector opens the answer-bearing image for 79\% of the questions.
+For persistent histories, \vgs{} caches the index for each user and history version, and retrieval calls send only the question against the cached prefix. Measured costs include cache creation and storage. Compressing the lines halves the index without changing what the retrieval LLM can find: on VisualMem, the index shrinks from 99k to 44k tokens, and with either index it opens the answer-bearing image for 79\% of the questions.

@@ -46,6 +46,11 @@
 \captionsetup{font=small,position=bottom,justification=raggedright,singlelinecheck=true}
 \setlength{\tabcolsep}{4pt}
 
+% Draft notes mark results that still come from the previous configuration of IVG (a history-level threshold with one
+% widened path per answer LLM). Hide them with \draftnotesfalse; delete them once the tables are re-run with the soft gate.
+\newif\ifdraftnotes \draftnotestrue
+\newcommand{\draftnote}[1]{\ifdraftnotes{\small\itshape\color{blue!55!black}[#1]}\par\fi}
+
 \newcommand{\vgs}{VGS}
 \newcommand{\gmi}{GMI}
 \newcommand{\ivg}{IVG}

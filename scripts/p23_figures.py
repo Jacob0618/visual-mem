@@ -15,9 +15,12 @@ figures_manifest.json (sizes, inputs, notes).
 Conventions (scientific-visualization skill of K-Dense scientific-agent-skills, and the palette validator of the
 dataviz skill): exact physical size (ACL column 3.03 in, text width 6.30 in), constrained layout, no tight bounding
 box, bars from a zero baseline (Fig. 1a keeps the 60-100 axis the paper already used and marks the break),
-Okabe-Ito colours with a second encoding (hatching at 45 degrees, marker shape, direct labels), text in ink colours.
-    blue #0072B2       RAG / similarity retrieval            vermillion #D55E00   VGS
-    hatched white      what RAG does not reach or loses      grey                 memory systems
+one soft palette with a second encoding (hatching at 45 degrees, marker shape, direct labels), text in ink colours.
+    blue #5289C6       RAG / similarity retrieval            orange #DC7B44       VGS
+    hatched orange     what RAG does not reach or loses      grey                 memory systems
+The palette (phase 27) is shared with the overview figure (sections_polished/fig_overview.tex): blue, orange, teal
+#007F68 and purple #6A4FA9 pass the dataviz validator with --pairs all (worst pair: CVD 9.3, normal vision 15.2), and
+the two light tints pass it as ordinal pairs. Labels inside bars are ink, not white (white on #5289C6 is 3.7:1).
 """
 import csv
 import json
@@ -38,11 +41,13 @@ P16 = ROOT / "results/p16"
 
 COL_W, TEXT_W = 3.03, 6.30                      # inches
 INK, INK2, GRID = "#191919", "#555555", "#e3e3e3"
-BLUE, BLUE_L = "#0072B2", "#56B4E9"             # ordinal pair, validated (--ordinal)
-VERM, VERM_L = "#D55E00", "#F0A46B"             # ordinal pair, validated (--ordinal)
-GREEN, PURPLE = "#009E73", "#CC79A7"
+BLUE, BLUE_L = "#5289C6", "#8BBAE1"             # ordinal pair, validated (--ordinal)
+VERM, VERM_L = "#DC7B44", "#E7A77C"             # ordinal pair, validated (--ordinal)
+GREEN, PURPLE = "#007F68", "#6A4FA9"
 GREY, GREY_L = "#8c8c8c", "#c9c9c9"
+BAND = "#F3F5F8"                                # background band behind a group of bars
 HATCH = "/////"
+MISS = dict(facecolor="#FDF3EC", edgecolor=VERM, hatch=HATCH, linewidth=0.5)   # what RAG does not reach / a summary loses
 STYLE = {
     "font.family": "serif", "font.serif": ["Times New Roman", "Times", "Nimbus Roman", "DejaVu Serif"],
     "mathtext.fontset": "stix", "font.size": 7.0, "axes.titlesize": 7.2, "axes.labelsize": 6.8,
@@ -65,8 +70,8 @@ def stats():
 
 
 def lost(ax, x, bottom, height, width, horizontal=False):
-    """Hatched white segment: the part that RAG or a summary does not deliver."""
-    kw = dict(facecolor="white", edgecolor=INK2, hatch=HATCH, linewidth=0.5, zorder=2)
+    """Hatched segment: the part that RAG or a summary does not deliver."""
+    kw = dict(zorder=2, **MISS)
     if horizontal:
         return ax.barh(x, height, width, left=bottom, **kw)
     return ax.bar(x, height, width, bottom=bottom, **kw)
@@ -107,12 +112,12 @@ def fig1():
     ax = axd["a"]
     x = np.array([0.0, 1.25, 2.75, 3.75, 4.75])
     w = 0.62
-    ax.axvspan(-0.55, 1.80, color="#f1f1f1", lw=0, zorder=0)
-    ax.axvspan(2.20, 5.30, color="#f1f1f1", lw=0, zorder=0)
+    ax.axvspan(-0.55, 1.80, color=BAND, lw=0, zorder=0)
+    ax.axvspan(2.20, 5.30, color=BAND, lw=0, zorder=0)
     for xi, r, f in zip(x, rag, full):
         ax.bar(xi, r, w, color=BLUE, zorder=2)
         lost(ax, xi, r, f - r, w)
-        ax.text(xi, r - 1.0, f"{r:.1f}", ha="center", va="top", color="white", fontsize=6.4, fontweight="bold", zorder=4)
+        ax.text(xi, r - 1.0, f"{r:.1f}", ha="center", va="top", color=INK, fontsize=6.4, fontweight="bold", zorder=4)
         ax.text(xi, f + 0.6, f"+{f - r:.1f}", ha="center", va="bottom", fontsize=6.6, fontweight="bold", zorder=4)
     ax.set_xlim(-0.55, 5.30)
     ax.set_ylim(60, 107)
@@ -127,7 +132,7 @@ def fig1():
         ax.plot([-0.022, 0.022], [dy - 0.018, dy + 0.018], transform=ax.transAxes, color=INK, linewidth=0.6, clip_on=False, zorder=5)
     ax.set_title("(a) RAG and full-context reading")
     ax.legend(handles=[Patch(facecolor=BLUE, label="RAG"),
-                       Patch(facecolor="white", edgecolor=INK2, hatch=HATCH, linewidth=0.5, label="gap to full context (points)")],
+                       Patch(label="gap to full context (points)", **MISS)],
               loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=2, handlelength=1.5, handleheight=0.8,
               columnspacing=1.4, handletextpad=0.45, borderaxespad=0.0)
 
@@ -137,8 +142,8 @@ def fig1():
     miss = [float(tr["LoCoMo"]["beyond50_pct"]), float(tr["LongMemEval-S"]["beyond30_pct"]), float(tr["MemEye"]["beyond30_pct"]),
             float(tr["MemLens-32k"]["beyond30_pct"]), float(tr["VisualMem"]["beyond30_pct"])]
     yb = np.array([4.25, 3.25, 2.0, 1.0, 0.0])
-    ax.axhspan(2.72, 4.80, color="#f1f1f1", lw=0, zorder=0)
-    ax.axhspan(-0.55, 2.53, color="#f1f1f1", lw=0, zorder=0)
+    ax.axhspan(2.72, 4.80, color=BAND, lw=0, zorder=0)
+    ax.axhspan(-0.55, 2.53, color=BAND, lw=0, zorder=0)
     for y, v in zip(yb, miss):
         lost(ax, y, 0, v, 0.60, horizontal=True)
         ax.text(v + 1.6, y, f"{v:.1f}", ha="left", va="center", fontsize=6.4, fontweight="bold", zorder=4)
@@ -162,9 +167,9 @@ def fig1():
         ax.barh(y, v, 0.60, color=BLUE, zorder=2)
         if ref - v > 0.05:
             lost(ax, y, v, ref - v, 0.60, horizontal=True)
-        ax.text(v - 1.5, y, f"{v:.1f}", ha="right", va="center", color="white", fontsize=6.4, fontweight="bold", zorder=4)
+        ax.text(v - 1.5, y, f"{v:.1f}", ha="right", va="center", color=INK, fontsize=6.4, fontweight="bold", zorder=4)
     ax.text((vals[2] + ref) / 2, 0, f"−{ref - vals[2]:.1f}", ha="center", va="center", fontsize=6.4, fontweight="bold", zorder=4,
-            bbox=dict(boxstyle="round,pad=0.12", facecolor="white", edgecolor="none"))
+            bbox=dict(boxstyle="round,pad=0.12", facecolor=MISS["facecolor"], edgecolor="none"))
     ax.set_yticks(yy, labels, fontsize=6.0)
     ax.set_xlim(0, 82)
     ax.set_xticks([0, 20, 40, 60, 80])
@@ -191,14 +196,14 @@ def fig_access():
     op = np.array([[100 * v for v in S[b_]["story"]["vgs_opens"]] for b_ in BENCH])      # top 10, 11-40, beyond 40
     a.bar(x - 0.27, op[:, 0], 0.25, color=BLUE, zorder=2)
     a.bar(x, op[:, 1], 0.25, color=BLUE_L, zorder=2)
-    a.bar(x + 0.27, op[:, 2], 0.25, facecolor="white", edgecolor=INK2, hatch=HATCH, linewidth=0.5, zorder=2)
+    a.bar(x + 0.27, op[:, 2], 0.25, zorder=2, **MISS)
     for xi, v in zip(x, op[:, 2]):
         a.text(xi + 0.27, v + 2.0, f"{v:.0f}", ha="center", va="bottom", fontsize=6.0, fontweight="bold")
     a.set_xticks(x, [SHORT[b_] for b_ in BENCH]); ygrid(a)
     a.set_ylim(0, 108); a.set_yticks([0, 25, 50, 75, 100]); a.set_ylabel("Opened by VGS (%)")
     a.set_title("(a) Evidence by similarity rank")
     a.legend(handles=[Patch(facecolor=BLUE, label="top 10"), Patch(facecolor=BLUE_L, label="11–40"),
-                      Patch(facecolor="white", edgecolor=INK2, hatch=HATCH, linewidth=0.5, label="beyond 40")],
+                      Patch(label="beyond 40", **MISS)],
              loc="upper center", bbox_to_anchor=(0.42, -0.16), ncol=3, fontsize=5.8, handlelength=0.95, handleheight=0.75,
              columnspacing=0.55, handletextpad=0.3, borderaxespad=0.0)
     miss = np.array([100 * (S[b_]["story"]["vgs_on_rag_incomplete"] - S[b_]["story"]["rag_incomplete"]) for b_ in BENCH])
@@ -215,7 +220,7 @@ def fig_access():
              loc="upper center", bbox_to_anchor=(0.40, -0.16), ncol=1, fontsize=5.8, handlelength=0.95, handleheight=0.75,
              labelspacing=0.25, handletextpad=0.35, borderaxespad=0.0)
     save(fig, "vgs_access", W, H, ["results/p16/paper_stats.json (story.vgs_opens, story.*complete)"],
-         "lightweight reader; (a) share of evidence rounds in each similarity-rank bucket that VGS opens")
+         "lightweight answer LLM; (a) share of evidence rounds in each similarity-rank bucket that VGS opens")
 
 
 # ------------------------------------------------------------------------------------------- Figure: gate
@@ -257,7 +262,7 @@ def fig_gate():
     b.yaxis.grid(True, color=GRID, linewidth=0.5)
     b.set_title("(b) Visibility and widening")
     save(fig, "vgs_gate", W, H, ["results/p16/paper_stats.json (lite.std, lite.wid, lite.share_std, calibration.lite)"],
-         "lightweight reader; (b) one point per history, per quintile of histories on MemLens; marker area grows with the number of questions")
+         "lightweight answer LLM; (b) one point per history, per quintile of histories on MemLens; marker area grows with the number of questions")
 
 
 # ------------------------------------------------------------------------------------------- Figure: diagnosis details
@@ -288,7 +293,7 @@ def fig_diag():
     xk = np.arange(len(bins))
     for lab, f, col, m, ls in (("cosine top-10", lambda r: r["cos10"], BLUE_L, "o", (0, (3, 1.5))),
                                ("cosine top-40", lambda r: r["cos40"], BLUE, "s", (0, (3, 1.5))),
-                               ("selector (about 7 rounds)", lambda r: qss[r["qid"]]["full"], VERM, "D", "-")):
+                               ("retrieval LLM (about 7 rounds)", lambda r: qss[r["qid"]]["full"], VERM, "D", "-")):
         b.plot(xk, mean(f), marker=m, color=col, linestyle=ls, markeredgecolor="white", markeredgewidth=0.5, label=lab, zorder=3)
     b.set_xticks(xk, [f"{l}\n$n$={n}" for (_, _, l), n in zip(bins, nb)], fontsize=6.0)
     b.set_xlabel("Evidence rounds per question (MemEye)", labelpad=1.5)
@@ -311,9 +316,9 @@ def fig_diag():
              handletextpad=0.35, borderaxespad=0.0)
     save(fig, "diag", W, H,
          ["results/p16/paper_stats.json (story.rag_complete, story.rag_incomplete)", "results/p16/set_analysis_rows_v2.json",
-          "results/p16/select_eval_compact_std.json", "panel (c): values of the paper's appendix (MemEye full context, strong reader; "
-          "VisualMem annotated evidence, lightweight reader; Mem-Gallery fixed half, full context, strong reader)"],
-         "(a) lightweight reader; (b) MemEye, 371 questions; (c) conditions differ by benchmark, see the appendix")
+          "results/p16/select_eval_compact_std.json", "panel (c): values of the paper's appendix (MemEye full context, strong answer LLM; "
+          "VisualMem annotated evidence, lightweight answer LLM; Mem-Gallery fixed half, full context, strong answer LLM)"],
+         "(a) lightweight answer LLM; (b) MemEye, 371 questions; (c) conditions differ by benchmark, see the appendix")
 
 
 # ------------------------------------------------------------------------------------------- Figure: cost
@@ -325,7 +330,7 @@ def fig_cost():
     key = [("rag", "RAG@40", "o", BLUE, 22), ("rerank", "+ LLM rerank", "D", BLUE_L, 18), ("fc", "Full context", "s", INK, 18),
            ("vgs", "VGS (ours)", "*", VERM, 62)]
     other = [("simplemem", "SimpleMem", "^"), ("omni", "Omni-SimpleMem", "v"), ("telemem", "TeleMem", "<"), ("vmem", "V-Mem", ">"), ("mma", "MMA", "P")]
-    for i, (reader, rl) in enumerate((("lite", "Lightweight reader"), ("strong", "Strong reader"))):
+    for i, (reader, rl) in enumerate((("lite", "Lightweight answer LLM"), ("strong", "Strong answer LLM"))):
         for j, bench in enumerate(BENCH):
             ax = axes[i, j]
             for k, _, m in other:

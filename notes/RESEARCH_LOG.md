@@ -2357,3 +2357,189 @@ no code); (4) git init + .gitignore + commit + push to https://github.com/Jacob0
 - 11-22 06:41: git repo initialised, commit dca7233 on branch main (457 files, 26 MB; .env / cache / data / baselines / tools / results raw outputs not tracked; secret scan clean), remote origin = https://github.com/Jacob0618/visual-mem.git. PUSH FAILED: no GitHub credentials for HTTPS ('could not read Username'). Ask the user to push (or to log in with gh / a credential helper); do not change git config.
 ## P24 (11-22 06:47): user: remove the hedged wording of contribution 3 (restore the plain version); find a way to push for them (install gh; auth needs the user's device-code approval; push with 'git -c credential.helper="!gh auth git-credential" push -u origin main' so that git config is not changed). Local commits exist (main; origin = https://github.com/Jacob0618/visual-mem.git); push still pending.
 - 11-22 06:48: PUSHED to GitHub (Jacob0618/visual-mem, branch main, head ee382c3 + this log commit). HTTPS has no credentials on this machine, but an SSH key for Jacob0618 works: push with `git -c url."git@github.com:".insteadOf="https://github.com/" push origin main` (git config and the https remote URL are unchanged). Contribution 3 restored to the plain wording at the user's request; compiled: 18 pages, main text ends on page 8 (Limitations heading y=383; ~7.7 pages).
+
+## P25 (2026-12-10, Windows machine): one widened path for both readers (user request)
+- User, paraphrased: below the threshold the lightweight and the strong reader take different widened paths, which reads as
+  a method designed from the answers; explore a better way that unifies them; test with the Gemini key in the env.
+- Setup (fresh clone, none of the Mac's files): `.venv` with google-genai 2.33.0 (3.x defaults to API v1, which rejects
+  system instructions); MemLens 32k + official judge prompts downloaded; development / test question lists rebuilt from the
+  keys of results/p16/hvis_memlens_dev.json and hvis_memlens.json (233 / 466, disjoint); captions, embeddings and
+  selections regenerated here. Judge: official MemLens prompts on gemini-3.8-flash (no OpenRouter key on this machine), so
+  the numbers of this phase are comparable with each other and NOT with the paper's MemLens columns (Qwen3-VL judge).
+  Runner scripts/p25_run.py (run_mm2 with that judge), scripts/p25_dev.sh, scripts/p25_analyze.py; outputs results/p25/.
+  Two processes appending to cache/usage.jsonl tore one line and ended a run at its spend() call: one process at a time.
+- Rule, fixed before the strong-reader runs: take the path with the highest mean development accuracy over the two readers
+  among the paths that are not below the standard path for either reader.
+- Development results (MemLens dev 233, compact index, selector gemini-3.8-flash, one cached selection per index version
+  shared by both readers; accuracy %, rounds given to the reader):
+  lightweight reader: long lines (600 chars) only 57.1 (4.1 rounds) | long lines + notes = current lightweight path 56.2 |
+  long lines + notes + top-40 raw 54.9 | union-20 + notes on every round 54.1 | long lines U top-40 53.6 | RAG@40 52.8 |
+  notes + top-40 raw 52.4 | union-40 = current strong path 51.9 | standard (200 chars) 50.2 | notes 49.8 | union-20 48.5.
+  strong reader: long lines only 72.1 (4.1 rounds, $6.9 per 1k) | long lines U top-40 69.1 | RAG@40 68.2 ($15.2) |
+  union-40 = current strong path 68.2 ($18.5) | notes + top-40 raw 67.4 | long lines + notes = current lightweight path
+  67.0 | standard 64.4.
+  Paired, long lines only vs standard: lightweight +6.9 [+3.0, +10.7] (19 questions gained, 3 lost), strong +7.7
+  [+3.4, +12.0]; vs each reader's current path: +0.9 [-3.9, +5.6] and +3.9 [0.0, +8.2]. Other differences are inside the
+  noise of 233 questions (about +-5).
+- Reading: the gain of both current paths comes from showing the selector more of each message. With 600-character lines
+  the selector opens fewer rounds (4.1 vs 6.0) and lower full-set recall (28% vs 39%) but the rounds it opens answer more
+  questions. On top of long lines, notes written by the lightweight model cost the strong reader 5 points, and adding the
+  40 most similar rounds costs both readers 3 points. The strong path with the union was repairing a selection made from
+  short lines. Long lines alone had only been run for the lightweight reader (P17 "parts of the widened path": .483).
+- Choice by the rule: long index lines only (`toc38:40|read` with --snippet 600), mean 64.6 (next: 61.6).
+  600 characters show the whole user message for 99.2% of the MemLens turns and all VisualMem turns (max 458).
+- Confirmation, run once: MemLens test (466), both readers, same judge: RAG@40, standard, each reader's current widened
+  path, and the chosen path. Stated before the run: the chosen path should be above RAG@40 and not more than 2 points
+  below the reader's current path, for both readers. Then VisualMem (the other benchmark below the threshold).
+- Spend so far in this phase: $18.76 (read 11.2, captions 2.5, judge 1.6, selection 1.6, embeddings 1.4, notes 0.5).
+- Confirmation on MemLens test (466, same judge; results/p25/test), accuracy %:
+  lightweight reader: long lines + notes = current path 54.7 | long lines only 50.6 | RAG@40 48.1 | standard 47.4.
+  strong reader: union-40 = current path 73.2 ($18.1 per 1k) | RAG@40 72.3 ($14.7) | long lines only 69.5 (3.9 rounds,
+  $7.1) | standard 62.0.
+  Long lines only vs standard: lightweight +3.2 [+0.2, +6.4], strong +7.5 [+4.1, +10.7] (as on the development data).
+  Long lines only vs the reader's current path: lightweight -4.1 [-7.7, -0.4], strong -3.6 [-6.9, -0.4]; vs RAG@40:
+  +2.6 [-1.1, +6.4] and -2.8 [-6.0, +0.4].
+  => The stated expectation FAILS for both readers: long lines alone do not match the reader-specific paths on test. The
+  development result (long lines best for both) did not transfer; pooled over the 699 questions: lightweight long lines
+  52.8, with notes 55.2, RAG@40 49.6, standard 48.4; strong long lines 70.4, union 71.5, RAG@40 71.0, standard 62.8.
+- What holds on both sets and both readers: long lines are the shared core of the gain over the standard path. By type
+  (test, strong): multi-session reasoning 22.1 (standard) -> 50.5 (long lines), level with RAG@40 (51.6); long lines trail
+  the union on knowledge update (61.0 vs 66.2) and temporal reasoning (62.3 vs 67.7), where the reader needs the other
+  states and dates of an item. Notes add +4.1 for the lightweight reader on test (-0.9 on dev, +2.4 pooled).
+- MemEye: on 6 of the 8 histories no user message exceeds 200 characters after telegraphing, so the long-line index is
+  identical to the base index there (3.5% of all rounds change, nearly all in Card_Playlog_Test). The -6.7 points of
+  "always widen" on MemEye (lightweight) therefore come from the notes, not from the lines. VisualMem: 16.9% of the lines
+  change; CamRoll: none.
+- Follow-up running: one path with all three additions for both readers (long lines, notes on the selected rounds, the 40
+  most similar rounds in raw form; `toc38:40|readnw40` with --snippet 600) on test, and for the strong reader on dev.
+- Spend after the confirmation: $42.45.
+- Follow-up results (same judge). Long lines + notes + top-40 raw, one path for both readers: lightweight test 53.0
+  (dev 54.9; -1.7 [-4.9, +1.3] vs its current path), strong test 69.3 (dev 68.2; -3.9 [-7.3, -0.6] vs its current path,
+  -3.0 vs RAG@40 although it reads RAG@40's rounds): notes written by the lightweight model cost the strong reader about 3
+  points even with the raw rounds present. No single path with both additions works for the strong reader.
+- Final table (results/p25/summary.json; dev 233 / test 466 / pooled 699; accuracy %):
+  lightweight: standard 50.2 / 47.4 / 48.4 | RAG@40 52.8 / 48.1 / 49.6 | long lines only 57.1 / 50.6 / 52.8 | long lines +
+  notes (current) 56.2 / 54.7 / 55.2 | long lines + notes + top-40 54.9 / 53.0 / 53.6.
+  strong: standard 64.4 / 62.0 / 62.8 | RAG@40 68.2 / 72.3 / 71.0 | long lines only 72.1 / 69.5 / 70.4 ($7.0 per 1k, 4
+  rounds) | union-40 (current) 68.2 / 73.2 / 71.5 ($18.2, 40 rounds) | long lines + notes + top-40 68.2 / 69.3 / 69.0.
+  Pooled, long lines only vs standard: +4.4 [+2.0, +6.9] and +7.6 [+5.0, +10.3]; vs the reader's current path: -2.4
+  [-5.3, +0.4] and -1.1 [-3.7, +1.4]; vs RAG@40: +3.1 [+0.1, +6.0] and -0.6 [-3.1, +2.0].
+- Conclusions: (1) Long index lines are the shared core of both widened paths (strong: 7.6 of the 8.7 points that its
+  current path adds over the standard path; lightweight: 4.4 of 6.8). (2) The notes are the reader-dependent part: +2.4
+  pooled (+4.1 test) for the lightweight reader, about -3 for the strong reader. (3) The 40 similar rounds of the strong
+  path add +1.1 pooled (+3.6 test, -3.9 dev) over long lines alone at 2.6 times the cost. (4) With long lines as the only
+  change, the gate does almost nothing on histories above the threshold (MemEye index identical on 6 of 8 histories,
+  CamRoll identical): the evidence that "always widen" hurts MemEye came from the notes.
+- NOT done: VisualMem and MemEye runs of the long-line path (VisualMem images and MemEye are downloaded; VisualMem
+  1,024-px copies in data/visualmem_data_1024, question ids of personas 0-2 in results/p25/vm_qids_p012.json); nothing in
+  the paper was changed. Paper numbers need the paper's judge (Qwen3-VL) and the Mac's caption generation, or a re-judging
+  of the predictions stored in results/p25/test/*.jsonl.
+- Decision pending with the user: (a) long lines only for both readers (and whether a gate is still needed), (b) long
+  lines for both plus notes for the lightweight reader, (c) keep the current paths and present long lines as their
+  shared core. Total spend of the phase: $50.30 (gemini-3.8-flash 41.6, embeddings 4.2, flash-lite 4.5).
+## P26 (2026-12-10, Windows machine): the user's follow-up -- "length of the index line from visibility" is a sensible story, but long lines alone lose too much accuracy; other adjustments? Could the length rule look better (Gaussian or another distribution)?
+- Offline findings (scripts/p26_where.py, scripts/p26_rule_stats.py; no API calls):
+  (1) MemLens dev: every has_answer turn is a USER turn (0 assistant turns in 233 questions); all knowledge-update,
+  multi-session and temporal questions also have needle images. H(h) as defined in the paper counts the assistant reply
+  in the denominator, so on MemLens it is 0.278 at 200 characters and only 0.335 at 600, although 600 characters show
+  the whole user message for 99.2% of the rounds. Measured on what the index is meant to keep (user message + image
+  descriptions): 0.736 -> 0.909 (the rest is the cut of descriptions at 220 characters). Text-only values for MemEye
+  0.910, VisualMem 0.886 at 200 characters (descriptions are not cached on this machine).
+  (2) Per-round length rules (mm2.VIS_RULE: quantile q:tau:cap, Gaussian g:tau:sigma:cap, binomial-normal b:tau:m:cap,
+  linear lin:cap): on MemLens their index lines are identical to the 600-character index for 83-100% of the rounds
+  (q:0.8 46%), on MemEye and VisualMem for 96-100%. Only messages between 200 and 600 characters are affected by any
+  rule, so the functional form cannot change accuracy; it is presentation.
+  (3) Coverage (dev): long lines open 4.1 rounds, cover 64.7% of the gold rounds (all of them for 28.3% of the
+  questions); accuracy of the strong reader is 89.4 when all gold rounds are opened and 65.5 otherwise; RAG@40 opens all
+  gold rounds for 61.8% and scores 80.6 / 48.9. Earlier phases: oracle rounds give the lightweight reader 50.2 (55.4
+  with notes), full context gives the strong reader 69.1 (paper judge) -> on MemLens every path with decent selection
+  sits at the reader's ceiling; path differences of 2-4 points on 233 / 466 questions are mostly reading noise.
+  (4) The note prompt (EVA_MAP_INSTR / EVA_GUIDE_HEAD) names MemLens question types and the receipt-and-text duplicate
+  ("count such an item once"): it is the most dataset-specific part of the method.
+- Code: mm2.VIS_RULE / VIS_SCOPE / line_budget() / round_visibility(); run_mm2 --vis_rule --vis_scope; with short ids the
+  reader's copy of the index is the selector's index and opened rounds name their index line (mm2._context_parts).
+- Runs (MemLens dev 233 + test 466, Gemini judge, selections of P25 reused; expected spend about $19):
+  toc   = long lines, reader also receives the index (`toc38:40|read+toc`), both readers;
+  union = long-line selection U top-40, strong reader, test (dev: 69.1 in P25).
+  Stated before the runs: "the strong reader also receives the index" replaces the union path on MemLens iff pooled
+  accuracy (699) is not below RAG@40 (71.0) and not below long lines alone (70.4). The index is given to the lightweight
+  reader too only if its pooled accuracy is not more than 1 point below long lines alone (52.8). Dev and test are both
+  reported; test was already looked at in P25, so neither is a clean held-out set for these choices.
+- Results (results/p26/summary.json via scripts/p26_analyze.py; accuracy %, dev 233 / test 466 / pooled 699; $ per 1k):
+  lightweight: RAG@40 52.8 / 48.1 / 49.6 | base index 50.2 / 47.4 / 48.4 | long lines 57.1 / 50.6 / 52.8 ($4.1) | long
+  lines + notes (current) 56.2 / 54.7 / 55.2 | long lines + index to the reader 51.1 / 49.4 / 49.9 (-2.9 [-5.9, +0.1] vs
+  long lines) | annotated evidence only (`oracle|read`) 54.1 / 51.7 / 52.5.
+  strong: RAG@40 68.2 / 72.3 / 71.0 ($14.9) | base index 62.8 pooled | long lines 72.1 / 69.5 / 70.4 ($7.0) | long lines +
+  index to the reader 72.5 / 71.2 / 71.7 ($10.1; +1.3 [-1.0, +3.6] vs long lines, +0.7 [-1.7, +3.1] vs RAG@40, +0.1
+  [-2.3, +2.7] vs the current union path) | short lines U top-40 (current) 68.2 / 73.2 / 71.5 ($18.2) | long lines U
+  top-40 69.1 / 73.2 / 71.8 ($18.8) | annotated evidence only 71.7 / 70.2 / 70.7 | long lines read at high image
+  resolution, dev only: 73.0 (low resolution 72.1).
+  => By the rule stated above: the strong reader gets the index on MemLens too (71.7 >= 71.0 and >= 70.4) and the union
+  path is not needed; the lightweight reader does not get the index (-2.9). On the test split alone the strong path is
+  1.1 below RAG@40 and 2.0 below the union path (on dev +4.3 and +4.3).
+  => Ceiling: with the annotated evidence rounds only, the lightweight reader reaches 52.5 and the strong reader 70.7.
+  Long lines alone are already there (52.8, 70.4). What the notes add for the lightweight reader (+2.4, arithmetic 16 ->
+  26, counting 13 -> 28) is a reading aid beyond evidence access, and no path of the strong reader is distinguishable from
+  its ceiling. Of the 65 dev questions the strong reader misses with long lines, RAG@40 also misses 57.
+- Per-round soft gate `--vis_rule g:0.8:0.1:600` (line length = 200 + 400 * Phi((0.8 - v_r) / 0.1), v_r = share of the
+  round's user message and image descriptions shown by the 200-character line): on MemLens the index equals the
+  600-character index for 100.0% of 45,146 lines; accuracy identical except one development question (lightweight 57.1 /
+  50.6, strong 71.7 / 69.5, strong + index 72.5 / 71.2; spend $0.05, i.e. cache hits). All 2,145 has_answer turns of the
+  699 questions are user turns. MemEye: 30 of 848 lines change (Card_Playlog_Test 26 of 30, Cartoon 4 of 299; the other
+  six histories keep an identical index). On the 124 questions of these two histories (results/p26/memeye, MemEye judge
+  as in the paper): lightweight 52.8 -> 52.8 (Card_Playlog 33.3 -> 27.1, Cartoon 65.1 -> 69.1), strong with index 74.2 ->
+  75.2 (72.9 -> 70.8, 75.0 -> 78.0): inside the selection noise of MemEye.
+- Proposal put to the user (nothing in the paper changed): the gate becomes a per-round soft gate on the line length, the
+  same for both readers; the reader gets the opened rounds; the strong reader also gets the index on every benchmark (it
+  already does on the three persistent ones); notes and the union path leave the method. Expected cells under the paper's
+  judge: ML lightweight 51.3 -> 48.3 (the paper's own long-lines number), ML strong 69.3 -> about RAG@40's level, VM
+  about the paper's never-widen numbers (56.9 / 92.5), ME and CR unchanged. NOT done: VisualMem with the gate index, any
+  number under the Qwen judge, CamRoll (index unchanged by the rule: capture times only).
+- Spend of this phase: $16.2 (total on this machine $66.54).
+
+## P27 (2026-12-10, Windows machine): the paper is rewritten for the soft gate; numbers are NOT updated
+- User's answer to the P26 proposal: yes, write the method with the Gaussian gate; keep the numbers for now and update
+  only the text that needs it (abstract, introduction, method); they run the experiments themselves on the Mac; redraw
+  the overview figure for the new method with a function plot of the gate and formulas in the figure (reference: the
+  MIRIX-2.0 overview); give Figure 1 softer colours that match the other figures.
+- Done (no API calls, spend $0): abstract, introduction (module paragraph, second contribution, Figure 2 caption),
+  Section 3 (index line with budget L(r); reading: the strong reader also reads the index, the lightweight reader does
+  not; Eq. 1 visibility of a round, Eq. 2 Gaussian soft gate, Eq. 3 line length, tau 0.8, sigma 0.1, L0 200, Lmax 600),
+  setup (no note writer; what was chosen on which data), related work, conclusion, limitations, ethics, and the appendix
+  paragraph on revised design choices (the gate was revised a second time after results on all four benchmarks were
+  known). Figure 2 redrawn; the five data figures recoloured from the same inputs. Main text still ends on page 8.
+- NOT done: every experimental number. Section 5, the tables, Figures 3 and 4 and most of the appendix still report the
+  previous configuration and are marked by draft notes in the PDF. Checklist for the re-run: AGENTS.md, phase 27.
+- For the record, what the gate does on the data seen here: it gives every MemLens message longer than 200 characters
+  the full 600 (the index equals the fixed 600-character index), changes 30 of 848 MemEye lines, about 15% of the
+  VisualMem lines, and no CamRoll line. The paper states the rule and its reading as an expected length; it claims no
+  accuracy or cost advantage over fixed 600-character lines, and none was measured.
+
+## P27b (2026-12-10, Windows machine): terminology -- retrieval LLM / answer LLM; one method sentence removed
+- User: delete the sentence "The lightweight reader reads the opened rounds alone, because the index did not improve
+  its answers in our development runs" (easy to misread; the code will be public). Then: "selector" and "reader" are
+  not common words in the memory field; check what other papers say (their guess: retrieval, and answer LLM).
+- Where the sentence came from: the design is in the first commit (main: "For persistent histories, the strong reader
+  also receives the cached index"; appendix paragraph "Index in the reader context"; P2-D3: lightweight reader with the
+  index .522 against .541, "TOC context hurts the weak reader"). The explicit sentence about the lightweight reader was
+  added in P27 and is removed again.
+- Survey (27 papers read through arxiv.org/html by fetch agents; only the first ~40k characters of each page are
+  verbatim, so "not seen" is not proof of absence):
+  step that chooses what is passed on = "retrieval / retriever / memory retrieval" in every paper; "search" (Zep,
+  Mem0), "routing" (MIRIX, VisualMem, V-Mem, MemEye) and "reranker" also occur; "selector" as a component name only
+  in arXiv 2609.34227. PageIndex-style reading of an index by an LLM is called "reasoning-based retrieval".
+  model that writes the answer: "reader" in LoCoMo, LongMemEval ("indexing, retrieval, reading"), LongMemEval-V2
+  ("reader LLM"), HippoRAG ("QA reader"), MemGPT, MemoryTax, arXiv 2610.30755 and TeleMem; "answer model" in arXiv
+  2610.24671 and 2609.34227; "answering model" in the VisualMem paper, arXiv 2609.32590 and MIRIX-2.0 (the last one
+  from a page summary only); "answer LLM" in V-Mem; "backbone" in MemEye, Mem-Gallery, MIRIX, SimpleMem and HiPS;
+  "base / foundation model" in A-MEM, CamRoll and MMA. None of the multimodal papers this paper builds on (MemEye,
+  MemLens, VisualMem, CamRoll, Mem-Gallery, V-Mem, MMA) uses "reader" in the part that was read; of MemLens only
+  the abstract and the introduction were read.
+  The paper's own retrieval prompt begins "You are the retrieval step of a personal assistant's long-term memory", and
+  the latency table already had a "Retrieval" column that includes the model call of VGS.
+- Done (no API calls): selector -> retrieval LLM, reader -> answer LLM in all sections, tables, captions, the overview
+  figure and two figure labels (diag legend, cost-panel row titles); "Evidence selection" -> "Evidence retrieval",
+  Sel -> Ret; bare "retrieval" that meant the baseline -> "similarity retrieval" or RAG; three sentences that said
+  "one index for the selector and both readers" reworded. No number changed. 18 pages, main text ends on page 8.
+  "retrieval LLM" pairs with "answer LLM" and avoids "retrieval model", which in RAG papers means the embedding
+  model; switching to "answer model" / "answering model" is one replacement if the user prefers it.

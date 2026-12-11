@@ -1,15 +1,24 @@
-% Figure 2: overview of Visibility-Gated Set Reading (TikZ, 16 cm wide; included by sections_polished/01_intro.tex).
-% Top row = the standard path: raw memory -> Global Memory Index (one strip of cells per round) -> selector -> evidence set
-% (one set node linked to its member rounds) -> reader. Bottom row = the Index Visibility Gate and the widened path.
-% Colours: blue cells = text, orange cells = image descriptions, green boxes = model calls, purple = selection and the rounds
-% it opens, vermillion = evidence that similarity retrieval ranks too low, yellow = notes.
+% Figure 2: overview of Visibility-Gated Set Reading (TikZ, 16 x 9.3 cm; included by sections_polished/01_intro.tex).
+% Top row: raw memory -> Global Memory Index (one strip of cells per round; the text part of a line has L(r) characters)
+% -> retrieval LLM -> evidence set (one set node linked to its member rounds) -> answer LLM.
+% Bottom row: the Index Visibility Gate in three steps: visibility of the base line, Gaussian soft gate, line length.
+% Colours (shared with scripts/p23_figures.py): blue = user text, gold = image descriptions, teal = model calls,
+% purple = retrieval and the rounds it opens, orange = what a base line hides, what the gate adds, and the evidence that
+% similarity retrieval ranks too low.
+% The three example rounds are consistent across the panels (one cell = 50 characters of text, L0 = 4 cells):
+%   r12: 3 text + 3 image cells, v = 6/6 = 1.00, g = 0.02, line unchanged (the message fits in L0)
+%   r20: 5 text cells, no image,  v = 4/5 = 0.80, g = 0.50, L = 400
+%   r58: 14 text + 3 image cells, v = 7/17 = 0.41, g = 1.00, L = 600 (12 text cells)
+% Curve and bell coordinates: x = 6.2 + 3.2 v, y = 0.85 + 1.75 Phi((0.8 - v)/0.1); bell = 0.85 + 0.62 exp(-(v-0.8)^2/0.02).
 \begin{tikzpicture}[
   font=\sffamily\fontsize{6.4}{7.6}\selectfont, >={Stealth[length=1.7mm,width=1.3mm]},
   every node/.append style={execute at begin node={\hyphenpenalty10000\relax\exhyphenpenalty10000\relax}},
   ttl/.style={font=\sffamily\bfseries\fontsize{7.8}{9}\selectfont, anchor=base west, inner sep=0pt},
+  blk/.style={font=\sffamily\bfseries\fontsize{6.8}{7.8}\selectfont, anchor=west, inner sep=0pt},
   sub/.style={font=\sffamily\fontsize{5.8}{6.8}\selectfont, text=black!58, inner sep=0pt},
   tiny/.style={font=\sffamily\fontsize{5.6}{6.4}\selectfont, inner sep=0pt},
   mono/.style={font=\ttfamily\fontsize{5.6}{6.4}\selectfont, inner sep=0pt},
+  eqn/.style={font=\sffamily\fontsize{6.0}{7.0}\selectfont, inner sep=0pt},
   num/.style={circle, fill=black!85, text=white, font=\sffamily\bfseries\fontsize{6.2}{7}\selectfont, inner sep=0pt, minimum size=9pt},
   comp/.style={rectangle, rounded corners=1.2pt, fill=cComp, text=white, align=center, inner sep=2pt,
                font=\sffamily\bfseries\fontsize{6.8}{7.8}\selectfont},
@@ -20,183 +29,218 @@
   pics/harrow/.style={code={\draw[line width=0.6pt, draw=black!75, fill=white, line join=round]
      (-0.17,0.055) -- (0.02,0.055) -- (0.02,0.14) -- (0.18,0) -- (0.02,-0.14) -- (0.02,-0.055) -- (-0.17,-0.055) -- cycle;}},
   pics/receipt/.style={code={
-     \draw[line width=0.4pt, draw=cImg!80!black, fill=white] (-0.13,0.18) -- (0.13,0.18) -- (0.13,-0.15) -- (0.087,-0.19) -- (0.043,-0.15) -- (0,-0.19) -- (-0.043,-0.15) -- (-0.087,-0.19) -- (-0.13,-0.15) -- cycle;
+     \draw[line width=0.4pt, draw=cImg!70!black, fill=white] (-0.13,0.18) -- (0.13,0.18) -- (0.13,-0.15) -- (0.087,-0.19) -- (0.043,-0.15) -- (0,-0.19) -- (-0.043,-0.15) -- (-0.087,-0.19) -- (-0.13,-0.15) -- cycle;
      \draw[line width=0.35pt, draw=black!40] (-0.08,0.11) -- (0.08,0.11) (-0.08,0.05) -- (0.04,0.05) (-0.08,-0.01) -- (0.06,-0.01);
-     \draw[line width=0.7pt, draw=cImg!80!black] (-0.08,-0.08) -- (0.08,-0.08);}},
+     \draw[line width=0.7pt, draw=cImg!70!black] (-0.08,-0.08) -- (0.08,-0.08);}},
   pics/chat/.style={code={
      \draw[line width=0.4pt, draw=black!38, fill=black!6, rounded corners=1.3pt] (-0.16,-0.07) rectangle (0.16,0.15);
      \fill[black!6] (-0.07,-0.066) -- (-0.1,-0.15) -- (0.0,-0.066) -- cycle;
      \draw[line width=0.4pt, draw=black!38] (-0.07,-0.07) -- (-0.1,-0.15) -- (0.0,-0.07);
      \draw[line width=0.35pt, draw=black!35] (-0.09,0.08) -- (0.09,0.08) (-0.09,0.02) -- (0.04,0.02);}},
   pics/member/.style={code={ % a member round: circle with two cells, as in the evidence set
-     \draw[line width=0.5pt, draw=cImg!75!black, fill=cImg!45] (0,0) circle (0.13);
+     \draw[line width=0.5pt, draw=cImg!70!black, fill=cImg!45] (0,0) circle (0.13);
      \draw[line width=0.3pt, draw=black!55, fill=white] (-0.075,-0.035) rectangle (0,0.035);
      \draw[line width=0.3pt, draw=black!55, fill=black!15] (0,-0.035) rectangle (0.075,0.035);}},
-  pics/tick/.style={code={\draw[line width=0.9pt, draw=#1, line cap=round, line join=round] (-0.06,0.0) -- (-0.015,-0.05) -- (0.07,0.06);}},
+  pics/dot/.style={code={\draw[line width=0.5pt, draw=white, fill=black!85] (0,0) circle (0.062);}},
 ]
-\definecolor{cTxt}{HTML}{0072B2}
-\definecolor{cImg}{HTML}{E69F00}
-\definecolor{cVerm}{HTML}{D55E00}
-\definecolor{cNote}{HTML}{F0E442}
-\definecolor{cSel}{HTML}{7A4EA3}
-\definecolor{cCompBase}{HTML}{009E73}
-\colorlet{cComp}{cCompBase!82!black}
+\definecolor{cTxt}{HTML}{5289C6}
+\definecolor{cImg}{HTML}{E3B662}
+\definecolor{cVerm}{HTML}{DC7B44}
+\definecolor{cSel}{HTML}{6A4FA9}
+\definecolor{cComp}{HTML}{007F68}
+\colorlet{cVermT}{cVerm!78!black}   % orange as a text colour
 % a strip of cells: \cells{x}{y}{cell width}{cell height}{list of fills}
 \newcommand{\cells}[5]{\foreach \cellc [count=\celli from 0] in {#5} {
    \draw[line width=0.3pt, draw=black!55, fill=\cellc] ({#1+\celli*#3},{#2-#4/2}) rectangle ({#1+\celli*#3+#3},{#2+#4/2});}}
-% cells whose content the index line drops: \dropped{x}{y}{cell width}{cell height}{number}
-\newcommand{\dropped}[5]{\foreach \celli in {1,...,#5} {
-   \draw[line width=0.3pt, draw=black!40, fill=black!4] ({#1+(\celli-1)*#3},{#2-#4/2}) rectangle ({#1+\celli*#3},{#2+#4/2});
-   \draw[line width=0.3pt, draw=black!40] ({#1+(\celli-1)*#3},{#2-#4/2}) -- ({#1+\celli*#3},{#2+#4/2});}}
+% cells that the base line hides: \hidden{x}{y}{cell width}{cell height}{number}
+\newcommand{\hidden}[5]{\foreach \celli in {1,...,#5} {
+   \draw[line width=0.3pt, draw=cVerm!80, fill=cVerm!7] ({#1+(\celli-1)*#3},{#2-#4/2}) rectangle ({#1+\celli*#3},{#2+#4/2});
+   \draw[line width=0.3pt, draw=cVerm!80] ({#1+(\celli-1)*#3},{#2-#4/2}) -- ({#1+\celli*#3},{#2+#4/2});}}
+% text cells that the gate adds to a line: \added{x}{y}{cell width}{cell height}{number}
+\newcommand{\added}[5]{\foreach \celli in {1,...,#5} {
+   \draw[line width=0.3pt, draw=black!55, fill=cTxt!45] ({#1+(\celli-1)*#3},{#2-#4/2}) rectangle ({#1+\celli*#3},{#2+#4/2});}
+   \draw[line width=0.8pt, draw=cVerm] ({#1},{#2-#4/2}) rectangle ({#1+#5*#3},{#2+#4/2});}
 % ====================================================================== column titles
-\node[ttl] at (0.02,8.44) {Raw Memory $h$};
-\node[num] at (3.5,8.52) {1};
-\node[ttl] at (3.74,8.44) {Global Memory Index};
-\node[ttl] at (7.8,8.44) {Evidence Selection};
-\node[ttl] at (12.45,8.44) {Set Reading};
+\node[ttl] at (0.02,9.0) {Raw Memory $h$};
+\node[num] at (3.3,9.08) {1};
+\node[ttl] at (3.54,9.0) {Global Memory Index $I(h)$};
+\node[ttl] at (7.8,9.0) {Evidence Retrieval};
+\node[ttl] at (12.45,9.0) {Set Reading};
 % ====================================================================== raw memory: rounds with their images
-\foreach \y/\lab/\img in {7.55/12/1, 6.90/20/0, 6.25/37/1, 5.20/58/1, 4.55/61/1} {
-  \draw[card] (0.05,\y-0.27) rectangle (2.85,\y+0.27);
-  \node[mono, text=black!75] at (0.36,\y) {$r_{\lab}$};
-  \draw[line width=0.5pt, draw=black!32] (0.68,\y+0.08) -- (1.95,\y+0.08) (0.68,\y-0.08) -- (1.55,\y-0.08);
+\foreach \y/\lab/\img in {7.93/12/1, 7.33/20/0, 6.73/37/1, 5.73/58/1, 5.13/61/1} {
+  \draw[card] (0.05,\y-0.24) rectangle (2.65,\y+0.24);
+  \node[mono, text=black!75] at (0.34,\y) {$r_{\lab}$};
+  \draw[line width=0.5pt, draw=black!32] (0.64,\y+0.07) -- (1.85,\y+0.07) (0.64,\y-0.07) -- (1.5,\y-0.07);
   \ifnum\img=1
-    \draw[line width=0.4pt, draw=cImg!80!black, fill=cImg!14, rounded corners=1pt] (2.2,\y-0.21) rectangle (2.7,\y+0.21);
-    \pic[scale=0.82] at (2.45,\y+0.005) {receipt};
+    \draw[line width=0.4pt, draw=cImg!70!black, fill=cImg!16, rounded corners=1pt] (2.04,\y-0.19) rectangle (2.52,\y+0.19);
+    \pic[scale=0.74] at (2.28,\y+0.005) {receipt};
   \fi
 }
-\node[sub] at (1.45,5.73) {$\cdots$};
-\node[sub, anchor=west] at (0.05,8.18) {rounds and images, kept verbatim};
-\pic at (3.1,6.05) {harrow};
+\node[sub] at (1.35,6.23) {$\cdots$};
+\node[sub, anchor=west] at (0.05,8.72) {rounds and images, verbatim};
+\pic at (2.9,6.5) {harrow};
 % ====================================================================== (1) Global Memory Index: one strip of cells per round
-\draw[line width=0.7pt, draw=black!85, fill=white] (3.35,3.95) rectangle (7.3,8.15);
-\node[tiny, text=black!60] at (3.67,7.95) {line};
-\node[tiny, text=cTxt!85!black] at (4.81,7.95) {user text};
-\node[tiny, text=cImg!70!black] at (6.39,7.95) {image description};
-\foreach \y/\lab in {7.55/12, 6.90/20, 6.25/37, 5.20/58, 4.55/61} { \node[mono, text=black!75] at (3.67,\y) {$\ell_{\lab}$}; }
-\cells{4.0}{7.55}{0.27}{0.24}{cTxt!18,cTxt!34,cTxt!62,cTxt!46,cTxt!26,cTxt!14}
-\cells{4.0}{6.90}{0.27}{0.24}{cTxt!30,cTxt!58,cTxt!40,cTxt!20,cTxt!12,cTxt!12}
-\cells{4.0}{6.25}{0.27}{0.24}{cTxt!14,cTxt!44,cTxt!66,cTxt!36,cTxt!22,cTxt!30}
-\cells{4.0}{5.20}{0.27}{0.24}{cTxt!40,cTxt!22,cTxt!14,cTxt!14,cTxt!10,cTxt!10}
-\cells{4.0}{4.55}{0.27}{0.24}{cTxt!22,cTxt!52,cTxt!34,cTxt!16,cTxt!26,cTxt!12}
-\cells{5.85}{7.55}{0.27}{0.24}{cImg!28,cImg!62,cImg!84,cImg!46}
-\cells{5.85}{6.25}{0.27}{0.24}{cImg!52,cImg!80,cImg!36,cImg!22}
-\cells{5.85}{5.20}{0.27}{0.24}{cImg!36,cImg!70,cImg!88,cImg!58}
-\cells{5.85}{4.55}{0.27}{0.24}{cImg!66,cImg!40,cImg!82,cImg!30}
-\node[sub] at (6.39,6.90) {no image};
-\foreach \x in {3.67,4.81,6.39} { \node[sub] at (\x,5.73) {$\cdots$}; }
-\foreach \y in {7.55, 6.25, 5.20, 4.55} { \draw[line width=0.9pt, draw=cSel, rounded corners=1.5pt] (3.93,\y-0.175) rectangle (7.0,\y+0.175); }
-\node[sub] at (5.325,4.14) {200 characters + one sentence per image};
-% ====================================================================== evidence selection
-\draw[card, draw=black!55] (7.8,7.66) rectangle (12.05,8.15);
-\node[align=left, text width=4.05cm, inner sep=0pt, font=\sffamily\itshape\fontsize{5.8}{6.8}\selectfont] at (9.925,7.905) {{\upshape\bfseries $q$:} How much did I spend on all receipts from my Lisbon trip?};
-\node[comp, minimum width=2.55cm, minimum height=0.6cm] (SEL) at (9.075,7.18) {Selector\\[-1pt]{\fontsize{5.6}{6.4}\selectfont\mdseries reads every line together}};
-\draw[arr] (9.075,7.66) -- (9.075,7.5);
-\pic at (7.55,7.18) {harrow};
-\node[sub, anchor=west, align=left] at (10.5,7.18) {chooses rounds\\and how many};
-\draw[arr] (9.075,6.88) -- (9.075,6.66);
+\draw[line width=0.7pt, draw=black!85, fill=white] (3.15,4.45) rectangle (7.3,8.68);
+\node[tiny, text=black!60] at (3.45,8.5) {line};
+\node[tiny, text=cTxt!75!black, anchor=west] at (3.72,8.5) {user text};
+\node[tiny, text=cImg!55!black] at (6.72,8.5) {description};
+% the base and the maximum length of the text part
+\draw[line width=0.5pt, draw=black!45, densely dashed] (4.52,8.2) -- (4.52,4.9);
+\draw[line width=0.5pt, draw=black!45, densely dashed] (6.12,8.2) -- (6.12,4.9);
+\node[tiny, text=black!70] at (4.52,8.3) {$L_0$};
+\node[tiny, text=black!70] at (6.12,8.3) {$L_{\max}$};
+\foreach \y/\lab in {7.93/12, 7.33/20, 6.73/37, 5.73/58, 5.13/61} { \node[mono, text=black!75] at (3.45,\y) {$\ell_{\lab}$}; }
+\cells{3.72}{7.93}{0.2}{0.24}{cTxt!22,cTxt!40,cTxt!66}
+\cells{3.72}{7.33}{0.2}{0.24}{cTxt!34,cTxt!62,cTxt!44,cTxt!24,cTxt!36}
+\cells{3.72}{6.73}{0.2}{0.24}{cTxt!18,cTxt!48,cTxt!70,cTxt!40}
+\cells{3.72}{5.73}{0.2}{0.24}{cTxt!44,cTxt!26,cTxt!18,cTxt!58,cTxt!34,cTxt!22,cTxt!48,cTxt!30,cTxt!66,cTxt!24,cTxt!40,cTxt!18}
+\cells{3.72}{5.13}{0.2}{0.24}{cTxt!26,cTxt!56}
+\cells{6.42}{7.93}{0.2}{0.24}{cImg!34,cImg!70,cImg!96}
+\cells{6.42}{6.73}{0.2}{0.24}{cImg!60,cImg!92,cImg!42}
+\cells{6.42}{5.73}{0.2}{0.24}{cImg!42,cImg!80,cImg!100}
+\cells{6.42}{5.13}{0.2}{0.24}{cImg!76,cImg!46,cImg!94}
+\draw[line width=0.7pt, draw=cVerm] (4.52,7.33-0.12) rectangle (4.72,7.33+0.12);
+\draw[line width=0.7pt, draw=cVerm] (4.52,5.73-0.12) rectangle (6.12,5.73+0.12);
+\node[sub] at (6.72,7.33) {no image};
+\foreach \x in {3.45,4.12,6.72} { \node[sub] at (\x,6.23) {$\cdots$}; }
+\foreach \y in {7.93, 6.73, 5.73, 5.13} { \draw[line width=0.9pt, draw=cSel, rounded corners=1.5pt] (3.66,\y-0.175) rectangle (7.1,\y+0.175); }
+\node[sub] at (5.225,4.66) {$L(r)$ characters + one sentence per image};
+% ====================================================================== evidence retrieval
+\draw[card, draw=black!55] (7.8,8.19) rectangle (12.05,8.68);
+\node[align=left, text width=4.05cm, inner sep=0pt, font=\sffamily\itshape\fontsize{5.8}{6.8}\selectfont] at (9.925,8.435) {{\upshape\bfseries $q$:} How much did I spend on all receipts from my Lisbon trip?};
+\node[comp, minimum width=2.2cm, minimum height=0.6cm] (SEL) at (8.98,7.7) {Retrieval LLM\\[-1pt]{\fontsize{5.6}{6.4}\selectfont\mdseries reads every line together}};
+\draw[arr] (8.98,8.19) -- (8.98,8.02);
+\pic at (7.56,7.7) {harrow};
+\node[eqn, anchor=west, align=left, font=\sffamily\fontsize{5.6}{6.6}\selectfont] at (10.17,7.7) {$S(q)=\mathrm{Ret}(q,I(h))$\\[1pt]$|S(q)|\le N$};
+\draw[arr] (8.98,7.4) -- (8.98,7.18);
 % member rounds of the set, each with its rank by similarity
-\foreach \y/\lab/\what/\rank/\col in {6.44/12/hotel invoice/2/black!55, 5.94/37/restaurant bill/5/black!55, 5.44/58/D9 summary/63/cVerm, 4.94/61/taxi receipt/88/cVerm} {
+\foreach \y/\lab/\what/\rank/\col in {6.96/12/hotel invoice/2/black!55, 6.46/37/restaurant bill/5/black!55, 5.96/58/D9 summary/63/cVermT, 5.46/61/taxi receipt/88/cVermT} {
   \draw[card, draw=cSel!70, line width=0.6pt] (7.85,\y-0.2) rectangle (10.6,\y+0.2);
   \pic at (8.07,\y) {member};
   \node[tiny, anchor=west] at (8.28,\y) {{\ttfamily $r_{\lab}$}\ \,\what};
   \node[tiny, anchor=east, text=\col] at (10.53,\y) {\#\rank};
-  \draw[line width=0.6pt, draw=cTxt!55] (10.6,\y) -- (11.3,5.69);
+  \draw[line width=0.6pt, draw=cTxt!60] (10.6,\y) -- (11.3,6.21);
 }
-\fill[black!85] (11.28,5.55) rectangle (11.56,5.83);
-\node[tiny, anchor=north] at (11.42,5.5) {$S(q)$};
-\node[sub, anchor=west] at (7.85,4.5) {\#: rank by similarity to $q$};
-\node[sub, anchor=west, text=cVerm] at (7.85,4.25) {beyond rank 40: never opened by RAG@40};
-% the selected lines point to the member rounds
-\draw[opens] (7.0,7.55) .. controls (7.32,7.5) and (7.12,6.52) .. (7.85,6.44);
-\draw[opens] (7.0,6.25) .. controls (7.4,6.2) and (7.45,5.98) .. (7.85,5.94);
-\draw[opens] (7.0,5.20) .. controls (7.4,5.25) and (7.45,5.4) .. (7.85,5.44);
-\draw[opens] (7.0,4.55) .. controls (7.4,4.6) and (7.45,4.9) .. (7.85,4.94);
+\fill[black!85] (11.28,6.07) rectangle (11.56,6.35);
+\node[tiny, anchor=north] at (11.42,6.02) {$S(q)$};
+\node[sub, anchor=west] at (7.85,5.02) {\#: rank by similarity to $q$};
+\node[sub, anchor=west, text=cVermT] at (7.85,4.77) {beyond rank 40: never opened by RAG@40};
+% the retrieved lines point to the member rounds
+\draw[opens] (7.1,7.93) .. controls (7.42,7.88) and (7.2,7.04) .. (7.85,6.96);
+\draw[opens] (7.1,6.73) .. controls (7.45,6.68) and (7.5,6.5) .. (7.85,6.46);
+\draw[opens] (7.1,5.73) .. controls (7.45,5.78) and (7.5,5.92) .. (7.85,5.96);
+\draw[opens] (7.1,5.13) .. controls (7.45,5.18) and (7.5,5.42) .. (7.85,5.46);
 % ====================================================================== set reading: the original rounds are opened
 \foreach \x/\lab in {12.85/12, 13.75/37, 14.65/58, 15.55/61} {
-  \draw[card, draw=cSel!70, line width=0.6pt] (\x-0.38,7.02) rectangle (\x+0.38,8.12);
-  \pic at (\x,7.83) {chat};
-  \pic at (\x,7.36) {receipt};
-  \node[mono, text=black!70] at (\x,6.86) {$r_{\lab}$};
+  \draw[card, draw=cSel!70, line width=0.6pt] (\x-0.38,7.55) rectangle (\x+0.38,8.65);
+  \pic at (\x,8.36) {chat};
+  \pic at (\x,7.89) {receipt};
+  \node[mono, text=black!70] at (\x,7.39) {$r_{\lab}$};
 }
-\draw[opens] (11.56,5.75) .. controls (12.0,5.95) and (11.95,7.3) .. (12.45,7.55);
-\node[sub, anchor=west, text=cSel, align=left] at (12.08,6.33) {opens the\\originals};
-\node[comp, minimum width=2.55cm, minimum height=0.6cm] (RD) at (14.5,5.95) {Reader\\[-1pt]{\fontsize{5.6}{6.4}\selectfont\mdseries sees text and images}};
-\draw[arr] (14.5,6.7) -- (14.5,6.27);
-\draw[rounded corners=2pt, line width=0.7pt, draw=cComp, fill=white] (12.75,4.2) rectangle (15.95,5.12);
-\node[align=left, text width=2.95cm, inner sep=0pt] at (14.35,4.66) {\textbf{Answer $y$}: the total of the four receipts, each read from its own image};
-\draw[arr] (14.5,5.63) -- (14.5,5.14);
+\draw[opens] (11.56,6.27) .. controls (12.15,6.4) and (12.2,7.3) .. (12.46,7.75);
+\node[sub, anchor=east, text=cSel, align=right] at (12.02,6.98) {opens the\\originals};
+\node[comp, minimum width=2.55cm, minimum height=0.6cm] (RD) at (14.5,6.5) {Answer LLM\\[-1pt]{\fontsize{5.6}{6.4}\selectfont\mdseries sees text and images}};
+\draw[arr] (14.5,7.22) -- (14.5,6.82);
+\draw[rounded corners=2pt, line width=0.7pt, draw=cComp, fill=white] (12.75,4.5) rectangle (15.95,5.4);
+\node[align=left, text width=2.95cm, inner sep=0pt] at (14.35,4.95) {\textbf{Answer $y$}: the total of the four receipts, each read from its own image};
+\draw[arr] (14.5,6.2) -- (14.5,5.42);
+% the strong answer LLM also reads the index
+\foreach \yy in {5.93, 5.81, 5.69} { \cells{11.8}{\yy}{0.085}{0.075}{cTxt!40,cTxt!40,cTxt!40,cImg!70} }
+\draw[line width=0.6pt, draw=black!60, densely dashed, ->] (12.2,5.81) -- (12.46,5.81);
+\node[sub, anchor=west, align=left] at (12.52,5.81) {strong answer LLM:\\also reads $I(h)$};
+% ====================================================================== links between the rows
+\draw[arr] (1.35,4.87) -- (1.35,3.99);
+\node[eqn, anchor=west] at (1.46,4.42) {$\bar r$};
+\draw[arr] (4.85,4.43) -- (4.85,3.99);
+\node[eqn, anchor=east] at (4.76,4.2) {$\ell_0(r)$};
+\draw[arr] (5.5,3.97) -- (5.5,4.41);
+\node[eqn, anchor=west] at (5.6,4.2) {$L(r)$};
 % ====================================================================== (2) Index Visibility Gate
-\draw[line width=0.7pt, draw=black!85, fill=white] (0,0) rectangle (8.95,3.5);
-\node[num] at (0.3,3.22) {2};
-\node[ttl] at (0.54,3.14) {Index Visibility Gate};
-\node[sub, anchor=base west] at (3.55,3.14) {how much of each round does its line keep?};
-\draw[arr] (1.45,4.24) -- (1.45,3.52);
-\node[mono, anchor=west] at (1.55,3.86) {$\bar r$};
-\draw[arr] (5.325,3.93) -- (5.325,3.52);
-\node[mono, anchor=west] at (5.43,3.72) {$\ell(r)$};
-% a short and a long message
-\node[tiny, anchor=west, text=black!70] at (0.2,2.78) {a short message};
-\node[mono, anchor=east] at (0.62,2.5) {$\bar r$};
-\node[mono, anchor=east] at (0.62,2.18) {$\ell(r)$};
-\cells{0.75}{2.5}{0.27}{0.22}{black!22,black!22,black!22,black!22,black!22,black!22,black!22,black!22}
-\cells{0.75}{2.18}{0.27}{0.22}{cTxt!45,cTxt!45,cTxt!45,cTxt!45,cImg!60,cImg!60,cImg!60}
-\dropped{2.64}{2.18}{0.27}{0.22}{1}
-\node[tiny, anchor=west] at (3.05,2.18) {0.88};
-\node[tiny, anchor=west, text=black!70] at (0.2,1.62) {a long message};
-\node[mono, anchor=east] at (0.62,1.34) {$\bar r$};
-\node[mono, anchor=east] at (0.62,1.02) {$\ell(r)$};
-\cells{0.75}{1.34}{0.27}{0.22}{black!22,black!22,black!22,black!22,black!22,black!22,black!22,black!22,black!22,black!22,black!22,black!22,black!22,black!22}
-\cells{0.75}{1.02}{0.27}{0.22}{cTxt!45,cTxt!45,cTxt!45,cImg!60}
-\dropped{1.83}{1.02}{0.27}{0.22}{10}
-\node[tiny, anchor=west] at (4.67,1.02) {0.29};
-\cells{0.75}{0.42}{0.27}{0.2}{cTxt!45}
-\cells{1.02}{0.42}{0.27}{0.2}{cImg!60}
-\node[sub, anchor=west] at (1.38,0.42) {words the line keeps};
-\dropped{3.5}{0.42}{0.27}{0.2}{1}
-\node[sub, anchor=west] at (3.86,0.42) {words it drops};
-% visibility of the history and the gate
-\node[tiny, anchor=west] at (5.55,2.86) {$H(h)$: mean share kept};
-\draw[line width=0.45pt, draw=black!45, fill=white, rounded corners=1pt] (5.55,2.2) rectangle (7.25,2.42);
-\fill[cTxt!45, rounded corners=1pt] (5.55,2.2) rectangle (6.02,2.42);
-\draw[line width=0.8pt, draw=black!85] (6.315,2.12) -- (6.315,2.62);
-\node[tiny, anchor=north] at (5.55,2.13) {0};
-\node[tiny, anchor=north] at (7.25,2.13) {1};
-\node[tiny, anchor=west] at (6.4,2.56) {$\tau$};
-\draw[rounded corners=2pt, line width=0.6pt, draw=cComp, fill=white] (5.55,1.22) rectangle (8.6,1.68);
-\pic at (5.76,1.45) {tick=cComp};
-\node[tiny, anchor=west] at (5.92,1.45) {$H(h)\ge\tau$: \textbf{standard path}};
-\draw[rounded corners=2pt, line width=0.6pt, draw=cImg!85!black, fill=cImg!10] (5.55,0.55) rectangle (8.6,1.01);
-\node[tiny, anchor=west] at (5.92,0.78) {$H(h)<\tau$: \textbf{widened path}};
-\draw[arr] (8.6,0.78) -- (9.28,0.78);
-\node[sub, anchor=west] at (5.55,0.3) {the top row shows the standard path};
-% ====================================================================== widened path
-\draw[line width=0.7pt, draw=black!85, fill=white] (9.3,0) rectangle (16.0,3.5);
-\node[ttl] at (9.5,3.14) {Widened Path};
-\node[sub, anchor=base west] at (11.4,3.14) {adds what the index lines dropped};
-% lightweight reader
-\node[tiny, anchor=west, text=black!70] at (9.5,2.78) {for a lightweight reader};
-\cells{9.55}{2.28}{0.16}{0.2}{cTxt!45,cTxt!45,cTxt!45,cTxt!45,cTxt!45,cTxt!45,cTxt!45,cImg!60}
-\node[sub] at (10.19,1.98) {longer lines};
-\draw[arr] (10.9,2.28) -- (11.14,2.28);
-\node[comp, minimum width=1.05cm, minimum height=0.42cm, font=\sffamily\bfseries\fontsize{6.2}{7}\selectfont] at (11.7,2.28) {Selector};
-\draw[arr] (12.27,2.28) -- (12.51,2.28);
-\node[comp, minimum width=1.32cm, minimum height=0.42cm, font=\sffamily\bfseries\fontsize{6.2}{7}\selectfont] at (13.2,2.28) {Note writer};
-\draw[arr] (13.9,2.28) -- (14.14,2.28);
-\cells{14.2}{2.4}{0.16}{0.17}{cNote!75,cNote!75,cNote!75,cNote!75,cNote!75}
-\cells{14.2}{2.16}{0.16}{0.17}{cNote!75,cNote!75,cNote!75}
-\node[sub] at (14.6,1.88) {notes + rounds};
-\draw[arr] (15.05,2.28) -- (15.3,2.28);
-% strong reader
-\draw[line width=0.4pt, draw=black!25] (9.5,1.6) -- (15.15,1.6);
-\node[tiny, anchor=west, text=black!70] at (9.5,1.34) {for a strong reader};
-\foreach \x in {9.72, 10.04, 10.36} { \pic at (\x,0.8) {member}; }
-\draw[line width=0.6pt, draw=cSel!70, rounded corners=2pt] (9.52,0.58) rectangle (10.56,1.02);
-\node[sub] at (10.04,0.38) {selected set};
-\node[tiny] at (10.83,0.8) {$\cup$};
-\foreach \x in {11.3, 11.62, 11.94, 12.26, 12.58} { \draw[line width=0.45pt, draw=black!50, fill=black!12] (\x,0.8) circle (0.12); }
-\draw[line width=0.6pt, draw=black!40, rounded corners=2pt] (11.1,0.58) rectangle (12.78,1.02);
-\node[sub] at (11.94,0.38) {40 most similar rounds};
-\draw[arr] (12.95,0.8) -- (15.3,0.8);
-% both rows end at the reader
-\node[comp, minimum width=0.5cm, minimum height=2.1cm, inner sep=0pt] at (15.57,1.54) {\rotatebox{90}{Reader}};
+\draw[line width=0.7pt, draw=black!85, fill=white] (0,0) rectangle (16,3.95);
+\node[num] at (0.3,3.65) {2};
+\node[ttl] at (0.54,3.57) {Index Visibility Gate};
+\node[sub, anchor=base west] at (3.55,3.57) {sets the length of every index line: no model call, the same setting for every benchmark};
+\draw[line width=0.4pt, draw=black!25] (5.25,0.22) -- (5.25,3.3) (10.6,0.22) -- (10.6,3.3);
+\pic at (5.25,1.72) {harrow};
+\pic at (10.6,1.72) {harrow};
+% ---------------------------------------------------------------- (a) visibility of the base line
+\node[blk] at (0.22,3.08) {Line visibility};
+\node[eqn, anchor=west] at (2.05,3.06) {$v(r)=\dfrac{|W(\ell_0(r))\cap W(\bar r)|}{|W(\bar r)|}$};
+\node[tiny, text=black!70] at (4.72,2.62) {$v(r)$};
+\foreach \ya/\yb/\lab in {2.42/2.18/12, 1.78/1.54/20, 1.14/0.90/58} {
+  \node[mono, anchor=east] at (0.98,\ya) {$\bar r_{\lab}$};
+  \node[mono, anchor=east] at (0.98,\yb) {$\ell_0(r_{\lab})$};
+}
+\cells{1.08}{2.42}{0.18}{0.2}{black!20,black!20,black!20,black!20,black!20,black!20}
+\cells{1.08}{2.18}{0.18}{0.2}{cTxt!45,cTxt!45,cTxt!45,cImg!75,cImg!75,cImg!75}
+\node[tiny] at (4.72,2.18) {1.00};
+\cells{1.08}{1.78}{0.18}{0.2}{black!20,black!20,black!20,black!20,black!20}
+\cells{1.08}{1.54}{0.18}{0.2}{cTxt!45,cTxt!45,cTxt!45,cTxt!45}
+\hidden{1.80}{1.54}{0.18}{0.2}{1}
+\node[tiny] at (4.72,1.54) {0.80};
+\cells{1.08}{1.14}{0.18}{0.2}{black!20,black!20,black!20,black!20,black!20,black!20,black!20,black!20,black!20,black!20,black!20,black!20,black!20,black!20,black!20,black!20,black!20}
+\cells{1.08}{0.90}{0.18}{0.2}{cTxt!45,cTxt!45,cTxt!45,cTxt!45}
+\hidden{1.80}{0.90}{0.18}{0.2}{10}
+\cells{3.60}{0.90}{0.18}{0.2}{cImg!75,cImg!75,cImg!75}
+\node[tiny] at (4.72,0.90) {0.41};
+\cells{0.3}{0.42}{0.18}{0.18}{cTxt!45,cImg!75}
+\node[sub, anchor=west] at (0.74,0.42) {shown by the base line};
+\hidden{2.95}{0.42}{0.18}{0.18}{1}
+\node[sub, anchor=west] at (3.21,0.42) {hidden};
+% ---------------------------------------------------------------- (b) Gaussian soft gate
+\node[blk] at (5.52,3.08) {Gaussian soft gate};
+\node[eqn, anchor=west] at (8.02,3.06) {$g(r)=\Phi\!\left(\dfrac{\tau-v(r)}{\sigma}\right)$};
+% the Gaussian around the threshold
+\fill[cVerm!16] (7.800,0.85) -- (7.800,0.857) -- (7.864,0.862) -- (7.928,0.871) -- (7.992,0.885) -- (8.056,0.905) -- (8.120,0.934) -- (8.184,0.973) -- (8.248,1.022) -- (8.312,1.083) -- (8.376,1.152) -- (8.440,1.226) -- (8.504,1.300) -- (8.568,1.368) -- (8.632,1.422) -- (8.696,1.458) -- (8.760,1.470) -- (8.824,1.458) -- (8.888,1.422) -- (8.952,1.368) -- (9.016,1.300) -- (9.080,1.226) -- (9.144,1.152) -- (9.208,1.083) -- (9.272,1.022) -- (9.336,0.973) -- (9.400,0.934) -- (9.400,0.85) -- cycle;
+\draw[line width=0.5pt, draw=cVerm!60] (7.800,0.857) -- (7.864,0.862) -- (7.928,0.871) -- (7.992,0.885) -- (8.056,0.905) -- (8.120,0.934) -- (8.184,0.973) -- (8.248,1.022) -- (8.312,1.083) -- (8.376,1.152) -- (8.440,1.226) -- (8.504,1.300) -- (8.568,1.368) -- (8.632,1.422) -- (8.696,1.458) -- (8.760,1.470) -- (8.824,1.458) -- (8.888,1.422) -- (8.952,1.368) -- (9.016,1.300) -- (9.080,1.226) -- (9.144,1.152) -- (9.208,1.083) -- (9.272,1.022) -- (9.336,0.973) -- (9.400,0.934);
+\node[tiny, text=cVermT, anchor=east] at (8.2,1.08) {$\mathcal N(\tau,\sigma^2)$};
+\draw[line width=0.5pt, draw=cVermT, <->, >={Stealth[length=1mm,width=0.9mm]}] (8.44,1.226) -- (8.76,1.226);
+\node[tiny, text=cVermT, anchor=south] at (8.6,1.27) {$\sigma$};
+% axes
+\draw[line width=0.6pt, draw=black!80] (6.2,2.72) -- (6.2,0.85) -- (9.4,0.85) -- (9.4,2.72);
+\foreach \x/\lab in {6.2/0, 7.8/0.5, 9.4/1} { \draw[line width=0.5pt, draw=black!80] (\x,0.85) -- (\x,0.79); \node[tiny, anchor=north] at (\x,0.75) {\lab}; }
+\draw[line width=0.5pt, draw=black!80] (8.76,0.85) -- (8.76,0.79);
+\node[tiny, anchor=north] at (8.76,0.76) {$\tau$};
+\foreach \y/\lab in {0.85/0, 2.6/1} { \draw[line width=0.5pt, draw=black!80] (6.2,\y) -- (6.14,\y); \node[tiny, anchor=east] at (6.1,\y) {\lab}; }
+\node[tiny, rotate=90] at (5.72,1.72) {gate $g(r)$};
+\foreach \y/\lab in {0.85/$L_0$, 2.6/$L_{\max}$} { \draw[line width=0.5pt, draw=black!80] (9.4,\y) -- (9.46,\y); \node[tiny, anchor=west] at (9.5,\y) {\lab}; }
+\node[tiny, rotate=90] at (10.24,1.72) {length $L(r)$};
+\node[tiny] at (7.8,0.36) {visibility $v(r)$ of the base line};
+% hard threshold (sigma -> 0) and the soft gate
+\draw[line width=0.5pt, draw=black!45, densely dashed] (6.2,2.6) -- (8.76,2.6) -- (8.76,0.85);
+\draw[line width=1.1pt, draw=cVerm, line cap=round] (6.36,1.62) -- (6.66,1.62);
+\node[tiny, anchor=west] at (6.72,1.62) {soft gate};
+\draw[line width=0.5pt, draw=black!45, densely dashed] (6.36,1.38) -- (6.66,1.38);
+\node[tiny, anchor=west, text=black!65] at (6.72,1.38) {hard, $\sigma\!\to\!0$};
+\draw[line width=1.1pt, draw=cVerm, line join=round, line cap=round] (6.200,2.600) -- (7.160,2.600) -- (7.640,2.600) -- (7.800,2.598) -- (7.864,2.596) -- (7.928,2.592) -- (7.992,2.586) -- (8.056,2.576) -- (8.120,2.560) -- (8.184,2.537) -- (8.248,2.504) -- (8.312,2.459) -- (8.376,2.399) -- (8.440,2.322) -- (8.504,2.229) -- (8.568,2.120) -- (8.632,1.997) -- (8.696,1.864) -- (8.760,1.725) -- (8.824,1.586) -- (8.888,1.453) -- (8.952,1.330) -- (9.016,1.221) -- (9.080,1.128) -- (9.144,1.051) -- (9.208,0.991) -- (9.272,0.946) -- (9.336,0.913) -- (9.400,0.890);
+% the three example rounds on the curve
+\draw[line width=0.4pt, draw=black!45, densely dotted] (8.76,1.725) -- (9.4,1.725);
+\node[tiny, anchor=west] at (9.5,1.725) {400};
+\pic at (7.518,2.6) {dot};
+\node[mono, anchor=north] at (7.518,2.5) {$r_{58}$};
+\pic at (8.76,1.725) {dot};
+\node[mono, anchor=east] at (8.66,1.66) {$r_{20}$};
+\pic at (9.4,0.89) {dot};
+\node[mono, anchor=west] at (9.5,1.12) {$r_{12}$};
+% ---------------------------------------------------------------- (c) line length
+\node[blk] at (10.82,3.08) {Line length};
+\node[eqn, anchor=west] at (12.3,3.08) {$L(r)=L_0+g(r)\,(L_{\max}-L_0)$};
+\node[tiny, text=black!70] at (15.02,2.62) {$g(r)$};
+\node[tiny, text=black!70] at (15.58,2.62) {$L(r)$};
+\foreach \y/\lab/\g/\len in {2.3/12/0.02/200, 1.82/20/0.50/400, 1.34/58/1.00/600} {
+  \node[mono, anchor=east] at (11.52,\y) {$\ell(r_{\lab})$};
+  \node[tiny] at (15.02,\y) {\g};
+  \node[tiny] at (15.58,\y) {\len};
+}
+\cells{11.62}{2.3}{0.18}{0.2}{cTxt!45,cTxt!45,cTxt!45,cImg!75,cImg!75,cImg!75}
+\cells{11.62}{1.82}{0.18}{0.2}{cTxt!45,cTxt!45,cTxt!45,cTxt!45}
+\added{12.34}{1.82}{0.18}{0.2}{1}
+\cells{11.62}{1.34}{0.18}{0.2}{cTxt!45,cTxt!45,cTxt!45,cTxt!45}
+\added{12.34}{1.34}{0.18}{0.2}{8}
+\hidden{13.78}{1.34}{0.18}{0.2}{2}
+\cells{14.14}{1.34}{0.18}{0.2}{cImg!75,cImg!75,cImg!75}
+\added{10.84}{0.92}{0.18}{0.18}{1}
+\node[sub, anchor=west] at (11.1,0.92) {added by the gate};
+\node[eqn, anchor=west] at (10.82,0.6) {$g(r)=\Pr[\,v(r)+\varepsilon<\tau\,],\ \ \varepsilon\sim\mathcal N(0,\sigma^2)$};
+\node[sub, anchor=west] at (10.82,0.3) {$L(r)$ is the expected length: a deterministic index};
 \end{tikzpicture}
