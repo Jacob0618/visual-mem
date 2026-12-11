@@ -1,5 +1,12 @@
-\begin{thebibliography}{36}
+\begin{thebibliography}{72}
 \providecommand{\natexlab}[1]{#1}
+
+\bibitem[{Asai et~al.(2023)Asai, Wu, Wang, Sil, and
+  Hajishirzi}]{asai2023selfrag}
+Akari Asai, Zeqiu Wu, Yizhong Wang, Avirup Sil, and Hannaneh Hajishirzi. 2023.
+\newblock {Self-RAG}: Learning to retrieve, generate, and critique through
+  self-reflection.
+\newblock \emph{arXiv preprint arXiv:2310.11511}.
 
 \bibitem[{Bao et~al.(2026)Bao, Zhang, Zhang, Lou, Wen, and Luo}]{bao2026rawrag}
 Zhengye Bao, Shengtao Zhang, Haokai Zhang, Shiqi Lou, Muning Wen, and Minnan
@@ -38,6 +45,14 @@ Howard Chen, Ramakanth Pasunuru, Jason Weston, and Asli Celikyilmaz. 2023.
   interactive reading.
 \newblock \emph{arXiv preprint arXiv:2310.05029}.
 
+\bibitem[{Chen et~al.(2024)Chen, Wang, Chen, Yu, Ma, Zhao, Zhang, and
+  Yu}]{chen2024densex}
+Tong Chen, Hongwei Wang, Sihao Chen, Wenhao Yu, Kaixin Ma, Xinran Zhao,
+  Hongming Zhang, and Dong Yu. 2024.
+\newblock Dense {X} retrieval: What retrieval granularity should we use?
+\newblock In \emph{Proceedings of the 2024 Conference on Empirical Methods in
+  Natural Language Processing}, pages 15159--15177.
+
 \bibitem[{Chhikara et~al.(2025)Chhikara, Khant, Aryan, Singh, and
   Yadav}]{chhikara2025mem0}
 Prateek Chhikara, Dev Khant, Saket Aryan, Taranjeet Singh, and Deshraj Yadav.
@@ -45,6 +60,51 @@ Prateek Chhikara, Dev Khant, Saket Aryan, Taranjeet Singh, and Deshraj Yadav.
 \newblock {Mem0}: Building production-ready {AI} agents with scalable long-term
   memory.
 \newblock \emph{arXiv preprint arXiv:2504.19413}.
+
+\bibitem[{Cormack et~al.(2009)Cormack, Clarke, and
+  B{\"u}ttcher}]{cormack2009rrf}
+Gordon~V. Cormack, Charles L.~A. Clarke, and Stefan B{\"u}ttcher. 2009.
+\newblock Reciprocal rank fusion outperforms {Condorcet} and individual rank
+  learning methods.
+\newblock In \emph{Proceedings of the 32nd International ACM SIGIR Conference
+  on Research and Development in Information Retrieval}, pages 758--759.
+
+\bibitem[{Cormack and Grossman(2015)}]{cormack2015autonomy}
+Gordon~V. Cormack and Maura~R. Grossman. 2015.
+\newblock Autonomy and reliability of continuous active learning for
+  technology-assisted review.
+\newblock \emph{arXiv preprint arXiv:1504.06868}.
+
+\bibitem[{Edge et~al.(2024)Edge, Trinh, Cheng, Bradley, Chao, Mody, Truitt,
+  Metropolitansky, Ness, and Larson}]{edge2024graphrag}
+Darren Edge, Ha~Trinh, Newman Cheng, Joshua Bradley, Alex Chao, Apurva Mody,
+  Steven Truitt, Dasha Metropolitansky, Robert~Osazuwa Ness, and Jonathan
+  Larson. 2024.
+\newblock From local to global: {A} graph {RAG} approach to query-focused
+  summarization.
+\newblock \emph{arXiv preprint arXiv:2404.16130}.
+
+\bibitem[{Fang et~al.(2026)Fang, Deng, Xu, Jiang, Tang, Xu, Deng, Yao, Wang,
+  Qiao, Chen, and Zhang}]{fang2026lightmem}
+Jizhan Fang, Xinle Deng, Haoming Xu, Ziyan Jiang, Yuqi Tang, Ziwen Xu, Shumin
+  Deng, Yunzhi Yao, Mengru Wang, Shuofei Qiao, Huajun Chen, and Ningyu Zhang.
+  2026.
+\newblock {LightMem}: Lightweight and efficient memory-augmented generation.
+\newblock In \emph{International Conference on Learning Representations}.
+
+\bibitem[{Faysse et~al.(2025)Faysse, Sibille, Wu, Omrani, Viaud, Hudelot, and
+  Colombo}]{faysse2025colpali}
+Manuel Faysse, Hugues Sibille, Tony Wu, Bilel Omrani, Gautier Viaud, C{\'e}line
+  Hudelot, and Pierre Colombo. 2025.
+\newblock {ColPali}: Efficient document retrieval with vision language models.
+\newblock In \emph{International Conference on Learning Representations}.
+
+\bibitem[{Gim et~al.(2023)Gim, Chen, Lee, Sarda, Khandelwal, and
+  Zhong}]{gim2023promptcache}
+In~Gim, Guojun Chen, Seung-seob Lee, Nikhil Sarda, Anurag Khandelwal, and Lin
+  Zhong. 2023.
+\newblock Prompt cache: Modular attention reuse for low-latency inference.
+\newblock \emph{arXiv preprint arXiv:2311.04934}.
 
 \bibitem[{Guo et~al.(2026{\natexlab{a}})Guo, Jiao, Liu, Pang
   et~al.}]{guo2026seeingsurvey}
@@ -73,6 +133,38 @@ Bernal~Jim{\'e}nez Guti{\'e}rrez, Yiheng Shu, Yu~Gu, Michihiro Yasunaga, and
   language models.
 \newblock \emph{arXiv preprint arXiv:2405.14831}.
 
+\bibitem[{Han et~al.(2026)Han, Liu, Zhang, Liu, Pan, and Wang}]{han2026hips}
+Yupeng Han, Shuochen Liu, Kai Zhang, Ze~Liu, Zhihong Pan, and Xianquan Wang.
+  2026.
+\newblock Learning what to share and what to personalize: Hierarchical strategy
+  co-evolution for agent memory.
+\newblock In \emph{Proceedings of the 2026 Conference on Empirical Methods in
+  Natural Language Processing}.
+
+\bibitem[{Hendrycks and Gimpel(2016)}]{hendrycks2016gelu}
+Dan Hendrycks and Kevin Gimpel. 2016.
+\newblock Gaussian error linear units ({GELUs}).
+\newblock \emph{arXiv preprint arXiv:1606.08415}.
+
+\bibitem[{Hu et~al.(2025)Hu, Wang, and McAuley}]{hu2025memoryagentbench}
+Yuanzhe Hu, Yu~Wang, and Julian McAuley. 2025.
+\newblock Evaluating memory in {LLM} agents via incremental multi-turn
+  interactions.
+\newblock \emph{arXiv preprint arXiv:2507.05257}.
+
+\bibitem[{Huang et~al.(2026)Huang, Zhang, Nan, Xia, and Wang}]{huang2026mirix2}
+Wei-Chieh Huang, Weizhi Zhang, Jiayan Nan, Peng Xia, and Yu~Wang. 2026.
+\newblock {MIRIX-2.0}: Multi-agent memory system.
+\newblock \emph{arXiv preprint arXiv:2611.12068}.
+
+\bibitem[{Jeong et~al.(2024)Jeong, Baek, Cho, Hwang, and
+  Park}]{jeong2024adaptiverag}
+Soyeong Jeong, Jinheon Baek, Sukmin Cho, Sung~Ju Hwang, and Jong~C. Park. 2024.
+\newblock {Adaptive-RAG}: Learning to adapt retrieval-augmented large language
+  models through question complexity.
+\newblock In \emph{Proceedings of the 2024 Conference of the North American
+  Chapter of the Association for Computational Linguistics}.
+
 \bibitem[{Jiang et~al.(2025)Jiang, Zhang, Garg, Arora, Kuo, Xu, Bansal,
   Brossman, Liu, Colak, Aly, Kumar, and Dong}]{jiang2025memoryqa}
 Hongda Jiang, Xinyuan Zhang, Siddhant Garg, Rishab Arora, Shiun-Zu Kuo, Jiayang
@@ -81,6 +173,12 @@ Hongda Jiang, Xinyuan Zhang, Siddhant Garg, Rishab Arora, Shiun-Zu Kuo, Jiayang
 \newblock {Memory-QA}: Answering recall questions based on multimodal memories.
 \newblock In \emph{Proceedings of the 2025 Conference on Empirical Methods in
   Natural Language Processing}.
+
+\bibitem[{Jiang et~al.(2023)Jiang, Wu, Lin, Yang, and Qiu}]{jiang2023llmlingua}
+Huiqiang Jiang, Qianhui Wu, Chin-Yew Lin, Yuqing Yang, and Lili Qiu. 2023.
+\newblock {LLMLingua}: Compressing prompts for accelerated inference of large
+  language models.
+\newblock \emph{arXiv preprint arXiv:2310.05736}.
 
 \bibitem[{Jiang et~al.(2026)Jiang, Liao, Yin, Liu, Cuomo, and
   Bacci}]{jiang2026delivery}
@@ -96,12 +194,44 @@ Dingyi Kang, Dongming Jiang, Yi~Li, Guanpeng Li, and Bingzhe Li. 2026.
   memory.
 \newblock \emph{arXiv preprint arXiv:2608.01543}.
 
+\bibitem[{Kang et~al.(2025)Kang, Ji, Zhao, and Bai}]{kang2025memoryos}
+Jiazheng Kang, Mingming Ji, Zhe Zhao, and Ting Bai. 2025.
+\newblock Memory {OS} of {AI} agent.
+\newblock \emph{arXiv preprint arXiv:2506.06326}.
+
 \bibitem[{Lee et~al.(2024)Lee, Chen, Furuta, Canny, and
   Fischer}]{lee2024readagent}
 Kuang-Huei Lee, Xinyun Chen, Hiroki Furuta, John Canny, and Ian Fischer. 2024.
 \newblock A human-inspired reading agent with gist memory of very long
   contexts.
 \newblock \emph{arXiv preprint arXiv:2402.09727}.
+
+\bibitem[{Lewis et~al.(2020)Lewis, Perez, Piktus, Petroni, Karpukhin, Goyal,
+  K{\"u}ttler, Lewis, Yih, Rockt{\"a}schel, Riedel, and Kiela}]{lewis2020rag}
+Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni, Vladimir
+  Karpukhin, Naman Goyal, Heinrich K{\"u}ttler, Mike Lewis, Wen-tau Yih, Tim
+  Rockt{\"a}schel, Sebastian Riedel, and Douwe Kiela. 2020.
+\newblock Retrieval-augmented generation for knowledge-intensive {NLP} tasks.
+\newblock In \emph{Advances in Neural Information Processing Systems}.
+
+\bibitem[{Li et~al.(2024)Li, Li, Zhang, Mei, and Bendersky}]{li2024ragorlc}
+Zhuowan Li, Cheng Li, Mingyang Zhang, Qiaozhu Mei, and Michael Bendersky. 2024.
+\newblock Retrieval augmented generation or long-context {LLMs}? {A}
+  comprehensive study and hybrid approach.
+\newblock In \emph{Proceedings of the 2024 Conference on Empirical Methods in
+  Natural Language Processing: Industry Track}.
+
+\bibitem[{Liang et~al.(2022)Liang, Zhang, Kwon, Yeung, and
+  Zou}]{liang2022modalitygap}
+Weixin Liang, Yuhui Zhang, Yongchan Kwon, Serena Yeung, and James Zou. 2022.
+\newblock Mind the gap: Understanding the modality gap in multi-modal
+  contrastive representation learning.
+\newblock In \emph{Advances in Neural Information Processing Systems}.
+
+\bibitem[{Lin(2004)}]{lin2004rouge}
+Chin-Yew Lin. 2004.
+\newblock {ROUGE}: A package for automatic evaluation of summaries.
+\newblock In \emph{Text Summarization Branches Out}, pages 74--81.
 
 \bibitem[{Liu et~al.(2026{\natexlab{a}})Liu, Yang, Pu, Liu, Long, Guo, Chen,
   Weng, Kochkina, Kaur, Smiley, Liu, Zou, Liu, Bu, Peng, and
@@ -130,6 +260,13 @@ Jiaqi Liu, Yaofeng Su, Peng Xia, Siwei Han, Zeyu Zheng, Cihang Xie, Mingyu
 \newblock {SimpleMem}: Efficient lifelong memory for {LLM} agents.
 \newblock \emph{arXiv preprint arXiv:2601.02553}.
 
+\bibitem[{Liu et~al.(2024)Liu, Lin, Hewitt, Paranjape, Bevilacqua, Petroni, and
+  Liang}]{liu2024lost}
+Nelson~F. Liu, Kevin Lin, John Hewitt, Ashwin Paranjape, Michele Bevilacqua,
+  Fabio Petroni, and Percy Liang. 2024.
+\newblock Lost in the middle: How language models use long contexts.
+\newblock \emph{Transactions of the Association for Computational Linguistics}.
+
 \bibitem[{Long et~al.(2025)Long, He, Ye, Pan, Lin, Li, Zhao, and
   Li}]{long2025m3agent}
 Lin Long, Yichen He, Wentao Ye, Yiyuan Pan, Yuan Lin, Hang Li, Junbo Zhao, and
@@ -142,6 +279,13 @@ Lin Long, Yichen He, Wentao Ye, Yiyuan Pan, Yuan Lin, Hang Li, Junbo Zhao, and
 Yihao Lu, Wanru Cheng, Zeyu Zhang, and Hao Tang. 2026.
 \newblock {MMA}: Multimodal memory agent.
 \newblock \emph{arXiv preprint arXiv:2602.16493}.
+
+\bibitem[{Madaan et~al.(2022)Madaan, Tandon, Clark, and
+  Yang}]{madaan2022memprompt}
+Aman Madaan, Niket Tandon, Peter Clark, and Yiming Yang. 2022.
+\newblock Memory-assisted prompt editing to improve {GPT-3} after deployment.
+\newblock In \emph{Proceedings of the 2022 Conference on Empirical Methods in
+  Natural Language Processing}.
 
 \bibitem[{Maharana et~al.(2024)Maharana, Lee, Tulyakov, Bansal, Barbieri, and
   Fang}]{maharana2024locomo}
@@ -163,6 +307,12 @@ Viet Nguyen, Thao Nguyen, Vishal~M. Patel, and Yuheng Li. 2026{\natexlab{b}}.
 \newblock Personal visual memory from explicit and implicit evidence.
 \newblock \emph{arXiv preprint arXiv:2605.28806}.
 
+\bibitem[{Nogueira et~al.(2019)Nogueira, Yang, Lin, and
+  Cho}]{nogueira2019doc2query}
+Rodrigo Nogueira, Wei Yang, Jimmy Lin, and Kyunghyun Cho. 2019.
+\newblock Document expansion by query prediction.
+\newblock \emph{arXiv preprint arXiv:1904.08375}.
+
 \bibitem[{Packer et~al.(2023)Packer, Wooders, Lin, Fang, Patil, Stoica, and
   Gonzalez}]{packer2023memgpt}
 Charles Packer, Sarah Wooders, Kevin Lin, Vivian Fang, Shishir~G. Patil, Ion
@@ -182,6 +332,20 @@ Zedong Peng. 2026.
 \newblock {MemoryTax}: The bitter lesson of agent memory.
 \newblock \emph{arXiv preprint arXiv:2610.29823}.
 
+\bibitem[{Pradeep et~al.(2023)Pradeep, Sharifymoghaddam, and
+  Lin}]{pradeep2023rankzephyr}
+Ronak Pradeep, Sahel Sharifymoghaddam, and Jimmy Lin. 2023.
+\newblock {RankZephyr}: Effective and robust zero-shot listwise reranking is a
+  breeze!
+\newblock \emph{arXiv preprint arXiv:2312.02724}.
+
+\bibitem[{Rasmussen et~al.(2025)Rasmussen, Paliychuk, Beauvais, Ryan, and
+  Chalef}]{rasmussen2025zep}
+Preston Rasmussen, Pavlo Paliychuk, Travis Beauvais, Jack Ryan, and Daniel
+  Chalef. 2025.
+\newblock {Zep}: A temporal knowledge graph architecture for agent memory.
+\newblock \emph{arXiv preprint arXiv:2501.13956}.
+
 \bibitem[{Ren et~al.(2026)Ren, Wang, Du, Xie, Liu, Yang, Feng, Pan, Zheng, Xu,
   Li, Song, Wong, and See}]{ren2026memlens}
 Xiyu Ren, Zhaowei Wang, Yiming Du, Zhongwei Xie, Chi Liu, Xinlin Yang, Haoyue
@@ -190,6 +354,19 @@ Xiyu Ren, Zhaowei Wang, Yiming Du, Zhongwei Xie, Chi Liu, Xinlin Yang, Haoyue
 \newblock {MemLens}: Benchmarking multimodal long-term memory in large
   vision-language models.
 \newblock \emph{arXiv preprint arXiv:2605.14906}.
+
+\bibitem[{Robertson and Zaragoza(2009)}]{robertson2009bm25}
+Stephen Robertson and Hugo Zaragoza. 2009.
+\newblock The probabilistic relevance framework: {BM25} and beyond.
+\newblock \emph{Foundations and Trends in Information Retrieval}.
+
+\bibitem[{Sarthi et~al.(2024)Sarthi, Abdullah, Tuli, Khanna, Goldie, and
+  Manning}]{sarthi2024raptor}
+Parth Sarthi, Salman Abdullah, Aditi Tuli, Shubh Khanna, Anna Goldie, and
+  Christopher~D. Manning. 2024.
+\newblock {RAPTOR}: Recursive abstractive processing for tree-organized
+  retrieval.
+\newblock In \emph{International Conference on Learning Representations}.
 
 \bibitem[{Sharma and Lall(2026)}]{sharma2026selection}
 Rishabh Sharma and Rishika Lall. 2026.
@@ -212,6 +389,15 @@ Yujin Tang, Chenming Shang, Ruize Xu, and Nikhil Singh. 2026.
   with incidental cue injection.
 \newblock \emph{arXiv preprint arXiv:2606.27499}.
 
+\bibitem[{Trivedi et~al.(2023)Trivedi, Balasubramanian, Khot, and
+  Sabharwal}]{trivedi2023ircot}
+Harsh Trivedi, Niranjan Balasubramanian, Tushar Khot, and Ashish Sabharwal.
+  2023.
+\newblock Interleaving retrieval with chain-of-thought reasoning for
+  knowledge-intensive multi-step questions.
+\newblock In \emph{Proceedings of the 61st Annual Meeting of the Association
+  for Computational Linguistics}.
+
 \bibitem[{Wang and Chen(2025)}]{wang2025mirix}
 Yu~Wang and Xi~Chen. 2025.
 \newblock {MIRIX}: Multi-agent memory system for {LLM}-based agents.
@@ -225,11 +411,32 @@ Di~Wu, Zixiang Ji, Asmi Kawatkar, Bryan Kwan, Jia-Chen Gu, Nanyun Peng, and
   experienced colleagues.
 \newblock \emph{arXiv preprint arXiv:2605.12493}.
 
-\bibitem[{Wu et~al.(2025)Wu, Wang, Yu, Zhang, Chang, and
+\bibitem[{Wu et~al.(2025{\natexlab{a}})Wu, Wang, Yu, Zhang, Chang, and
   Yu}]{wu2025longmemeval}
-Di~Wu, Hongwei Wang, Wenhao Yu, Yuwei Zhang, Kai-Wei Chang, and Dong Yu. 2025.
+Di~Wu, Hongwei Wang, Wenhao Yu, Yuwei Zhang, Kai-Wei Chang, and Dong Yu.
+  2025{\natexlab{a}}.
 \newblock {LongMemEval}: Benchmarking chat assistants on long-term interactive
   memory.
+\newblock In \emph{International Conference on Learning Representations}.
+
+\bibitem[{Wu et~al.(2025{\natexlab{b}})Wu, Biamby, Quenum, Gupta, Gonzalez,
+  Darrell, and Chan}]{wu2025visualhaystacks}
+Tsung-Han Wu, Giscard Biamby, Jerome Quenum, Ritwik Gupta, Joseph~E. Gonzalez,
+  Trevor Darrell, and David~M. Chan. 2025{\natexlab{b}}.
+\newblock Visual haystacks: {A} vision-centric needle-in-a-haystack benchmark.
+\newblock In \emph{International Conference on Learning Representations}.
+
+\bibitem[{Xu et~al.(2022)Xu, Szlam, and Weston}]{xu2022msc}
+Jing Xu, Arthur Szlam, and Jason Weston. 2022.
+\newblock Beyond goldfish memory: Long-term open-domain conversation.
+\newblock In \emph{Proceedings of the 60th Annual Meeting of the Association
+  for Computational Linguistics (Volume 1: Long Papers)}, pages 5180--5197.
+
+\bibitem[{Xu et~al.(2024)Xu, Ping, Wu, McAfee, Zhu, Liu, Subramanian,
+  Bakhturina, Shoeybi, and Catanzaro}]{xu2024retrievalmeets}
+Peng Xu, Wei Ping, Xianchao Wu, Lawrence McAfee, Chen Zhu, Zihan Liu, Sandeep
+  Subramanian, Evelina Bakhturina, Mohammad Shoeybi, and Bryan Catanzaro. 2024.
+\newblock Retrieval meets long context large language models.
 \newblock In \emph{International Conference on Learning Representations}.
 
 \bibitem[{Xu et~al.(2025)Xu, Liang, Mei, Gao, Tan, and Zhang}]{xu2025amem}
@@ -247,12 +454,59 @@ Zhilin Yang, Peng Qi, Saizheng Zhang, Yoshua Bengio, William~W. Cohen, Ruslan
 \newblock In \emph{Proceedings of the 2018 Conference on Empirical Methods in
   Natural Language Processing}.
 
+\bibitem[{Yu et~al.(2024)Yu, Tang, Xu, Cui, Ran, Yan, Liu, Wang, Han, Liu, and
+  Sun}]{yu2024visrag}
+Shi Yu, Chaoyue Tang, Bokai Xu, Junbo Cui, Junhao Ran, Yukun Yan, Zhenghao Liu,
+  Shuo Wang, Xu~Han, Zhiyuan Liu, and Maosong Sun. 2024.
+\newblock {VisRAG}: Vision-based retrieval-augmented generation on
+  multi-modality documents.
+\newblock \emph{arXiv preprint arXiv:2410.10594}.
+
 \bibitem[{Yu et~al.(2023)Yu, Zhang, Pan, Ma, Wang, and Yu}]{yu2023chainofnote}
 Wenhao Yu, Hongming Zhang, Xiaoman Pan, Kaixin Ma, Hongwei Wang, and Dong Yu.
   2023.
 \newblock {Chain-of-Note}: Enhancing robustness in retrieval-augmented language
   models.
 \newblock \emph{arXiv preprint arXiv:2311.09210}.
+
+\bibitem[{Yuksekgonul et~al.(2023)Yuksekgonul, Bianchi, Kalluri, Jurafsky, and
+  Zou}]{yuksekgonul2023bow}
+Mert Yuksekgonul, Federico Bianchi, Pratyusha Kalluri, Dan Jurafsky, and James
+  Zou. 2023.
+\newblock When and why vision-language models behave like bags-of-words, and
+  what to do about it?
+\newblock In \emph{International Conference on Learning Representations}.
+
+\bibitem[{Zhang et~al.(2026)Zhang, Yue, Long, Bao, Liu, Feng, Liu, Liang, and
+  Wang}]{zhang2026mempilot}
+Haozhen Zhang, Haodong Yue, Quanyu Long, Jianzhu Bao, Qingyuan Liu, Tao Feng,
+  Bohan Liu, Weida Liang, and Wenya Wang. 2026.
+\newblock {MemPilot}: Orchestrating on-demand multimodal memory curation for
+  {LLM} agents.
+\newblock \emph{arXiv preprint arXiv:2610.06830}.
+
+\bibitem[{Zhang et~al.(2024)Zhang, Bo, Ma, Li, Chen, Dai, Zhu, Dong, and
+  Wen}]{zhang2024memorysurvey}
+Zeyu Zhang, Xiaohe Bo, Chen Ma, Rui Li, Xu~Chen, Quanyu Dai, Jieming Zhu,
+  Zhenhua Dong, and Ji-Rong Wen. 2024.
+\newblock A survey on the memory mechanism of large language model based
+  agents.
+\newblock \emph{arXiv preprint arXiv:2404.13501}.
+
+\bibitem[{Zhao et~al.(2024)Zhao, Huang, Xu, Lin, Liu, and
+  Huang}]{zhao2024expel}
+Andrew Zhao, Daniel Huang, Quentin Xu, Matthieu Lin, Yong-Jin Liu, and Gao
+  Huang. 2024.
+\newblock {ExpeL}: {LLM} agents are experiential learners.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}.
+
+\bibitem[{Zhong et~al.(2024)Zhong, Guo, Gao, Ye, and
+  Wang}]{zhong2024memorybank}
+Wanjun Zhong, Lianghong Guo, Qiqi Gao, He~Ye, and Yanlin Wang. 2024.
+\newblock {MemoryBank}: Enhancing large language models with long-term memory.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, pages 19724--19731.
 
 \bibitem[{Zhou et~al.(2026)Zhou, Wang, Koopman, and Zuccon}]{zhou2026explicit}
 Yongjie Zhou, Shuai Wang, Bevan Koopman, and Guido Zuccon. 2026.

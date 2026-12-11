@@ -1,7 +1,7 @@
 \section{Why RAG Falls Short on Multimodal Memory}
 \label{sec:problem}
 
-\paragraph{Setting.} A user's history $h=(r_1,\dots,r_n)$ is a sequence of rounds. Each round contains a user turn, the following assistant turn, their attached images, and the session date. RAG@$k$ embeds every round as its text plus a short description of each image and gives the answer LLM the $k$ rounds most similar to the question, with their original images. For a question $q$, $G(q)\subseteq h$ denotes the annotated evidence rounds, and a method \emph{misses evidence} for $q$ when it does not give the answer LLM every round of $G(q)$.
+\paragraph{Setting.} A user's history $h=(r_1,\dots,r_n)$ is a sequence of rounds. Each round contains a user turn, the following assistant turn, their attached images, and the session date. RAG@$k$ embeds every round as its text plus a short description of each image and gives the answer LLM the $k$ rounds with the highest similarity $\cos(\mathbf{e}(q),\mathbf{e}(r))$ to the question $q$, with their original images, where $\mathbf{e}$ is the embedding model. The score of a round thus depends on the question and on that round alone. $G(q)\subseteq h$ denotes the annotated evidence rounds of $q$, and a method \emph{misses evidence} for $q$ when the rounds it gives the answer LLM do not contain $G(q)$.
 
 \paragraph{RAG on text and multimodal memory.} Figure~\ref{fig:rag_motivation}a compares RAG with full-context reading under the same strong answer LLM. RAG retrieves 30 rounds per question, or 100 turns on LoCoMo. On LoCoMo and LongMemEval-S, RAG comes within one point of reading the full history. On MemEye, MemLens, and VisualMem it trails by 3.9 to 16.1 points. Two limitations account for this difference.
 

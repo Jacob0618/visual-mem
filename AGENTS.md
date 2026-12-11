@@ -335,6 +335,33 @@
   "retrieval" where only the baseline is meant. "Set Reading" in the method's name, the paragraph "Reading" and
   "full-context reading" stay. The quoted prompts in the appendix are the real ones and were not edited (the
   retrieval prompt itself begins "You are the retrieval step ..."). Survey behind the choice: RESEARCH_LOG P27b.
+- Formulas and references (2026-12-10, after the push of 16ee7f4). The main text now has six numbered equations:
+  (1) S(q) = Ret(q, I(h)) and (2) y = Ans(q, {r : r in S(q)}) in the opening of Section 3; (3) visibility
+  v(r) = |C0(r) cap C(r)| / |C(r)| with C(r) = content words of the user message and image descriptions and C0(r) those
+  of the base line (the round content is no longer written r-bar; the figure uses the same symbols); (4) the random
+  budget L~(r) = Lmax if v(r) + eps < tau else L0; (5) g(r) = Pr[v(r) + eps < tau] = Phi((tau - v(r)) / sigma);
+  (6) L(r) = E[L~(r)] = L0 + g(r)(Lmax - L0). Eq. 3 is cited as a set-based ROUGE-1 recall (Lin, 2004) and the
+  expectation of a stochastic Gaussian gate as in GELU (Hendrycks and Gimpel, 2016; checked in the paper's text).
+  Section 2 gives the RAG score cos(e(q), e(r)) inline. The code is unchanged and still matches.
+- References: 72 (36 before). 23 new entries were checked against arXiv, ACL Anthology or Crossref pages before they
+  went into refs.bib; 13 entries that were already in refs.bib are cited again, with the descriptions of the first
+  draft (`git show main:paper/sections/06_related.tex`). Not verified: volume and pages of the BM25 monograph (left
+  out of the entry) and the venues of Self-RAG, VisRAG and RankZephyr (entered as arXiv preprints). The main-text
+  Related Work keeps the closest work; Appendix L "Additional Related Work" holds the rest. `wang2023selfconsistency`
+  stays uncited (the method no longer samples).
+- Cost wording: state the unit once ("US dollars per 1,000 questions"), then plain numbers or ratios; no dollar signs
+  in running text (the user found them ugly).
+- Page budget: the Conclusion ends at ruler line 598 and page 8 ends at 604, so six lines are free; the draft note at
+  the start of Section 5 takes another six that return when it is deleted. Build until the .aux is stable (four
+  pdflatex passes after a change of the bibliography): with fewer passes the review line numbers of acl.sty land on
+  top of the text.
+- Scope of the re-run, as told to the user: most items are replacements of numbers in the existing layout (Table 1,
+  Figure 3, cost, latency, standard metrics, longer histories, selection draws). Not replacements: the two IVG rows
+  of Table 2, Section 5.4 with Figure 4, and the appendix items that describe the widened paths (routing table,
+  swap table, parts of the widened path, the two widened-path prompt paragraphs). New for the soft gate: sensitivity
+  to tau and sigma, and the comparison with every line at 600 characters. Both can start from offline index
+  statistics (`scripts/p26_rule_stats.py`). Known from P26: on these benchmarks the gated index is almost the
+  600-character index, so that row will tie with IVG; the paper must not claim an advantage over it.
 - Removed at the user's request (2026-12-10): the sentence that explained why the lightweight answer LLM does not
   receive the index. The method keeps the original statement only ("The strong answer LLM also receives the index").
   Do not write "one index for the retrieval LLM and both answer LLMs": the lightweight answer LLM does not read the

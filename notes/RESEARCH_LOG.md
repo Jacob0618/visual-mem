@@ -2543,3 +2543,21 @@ no code); (4) git init + .gitignore + commit + push to https://github.com/Jacob0
   "one index for the selector and both readers" reworded. No number changed. 18 pages, main text ends on page 8.
   "retrieval LLM" pairs with "answer LLM" and avoids "retrieval model", which in RAG papers means the embedding
   model; switching to "answer model" / "answering model" is one replacement if the user prefers it.
+
+## P27c (2026-12-10, Windows machine): formulas completed, cost wording, references 36 -> 72 (no API calls)
+- User, after looking at the pushed PDF (16ee7f4): is the re-run only a replacement of numbers; are formulas missing
+  (half a page is free); the visibility equation looks odd; too many dollar signs in the cost section; add citations.
+- Formulas: pipeline equations for retrieval and answering; visibility rewritten with two named word sets and cited
+  as a set-based ROUGE-1 recall; the gate derived as a hard threshold on noisy visibility (cases equation), its
+  probability (Gaussian soft gate) and the expected length, with GELU as the precedent for taking the expectation of
+  a stochastic Gaussian gate (the GELU paper's own motivation, checked in its text). The overview figure uses the
+  new symbols. The code did not change.
+- Cost: the unit is stated once and the paragraph uses ratios (Section 5.5, appendix cost model, longer histories).
+- References: 23 new entries verified on arXiv / ACL Anthology / Crossref pages, 13 old entries cited again; the
+  broader strands went into a new appendix section so that the main text stays on page 8 (six lines free).
+- Build: after a change of the bibliography three pdflatex passes are not enough; the review line numbers were
+  printed over the text until the .aux settled in the fourth pass.
+- Answer on the re-run: mostly replacement; Table 2's IVG rows, Section 5.4 with Figure 4 and the widened-path
+  items of the appendix need new content; sensitivity to (tau, sigma) and the comparison with fixed 600-character
+  lines are new and can be computed offline first. The gated index is almost the 600-character index on these
+  benchmarks (P26), so that comparison is expected to tie.
