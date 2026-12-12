@@ -1,5 +1,6 @@
 % Placeholder (2026-12-11): index statistics from results/p28/gate_stats.json (MemLens-32k test, final); the accuracy
-% cells marked -- wait for the re-run with the soft gate. 45.3 is the measured accuracy with base lines (Table 2, w/o IVG).
+% cells in grey are EXPECTED RANGES for the re-run (see the draft note under the table and the checklist at the end of
+% the appendix), not measurements: replace each with the measured value. 45.3 is measured (Table 2, w/o IVG).
 \begin{table}[t]
 \centering
 \tabfont
@@ -7,15 +8,15 @@
 \toprule
 \textbf{Index lines} & \textbf{Whole} & $\boldsymbol{H(h)}$ & \textbf{Size} & \textbf{Acc.} \\
 \midrule
-\oursrow \textbf{\ivg{}} & 99.3 & 0.91 & +38.5 & -- \\
+\oursrow \textbf{\ivg{}} & 99.3 & 0.91 & +38.5 & \pred{46.5--50.5} \\
 \quad base lines (200) & 42.3 & 0.73 & 0.0 & 45.3 \\
-\quad 300 characters & 63.4 & 0.85 & +23.2 & -- \\
-\quad 400 characters & 87.8 & 0.90 & +34.3 & -- \\
-\quad hard threshold & 93.9 & 0.90 & +37.9 & -- \\
+\quad 300 characters & 63.4 & 0.85 & +23.2 & \pred{44.5--48.5} \\
+\quad 400 characters & 87.8 & 0.90 & +34.3 & \pred{45.5--49.5} \\
+\quad hard threshold & 93.9 & 0.90 & +37.9 & \pred{46.0--50.5} \\
 \midrule
 \multicolumn{5}{l}{\emph{Accuracy by history visibility with base lines}} \\
  & \textbf{Low} & \textbf{Mid} & \textbf{High} & \textbf{All} \\
-\oursrow \textbf{\ivg{}} & -- & -- & -- & -- \\
+\oursrow \textbf{\ivg{}} & \pred{$+$3 to $+$8} & \pred{$+$1 to $+$5} & \pred{$-$2 to $+$2} & \pred{46.5--50.5} \\
 \quad w/o \ivg{} & -- & -- & -- & 45.3 \\
 \bottomrule
 \end{tabularx}

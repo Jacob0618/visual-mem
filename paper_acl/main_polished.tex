@@ -49,6 +49,7 @@
 % Draft notes mark results that still come from the previous configuration of IVG (a history-level threshold with one
 % widened path per answer LLM). Hide them with \draftnotesfalse; delete them once the tables are re-run with the soft gate.
 \newif\ifdraftnotes \draftnotestrue
+\newcommand{\pred}[1]{\makebox[0pt][c]{\fontsize{6.4}{7.4}\selectfont\color{black!50}#1}}% expected range of a pending number (draft only)
 \newcommand{\draftnote}[1]{\ifdraftnotes{\small\itshape\color{blue!55!black}[#1]}\par\fi}
 
 \newcommand{\vgs}{VGS}

@@ -449,3 +449,12 @@ message on 42% -> 99% of the lines; 55% -> 4% below tau); (b) mean visibility of
 after (ML 0.60 -> 0.90, VM 0.79 -> 0.92, ME 0.86 -> 0.92), tick labels = share of lines lengthened, y-axis from 0.5.
 History-level means dilute the effect with the lines that needed nothing: keep them in the appendix text only.
 `gate_stats.json` gained `hist_gate`. Candidate replacement once the re-run exists: accuracy by thirds of H(h).
+
+### Phase 28e (2026-12-11): figure guide and expected ranges for the re-run
+
+- `paper_acl/figure_sources/overview/OVERVIEW_FIGURE_GUIDE.md` (Chinese; copy in `E:\sqx\_skills\overview-figure-guide.md`
+  on the Windows machine): how the overview figure is drawn, which papers it follows, the user's preferences.
+- The re-run goes to students. Pending cells of Table 3 carry grey expected ranges (`\pred{...}` in `main_polished.tex`),
+  and the draft checklist at the end of the appendix has a table of expected ranges for the VGS runs, their basis, and
+  six checks for a result outside its range. The ranges are predictions from earlier measurements, not results: replace
+  each `\pred` cell with the measured number and delete the checklist before submission.
