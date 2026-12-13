@@ -486,3 +486,20 @@ History-level means dilute the effect with the lines that needed nothing: keep t
   cuts in the Introduction: the two gate sentences removed from the introduction are back, and the Conclusion is four
   sentences. Related Work keeps its phase-29 cuts. With `\draftnotesfalse` the Conclusion ends three lines above the
   bottom of page 8.
+
+### Phase 29b (2026-12-13): new ablation rows (NOT pushed when written)
+
+- Measured by the user's side, lightweight answer LLM, ME / ML / VM / CR: `w/o IVG` 53.0 / 46.8 / 56.9 / 79.4 (earlier
+  54.3 / 45.3 / 56.9 / 82.7), `w/o global index` with gated lengths 49.8 / 50.6 / 52.2 / 81.6. Entered in tab_ablation,
+  tab_ablation_full (accuracy only; its full-set recall is old) and Table 3 (base lines 46.8, grey ranges re-derived).
+- OPEN: on CamRoll the gate changes no line, so VGS (82.7) and `w/o IVG` (79.4) read the same index; the 3.3 points are
+  two runs of one configuration or a problem in the run. The text does not claim an IVG gain on CamRoll; a draft note
+  and the checklist ask for a check and repeated runs.
+- Text: Section 5.3 says accuracy without IVG falls most on MemLens (4.5 points); Table 3 covers MemLens "where base
+  lines cut the most messages and where removing IVG costs the most". No sentence says the other benchmarks are unchanged.
+- Later on 2026-12-13: the CamRoll 79.4 was a run with network failures; the repeated run equals VGS (82.7), entered in
+  both ablation tables. Table 3 is measured (user's numbers): 300 / 400 characters / hard threshold = 48.5 / 50.0 / 50.4;
+  thirds by H(h), low / mid / high: IVG 43.6 / 49.7 / 60.6, w/o IVG 35.3 / 45.8 / 59.4. Section 5.4 has the paragraph
+  "Accuracy follows visibility". No `\pred` cell is left. To fit page 8 (now full to the last line without draft notes):
+  four clauses cut in 5.3 / 5.4, one sentence shortened in Related Work and in the Conclusion. Pending: strong-answer-LLM
+  ablation (running on the user's side); MemEye `w/o IVG` 53.0 against 54.3 was not re-checked.

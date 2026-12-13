@@ -1,6 +1,4 @@
-% Placeholder (2026-12-11): index statistics from results/p28/gate_stats.json (MemLens-32k test, final); the accuracy
-% cells in grey are EXPECTED RANGES for the re-run (see the draft note under the table and the checklist at the end of
-% the appendix), not measurements: replace each with the measured value. 45.3 and 51.3 are measured (Table 2).
+% Measured 2026-12-13 (numbers from the user): MemLens-32k test, lightweight answer LLM; index statistics from results/p28/gate_stats.json.
 \begin{table}[t]
 \centering
 \tabfont
@@ -9,15 +7,15 @@
 \textbf{Index lines} & \textbf{Whole} & $\boldsymbol{H(h)}$ & \textbf{Size} & \textbf{Acc.} \\
 \midrule
 \oursrow \textbf{\ivg{}} & 99.3 & 0.91 & +38.5 & 51.3 \\
-\quad base lines (200) & 42.3 & 0.73 & 0.0 & 45.3 \\
-\quad 300 characters & 63.4 & 0.85 & +23.2 & \pred{45.5--49.5} \\
-\quad 400 characters & 87.8 & 0.90 & +34.3 & \pred{47.0--51.5} \\
-\quad hard threshold & 93.9 & 0.90 & +37.9 & \pred{48.5--52.5} \\
+\quad base lines (200) & 42.3 & 0.73 & 0.0 & 46.8 \\
+\quad 300 characters & 63.4 & 0.85 & +23.2 & 48.5 \\
+\quad 400 characters & 87.8 & 0.90 & +34.3 & 50.0 \\
+\quad hard threshold & 93.9 & 0.90 & +37.9 & 50.4 \\
 \midrule
 \multicolumn{5}{l}{\emph{Accuracy by history visibility with base lines}} \\
  & \textbf{Low} & \textbf{Mid} & \textbf{High} & \textbf{All} \\
-\oursrow \textbf{\ivg{}} & \pred{$+$5 to $+$11} & \pred{$+$2 to $+$8} & \pred{$-$2 to $+$4} & 51.3 \\
-\quad w/o \ivg{} & -- & -- & -- & 45.3 \\
+\oursrow \textbf{\ivg{}} & 43.6 & 49.7 & 60.6 & 51.3 \\
+\quad w/o \ivg{} & 35.3 & 45.8 & 59.4 & 46.8 \\
 \bottomrule
 \end{tabularx}
 \caption{\textbf{Line length on MemLens.} Top: share of lines that show their whole message (\%), history visibility, index size against base lines (\%), and accuracy (\%) with the lightweight answer LLM. Bottom: accuracy on the thirds of the histories with the lowest, middle, and highest $H(h)$.}

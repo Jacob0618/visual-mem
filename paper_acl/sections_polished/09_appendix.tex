@@ -218,41 +218,25 @@ The five systems use released code with the retrieval budgets and adaptations in
 \section{Checklist for the Remaining Runs (draft only)}
 \label{app:todo}
 {\small\color{blue!55!black}
-\paragraph{Done.} The \vgs{} row of Table~\ref{tab:main} with both answer LLMs on the four benchmarks, and full-context reading on CamRoll with its cost. Table~\ref{tab:main}, Table~\ref{tab:retrieval}, the first rows of Table~\ref{tab:long}, the CamRoll cell of Table~\ref{tab:cost}, Figure~\ref{fig:cost}, and the text of Sections~\ref{sec:res-main} and~\ref{sec:res-cost} use them.
+\paragraph{Done.} The \vgs{} row of Table~\ref{tab:main} with both answer LLMs on the four benchmarks, and full-context reading on CamRoll with its cost. Table~\ref{tab:main}, Table~\ref{tab:retrieval}, the first rows of Table~\ref{tab:long}, the CamRoll cell of Table~\ref{tab:cost}, Figure~\ref{fig:cost}, and the text of Sections~\ref{sec:res-main} and~\ref{sec:res-cost} use them. The rows \emph{w/o \ivg{}} and \emph{w/o global index} of Table~\ref{tab:ablation} are measured as well: 53.0, 46.8, 56.9, 79.4 and 49.8, 50.6, 52.2, 81.6. Table~\ref{tab:length} is measured too, and every one of these results fell inside its expected range. The first CamRoll run without \ivg{} gave 79.4 because of network failures; the repeated run gives 82.7, the same as \vgs{}, as it must on an unchanged index.
 \paragraph{Runs still needed.}
 \begin{enumerate}
-\item MemLens, lightweight answer LLM: every line at 300 characters, every line at 400 characters, and the hard threshold. These fill the top of Table~\ref{tab:length}.
-\item No new run: split the MemLens questions of the \vgs{} run and of the run with base lines by $H(h)$ of their history. This fills the bottom of Table~\ref{tab:length}.
-\item \emph{w/o global index}: the 100 most similar rounds with the lengths that \ivg{} sets, lightweight answer LLM, four benchmarks.
+\item The ablation of Table~\ref{tab:ablation} with the strong answer LLM, in progress.
 \item \vgs{} on MemLens-64k and on the enlarged MemEye histories, and the three repeated runs behind the variation across runs.
 \end{enumerate}
 \paragraph{Numbers still taken from the previous configuration.}
 \begin{itemize}
-\item Table~\ref{tab:ablation}: the row \emph{w/o global index}. Table~\ref{tab:ablation_full} follows.
-\item Table~\ref{tab:length}: the grey cells and the cells marked --, and one paragraph in Section~\ref{sec:res-vis} that reads them.
+\item Table~\ref{tab:ablation_full}: the full-set recall of \emph{w/o \ivg{}}, and the lower block of Table~\ref{tab:ablation}.
 \item Figure~\ref{fig:access}, Table~\ref{tab:select}: rounds opened and full-set recall of \vgs{}.
 \item Table~\ref{tab:cost}, Figure~\ref{fig:cost}, and Table~\ref{tab:latency}: cost and latency of \vgs{}. The new accuracies are plotted at the earlier costs.
 \item Table~\ref{tab:long}: MemLens-64k and the enlarged MemEye histories. Table~\ref{tab:std}: the \vgs{} rows.
 \item Figure~\ref{fig:vis}, Table~\ref{tab:gate}, and the statistics of Appendix~\ref{app:vis}: recompute with \texttt{scripts/p28\_gate\_stats.py --tex} and \texttt{scripts/p23\_figures.py gate} on the machine that holds the image descriptions of the runs; this adds the CamRoll lines.
 \end{itemize}
-\paragraph{Expected ranges.} These are predictions from the measurements above, given so that a result far outside them is checked before it is reported. They are not results, and a number inside its range is not thereby correct. The earlier prediction for \vgs{} on MemLens with the lightweight answer LLM, 46.5 to 50.5, was below the measured 51.3, so treat the ranges as rough.
-
-\begin{center}
-\tabfont\footnotesize\setlength{\tabcolsep}{1.5pt}
-\begin{tabularx}{\columnwidth}{l|YYYY}
-\toprule
-\textbf{Run} & \cME\textbf{ME} & \cML\textbf{ML} & \cVM\textbf{VM} & \cCR\textbf{CR} \\
-\midrule
-w/o global index & \mbox{48.5--53} & \mbox{46.5--52} & \mbox{50--54.5} & \mbox{80--83} \\
-\bottomrule
-\end{tabularx}
-\end{center}
+\paragraph{Checks.} The earlier prediction for \vgs{} on MemLens with the lightweight answer LLM, 46.5 to 50.5, was below the measured 51.3, so treat the ranges as rough.
 
 \begin{itemize}
-\item \emph{Basis, w/o global index.} The earlier row was 50.7, 51.3, 51.9, and 81.6; the retrieval LLM on the 100 most similar rounds with base lines gave 45.3 on MemLens.
-\item \emph{Basis, Table~\ref{tab:length}.} The lengths between 200 and 600 characters should fall between the measured 45.3 and 51.3, in the order of their lengths; differences below 2 points between neighbouring rows are within the variation between runs. The split by $H(h)$ predicts a direction only: the gain should be largest in the third with the lowest visibility. The three thirds must average to the \emph{All} column, a gain of 6.0 points.
-\item \emph{When a result is outside its range,} check in this order: (1) the count of failed records in the result file, since a failed judgment is stored as score 0; (2) the judge, which must be the Qwen judge for MemLens and returns 0 without an error when its key has expired; (3) the flags \texttt{--vis\_rule g:0.8:0.1:600 --vis\_scope user --compact noassist,shortid,telegraph}; (4) that the code includes the fix of the line-length cache, needed for VisualMem; (5) the number of questions: 371, 466, 696 for MemEye, MemLens-32k test, VisualMem; (6) that the run with base lines still reproduces 45.3 on MemLens. If all six pass, the result stands and the range was wrong.
+\item \emph{When a result is outside its range,} check in this order: (1) the count of failed records in the result file, since a failed judgment is stored as score 0; (2) the judge, which must be the Qwen judge for MemLens and returns 0 without an error when its key has expired; (3) the flags \texttt{--vis\_rule g:0.8:0.1:600 --vis\_scope user --compact noassist,shortid,telegraph}; (4) that the code includes the fix of the line-length cache, needed for VisualMem; (5) the number of questions: 371, 466, 696 for MemEye, MemLens-32k test, VisualMem; (6) that the run with base lines still gives 46.8 on MemLens within 2 points; an earlier run of it gave 45.3. If all six pass, the result stands and the range was wrong.
 \end{itemize}
-\paragraph{Unchanged.} RAG, hybrid retrieval, reranking, full context, and the memory systems; the rows \emph{w/o \gmi{}} and \emph{w/o \ivg{}} and the lower block of Table~\ref{tab:ablation}; Table~\ref{tab:selectors} and Table~\ref{tab:swap}.
+\paragraph{Unchanged.} RAG, hybrid retrieval, reranking, full context, and the memory systems; the row \emph{w/o \gmi{}} and the lower block of Table~\ref{tab:ablation}; Table~\ref{tab:selectors} and Table~\ref{tab:swap}.
 }
 \fi
