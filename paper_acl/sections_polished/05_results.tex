@@ -8,7 +8,7 @@
 % rows "VGS (full)" and "w/o global index" of Table 2, the VGS row of the cost table, and the abstract's two gains.
 % Already for the soft gate (2026-12-11, no accuracy involved): Section 5.4, Figure 4 and Table "Gate settings"
 % (scripts/p28_gate_stats.py -> results/p28/gate_stats.json -> scripts/p23_figures.py gate).
-\draftnote{Draft note: the \vgs{} row of Table~\ref{tab:main} and the full-context results on CamRoll are new measurements. The rows \emph{w/o \ivg{}} and \emph{w/o global index} of Table~\ref{tab:ablation} are new as well. Table~\ref{tab:length} is measured. The costs, latencies, and retrieval statistics of \vgs{} still come from the previous configuration of \ivg{}; Appendix~\ref{app:todo} lists what remains.}
+\draftnote{Draft note: the \vgs{} row of Table~\ref{tab:main} and the full-context results on CamRoll are new measurements. The rows \emph{w/o \ivg{}} and \emph{w/o global index} of Table~\ref{tab:ablation} are new as well. The costs, latencies, and retrieval statistics of \vgs{} still come from the previous configuration of \ivg{}; Appendix~\ref{app:todo} lists what remains.}
 
 \subsection{Main Results}
 \label{sec:res-main}
@@ -31,16 +31,16 @@
 \label{fig:access}
 \end{figure}
 
-Figure~\ref{fig:access} relates these gains to evidence access. RAG@40 never opens a round ranked beyond 40, whereas \vgs{} opens most of these rounds: 85\% on MemEye, 72\% on VisualMem, and 61\% on CamRoll. It does so with a small budget, since the retrieval LLM opens four to seven rounds per question. The accuracy gain follows this evidence. On VisualMem and CamRoll, \vgs{} gains far more on the questions for which RAG@40 misses evidence than on the others, 22.1 against 1.9 points on VisualMem. MemLens is the exception: \vgs{} rarely opens low-ranked rounds there, and its gain comes from \ivg{}.
+Figure~\ref{fig:access} relates these gains to evidence access. RAG@40 never opens a round ranked beyond 40, whereas \vgs{} opens most of these rounds: 85\% on MemEye, 72\% on VisualMem, and 61\% on CamRoll. It does so with a small budget, since the retrieval LLM opens four to seven rounds per question. The accuracy gain follows this evidence. On VisualMem and CamRoll, \vgs{} gains far more on the questions for which RAG@40 misses evidence than on the others, 22.1 against 1.9 points on VisualMem, so these questions account for more than nine tenths of the gain there. MemLens is the exception: \vgs{} rarely opens low-ranked rounds there, and its gain comes from \ivg{}.
 
 \subsection{Ablation Study}
 \label{sec:res-ablation}
 
 \input{sections_polished/tab_ablation}
 
-\paragraph{Both modules contribute.} Table~\ref{tab:ablation} removes one design choice of \vgs{} at a time. Without \gmi{}, the method reduces to RAG@40 and loses 4.3 to 12.9 points. Without \ivg{}, every line keeps the base length. Accuracy then falls most on MemLens, by 4.5 points, where the gate lengthens more than half of the lines.
+\paragraph{Both modules contribute.} Table~\ref{tab:ablation} removes one design choice of \vgs{} at a time. Without \gmi{}, the method reduces to RAG@40 and loses 4.3 to 12.9 points. Without \ivg{}, every line keeps the base length. Accuracy is then unchanged on CamRoll, where the gate changes no line, and falls most on MemLens, by 4.5 points, where it lengthens more than half of the lines.
 
-\paragraph{The retrieval LLM needs the whole index.} Limiting the index to the 100 rounds most similar to the question lowers accuracy on every benchmark, by 5.7 points on VisualMem, where these rounds miss part of the evidence for 40\% of the questions. On this smaller index, replacing the retrieval LLM with cosine retrieval of the same size lowers accuracy by 4 to 13 points, while a ranking of the lines by the same LLM performs about as well as its set. The gain therefore comes from reading the index lines together, and the form of the output matters little. It also depends on which model serves as the retrieval LLM: GPT-5-mini reproduces the gain on MemLens but not on VisualMem, and two open-weight models do not reproduce it\ifextlimits{} (Appendix~\ref{app:robust})\fi.
+\paragraph{The retrieval LLM needs the whole index.} Limiting the index to the 100 rounds most similar to the question costs 5.7 points on VisualMem, where these rounds miss part of the evidence for 40\% of the questions, and 4.5 points on MemEye. On this smaller index, replacing the retrieval LLM with cosine retrieval of the same size lowers accuracy by 4 to 13 points, while a ranking of the lines by the same LLM performs about as well as its set. The gain therefore comes from reading the index lines together, and the form of the output matters little. It also depends on which model serves as the retrieval LLM: GPT-5-mini reproduces the gain on MemLens but not on VisualMem, and two open-weight models do not reproduce it\ifextlimits{} (Appendix~\ref{app:robust})\fi.
 
 \subsection{Which Lines \ivg{} Lengthens}
 \label{sec:res-vis}
@@ -52,13 +52,11 @@ Figure~\ref{fig:access} relates these gains to evidence access. RAG@40 never ope
 \label{fig:vis}
 \end{figure}
 
-\paragraph{The gate acts where base lines cut their messages.} As shown in Figure~\ref{fig:vis}, a base line shows the whole message of only 42\% of the MemLens rounds. \ivg{} lengthens the other 58\%, which raises their visibility from 0.60 to 0.90 and leaves 4\% of the lines below $\tau$, against 55\% before. On VisualMem and MemEye it lengthens 17\% and 4\% of the lines, to the same visibility, and on CamRoll none. The index therefore grows where its lines were cut, by 38\% on MemLens and by at most 3\% elsewhere.
+\paragraph{The gate acts where base lines cut their messages.} As shown in Figure~\ref{fig:vis}, a base line shows the whole message of only 42\% of the MemLens rounds. \ivg{} lengthens the other 58\%, which raises their visibility from 0.60 to 0.90 and leaves 4\% of the lines below $\tau$, against 55\% before. On VisualMem and MemEye it lengthens 17\% and 4\% of the lines, to the same visibility, and on CamRoll none, since a message there is a capture time. The index therefore grows where its lines were cut, by 38\% on MemLens and by at most 3\% elsewhere.
 
-\paragraph{Accuracy follows visibility.} Table~\ref{tab:length} varies the line length on MemLens, where base lines cut the most messages. Accuracy rises with the share of each message that the lines show, from 46.8 with base lines to 50.0 with 400 characters, and \ivg{} reaches 51.3. The gain comes from the histories that base lines hide most: it is 8.3 points on the third with the lowest visibility and 1.3 points on the third with the highest.
+\paragraph{The gain comes from the histories that base lines hide most.} We split the MemLens histories into thirds by their visibility at the base length. \ivg{} gains 8.3 points on the third with the lowest visibility and 1.3 points on the third with the highest (Appendix~\ref{app:vis}).
 
 \paragraph{The index is stable under other settings.} Moving $\tau$ to 0.7 or 0.9, or $\sigma$ to 0.05 or 0.2, leaves at least 97\% of the lines unchanged. A hard threshold on $v(r)$ in place of the soft gate changes 5\% and 9\% of the MemLens and VisualMem lines (Appendix~\ref{app:vis}).
-
-\input{sections_polished/tab_length}
 
 \subsection{Cost}
 \label{sec:res-cost}

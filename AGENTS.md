@@ -507,3 +507,23 @@ History-level means dilute the effect with the lines that needed nothing: keep t
   `\draftnotesfalse` (blue draft notes and the checklist hidden) and a new flag `\extlimitsfalse` that hides Appendix A
   "Extended Limitations and Robustness Checks" with tab_selectors and the three pointers to it (Section 5.3, Limitations,
   Ablation Protocol). Nothing was deleted: set both flags to true to restore. 19 pages, main text ends on page 8.
+
+## Phase 30 notes (after the first pass through an automatic reviewer; 2026-12-13; NOT pushed when written)
+- User decisions: the upper block of Table 3 (fixed 300 / 400 characters, hard threshold; measured 48.5 / 50.0 / 50.4
+  against 51.3 for IVG) is OUT of the paper, because a reviewer read the 0.9 points over the best simpler choice as a weak
+  case for the soft gate. Do not add accuracies of fixed lengths back. The split by thirds of H(h) is now an appendix
+  table (`tab_length.tex`, Visibility Analyses) with one sentence in Section 5.4. `tab_ablation_full.tex` is no longer
+  input (two reviews asked to drop it). Appendix prose follows the main-text rule: one finding, one or two numbers.
+- Stale text fixed: CamRoll details said full context "was not run"; Retrieval baselines still had VGS 69.3 on MemLens
+  and "seven of eight" against the reranker (now all eight); Recall@10 is defined as the per-question mean
+  (`scripts/p13_metrics.py`), while tab_ranks pools evidence rounds.
+- Removed from the PDF: "Additions that VGS does not use" with `tab_swap.tex` (earlier-method numbers 45.3 / 58.4 that
+  contradict the current tables); absolute numbers of fixed 600-character lines (48.3) and of the old strong VGS (79.3).
+- Cost: the caption of tab_cost now says "including caches and the construction of each memory system", and the Cost
+  model paragraph says image descriptions and embeddings are shared by all methods and left out (15.6 dollars for
+  CamRoll). INFERRED from arithmetic (RAG@40 on CamRoll costs 1.3 per 1,000 questions, the descriptions alone 15.6);
+  not checked against the ledgers on the Mac. The user was asked to confirm.
+- Known and stated in the Ablation Protocol: on MemLens the top-100 index is the whole index, so `w/o global index`
+  (50.6) repeats VGS (51.3) and the bottom-block row `retrieval LLM` (45.3, old run) repeats `w/o IVG` (46.8).
+- Page budget: without Table 3 the main text ends on page 8 with about 13 lines free; the sentences cut on 2026-12-13
+  (CamRoll clause in 5.3 / 5.4, Conclusion, Related Work) are restored. 18 pages in the review build.
