@@ -458,3 +458,31 @@ History-level means dilute the effect with the lines that needed nothing: keep t
   and the draft checklist at the end of the appendix has a table of expected ranges for the VGS runs, their basis, and
   six checks for a result outside its range. The ranges are predictions from earlier measurements, not results: replace
   each `\pred` cell with the measured number and delete the checklist before submission.
+
+## Phase 29 notes (new VGS numbers, Figure 1 redrawn, the contact-sheet story; 2026-12-13, Windows machine; NOT pushed when written)
+- Numbers given by the user on 2026-12-13 (no per-question files on this machine): VGS light / strong = MemEye 54.3 / 79.5,
+  MemLens 51.3 / 72.5, VisualMem 57.9 / 92.1, CamRoll 82.7 / 91.5; full context on CamRoll 73.8 / 90.7 at 24.46 / 188.23
+  US dollars per 1,000 questions. Three strong cells changed (79.3 -> 79.5, 69.3 -> 72.5, 89.9 -> 91.5); the four
+  lightweight cells equal the earlier ones (asked the user whether they were re-run). Entered in tab_main, tab_retrieval,
+  the first rows of tab_long, tab_cost (CamRoll full context), `results/p16/main_cells.json` (rounded values with a
+  `note` field; VGS costs are still the earlier ones) and the cost figure. VGS is now best with the strong answer LLM
+  on MemLens and CamRoll and ahead of hybrid / rerank everywhere (0.5 to 6.0 points), so Section 5.1, the Conclusion,
+  the Limitations and two sentences of Appendix A no longer say "only when histories are long".
+- Table 3: IVG accuracy 51.3 is measured; the grey ranges of the other rows were re-derived from 45.3 and 51.3. My
+  earlier range for this cell (46.5-50.5) was too low: the checklist says so. The draft checklist is now "Checklist for
+  the Remaining Runs" (done / still needed / numbers still from the previous configuration).
+- Figure 1 redrawn after a survey of 15 first figures (HippoRAG 2, Self-Route, LOFT as models): (a) one mark pair per
+  benchmark (dot = RAG, short line = full context, orange bar = gap with its number), (b) solid bars, grey for text and
+  orange for multimodal, (c) bars with a dashed reference at the original images and an arrow for the loss. No
+  hatching, no bands, no axis break; bold claim titles. Rules in section 7 of
+  `paper_acl/figure_sources/overview/OVERVIEW_FIGURE_GUIDE.md`. Colours `BLUE_D` / `VERM_D` were added for label text.
+- Inspiration story (the user wanted one in the introduction, like the valley echo of their AI-review paper, and had
+  rejected an earlier "zipper" idea): the photographer's contact sheet. One paragraph before the method paragraph;
+  GMI "is the contact sheet of a history", IVG "is the loupe". Alternatives offered to the user: hippocampal indexing
+  theory (already used by HippoRAG), a library card catalogue. Their reaction is not known yet.
+- Page budget: to make room, Related Work lost four sentences (two moved to Appendix L). With `\draftnotesfalse` the
+  main text ends at the bottom of page 8; with the draft notes it runs nine lines onto page 9.
+- 2026-12-13, after the user read phase 29: the contact-sheet story is accepted. They prefer cuts in the Conclusion over
+  cuts in the Introduction: the two gate sentences removed from the introduction are back, and the Conclusion is four
+  sentences. Related Work keeps its phase-29 cuts. With `\draftnotesfalse` the Conclusion ends three lines above the
+  bottom of page 8.

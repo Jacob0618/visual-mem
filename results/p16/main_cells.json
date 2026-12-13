@@ -108,13 +108,10 @@
   "n": 371
  },
  "memeye|strong|vgs": {
-  "acc": 0.7931266846361186,
+  "acc": 0.795,
   "usd": 5.487663274932615,
-  "d": 0.028975741239892182,
-  "lo": -0.006064690026954178,
-  "hi": 0.06536388140161725,
-  "p": 0.12115,
-  "n": 371
+  "n": 371,
+  "note": "value reported by the author on 2026-12-13 (rounded to one decimal); no per-question file on this machine; usd from the previous configuration"
  },
  "memeye|strong|simplemem": {
   "acc": 0.4454177897574124,
@@ -270,13 +267,10 @@
   "n": 466
  },
  "memlens|strong|vgs": {
-  "acc": 0.6931330472103004,
+  "acc": 0.725,
   "usd": 13.764839967811158,
-  "d": 0.01072961373390558,
-  "lo": -0.015021459227467811,
-  "hi": 0.03648068669527897,
-  "p": 0.5106,
-  "n": 466
+  "n": 466,
+  "note": "value reported by the author on 2026-12-13 (rounded to one decimal); no per-question file on this machine; usd from the previous configuration"
  },
  "memlens|strong|simplemem": {
   "acc": 0.4034334763948498,
@@ -576,13 +570,10 @@
   "n": 1000
  },
  "camroll|strong|vgs": {
-  "acc": 0.899,
+  "acc": 0.915,
   "usd": 15.734492499999998,
-  "d": 0.005,
-  "lo": -0.011024999999999976,
-  "hi": 0.022,
-  "p": 0.6417,
-  "n": 1000
+  "n": 1000,
+  "note": "value reported by the author on 2026-12-13 (rounded to one decimal); no per-question file on this machine; usd from the previous configuration"
  },
  "camroll|strong|simplemem": {
   "acc": 0.819,
@@ -628,5 +619,15 @@
   "hi": -0.018,
   "p": 0.00065,
   "n": 1000
+ },
+ "camroll|lite|fc": {
+  "acc": 0.738,
+  "usd": 24.463,
+  "note": "value reported by the author on 2026-12-13 (rounded to one decimal); no per-question file on this machine"
+ },
+ "camroll|strong|fc": {
+  "acc": 0.907,
+  "usd": 188.2307,
+  "note": "value reported by the author on 2026-12-13 (rounded to one decimal); no per-question file on this machine"
  }
 }

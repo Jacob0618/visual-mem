@@ -19,13 +19,13 @@
   "width_in": 6.3
  },
  "rag_motivation": {
-  "height_in": 3.12,
+  "height_in": 2.95,
   "inputs": [
    "paper_acl/figure_sources/rag_motivation/rag_accuracy.csv",
    "paper_acl/figure_sources/rag_motivation/text_evidence_rank.csv (scripts/p23_text_ranks.py; multimodal rows from results/p16/ranks_*.json)",
    "paper_acl/figure_sources/rag_motivation/representation_memeye.csv"
   ],
-  "note": "(a) accuracy axis starts at 60 (break marked); (b) share of evidence rounds ranked beyond the budget of (a): 50 rounds (100 turns) on LoCoMo, 30 rounds elsewhere; (c) pools the two MemEye halves by question count: original_images_low_res=74.55, detailed_descriptions=73.12, short_descriptions=40.29",
+  "note": "(a) marks, not bars: the accuracy axis runs from 57 to 106; the short horizontal line is full-context reading, the dot is RAG; (b) share of evidence rounds ranked beyond the budget of (a): 50 rounds (100 turns) on LoCoMo, 30 rounds elsewhere; (c) pools the two MemEye halves by question count: original_images_low_res=74.55, detailed_descriptions=73.12, short_descriptions=40.29",
   "width_in": 3.03
  },
  "vgs_access": {

@@ -9,7 +9,7 @@ This appendix gathers the caveats of our evaluation and the checks behind the ma
 % Already for the soft gate (2026-12-11): the wording everywhere, and the Visibility Analyses (line visibility, gate
 % settings, shorter lines). Table "Additions that VGS does not use" keeps measurements of the earlier
 % method on purpose.
-\draftnote{Draft note: the \vgs{} accuracies, costs, and latencies in this appendix come from the previous configuration of \ivg{} and await the re-run with the soft gate. The analyses of the gate in Appendix~\ref{app:vis} already describe it.}
+\draftnote{Draft note: in this appendix the \vgs{} accuracies on the four benchmarks are new measurements; the costs, latencies, retrieval statistics, answer metrics, and the results on longer histories still come from the previous configuration of \ivg{} (Appendix~\ref{app:todo}).}
 
 \paragraph{Variation across runs.} The retrieval LLM thinks at a low level, and the rounds it returns vary across runs. Three independent retrieval draws give accuracies of 54.3, 52.7, and 51.8 with the lightweight answer LLM on MemEye and 51.3, 51.9, and 51.7 on MemLens-32k; Table~\ref{tab:main} reports the first draw. Averaged over the draws, the gain over RAG@40 is 3.6 points on MemEye and 4.6 on MemLens. The lightweight answer LLM runs at temperature 0 without thinking, but it is sensitive to its instruction. Removing one example phrase from the instruction changed 39\% to 58\% of the MemEye answers and 13\% to 16\% of their scores, in both directions, and moved the accuracy of individual conditions by up to 1.8 points. Differences of this size on MemEye are therefore within the variation between runs, and the 5.0-point gain on its eight histories is less certain than the gains on the larger benchmarks.
 
@@ -27,9 +27,9 @@ This appendix gathers the caveats of our evaluation and the checks behind the ma
 
 \input{sections_polished/tab_selectors}
 
-\paragraph{Strong answer LLM and scale.} With a strong answer LLM, \vgs{} improves on similarity retrieval only when histories are long: on MemEye, MemLens, and CamRoll it matches RAG@40, hybrid retrieval, and a reranker over the 100 most similar rounds. Reading the whole index costs more as the history grows: at about 4,000 rounds \vgs{} costs four times as much as RAG@40 with the strong answer LLM.
+\paragraph{Strong answer LLM and scale.} With a strong answer LLM, the gain of \vgs{} is smaller where histories are short: on MemEye, MemLens, and CamRoll it is 2.1 to 4.3 points over RAG@40 and 0.5 to 2.5 points over the better of hybrid retrieval and a reranker over the 100 most similar rounds, against 9.5 and 6.0 points on VisualMem. Reading the whole index costs more as the history grows: at about 4,000 rounds \vgs{} costs four times as much as RAG@40 with the strong answer LLM.
 
-\paragraph{Benchmarks and annotations.} Our experiments cover English histories whose answers depend on images. On text-dominant benchmarks such as Mem-Gallery, where RAG is already strong, an earlier version of \vgs{} gave no gain over RAG@40, and we did not re-run the final method there. MemLens uses evidence rounds derived from session annotations, which can omit useful context. VisualMem, where the gain with the strong answer LLM is largest, uses multiple-choice questions about generated images; CamRoll uses real photos, and there the strong answer LLM gains nothing over RAG@40. The comparison of images with their descriptions in Figure~\ref{fig:rag_motivation}c covers MemEye only and used an earlier version of the answer instruction. For Figure~\ref{fig:rag_motivation}b, the text benchmarks are ranked in rounds of two turns, while the LoCoMo run of Figure~\ref{fig:rag_motivation}a retrieved single turns; Table~\ref{tab:ranks} shows that, at equal budgets, LoCoMo lies close to CamRoll.
+\paragraph{Benchmarks and annotations.} Our experiments cover English histories whose answers depend on images. On text-dominant benchmarks such as Mem-Gallery, where RAG is already strong, an earlier version of \vgs{} gave no gain over RAG@40, and we did not re-run the final method there. MemLens uses evidence rounds derived from session annotations, which can omit useful context. VisualMem, where the gain with the strong answer LLM is largest, uses multiple-choice questions about generated images; CamRoll uses real photos, and there the strong answer LLM gains 2.1 points over RAG@40. The comparison of images with their descriptions in Figure~\ref{fig:rag_motivation}c covers MemEye only and used an earlier version of the answer instruction. For Figure~\ref{fig:rag_motivation}b, the text benchmarks are ranked in rounds of two turns, while the LoCoMo run of Figure~\ref{fig:rag_motivation}a retrieved single turns; Table~\ref{tab:ranks} shows that, at equal budgets, LoCoMo lies close to CamRoll.
 
 \paragraph{Design choices revised during development.} The gate was revised twice. After first runs on MemEye, MemLens, and VisualMem, it moved from the question to the history level and sent histories with low visibility to a widened reading path that differed between the two answer LLMs. It then became the per-round soft gate of Section~\ref{sec:gate}, after results on all four benchmarks were known. This last revision removed the paths that were specific to each answer LLM and tuned no parameter; Table~\ref{tab:swap} reports what these paths added. All reported results use the final configuration.
 
@@ -114,7 +114,7 @@ You are the retrieval step of a personal assistant's long-term memory. You get a
 \section{Additional Results}
 \label{app:more}
 
-\paragraph{Longer histories.} Table~\ref{tab:long} repeats two benchmarks with longer histories. The 64k histories of MemLens have about twice as many rounds as the 32k ones and use the same test questions; the gain is 5.8 points with the lightweight answer LLM and 1.9 with the strong one. For MemEye, we enlarge every history with image chats of other users, from 126 rounds on average to 1,171 and 4,088, and leave the questions and their evidence unchanged. \vgs{} still reads the whole index, which grows to 139k tokens. With the strong answer LLM, RAG@40 loses 1.7 to 5.9 points while \vgs{} stays within 2.2 points of its accuracy on the original histories, so its gain grows from 2.9 points to 6.6 and 4.8. With the lightweight answer LLM, \vgs{} remains ahead by 2.6 and 3.0 points. At 4,088 rounds, \vgs{} costs 12.5 dollars per 1,000 questions with the lightweight answer LLM and 39.2 with the strong one, against 0.8 and 9.6 for RAG@40.
+\paragraph{Longer histories.} Table~\ref{tab:long} repeats two benchmarks with longer histories. The 64k histories of MemLens have about twice as many rounds as the 32k ones and use the same test questions; the gain is 5.8 points with the lightweight answer LLM and 1.9 with the strong one. For MemEye, we enlarge every history with image chats of other users, from 126 rounds on average to 1,171 and 4,088, and leave the questions and their evidence unchanged. \vgs{} still reads the whole index, which grows to 139k tokens. With the strong answer LLM, RAG@40 loses 1.7 to 5.9 points while \vgs{} stays within 2.2 points of its accuracy on the original histories, so its gain grows from 3.1 points to 6.6 and 4.8. With the lightweight answer LLM, \vgs{} remains ahead by 2.6 and 3.0 points. At 4,088 rounds, \vgs{} costs 12.5 dollars per 1,000 questions with the lightweight answer LLM and 39.2 with the strong one, against 0.8 and 9.6 for RAG@40.
 
 \input{sections_polished/tab_long}
 
@@ -207,7 +207,7 @@ The five systems use released code with the retrieval budgets and adaptations in
 
 \paragraph{Text memory.} Long-term memory has been evaluated on multi-session dialogue~\citep{xu2022msc,maharana2024locomo,wu2025longmemeval} and on incremental agent interactions~\citep{hu2025memoryagentbench}, and \citet{zhang2024memorysurvey} survey memory mechanisms for LLM agents. Beyond the systems of Section~\ref{sec:related}, MIRIX assigns memory types to dedicated agents~\citep{wang2025mirix}, LightMem cuts the cost of building memory~\citep{fang2026lightmem}, HiPS learns shared and user-specific strategies for managing memory~\citep{han2026hips}, and MemPilot learns when to retrieve from stored memory and when to curate it for the query~\citep{zhang2026mempilot}. Other work stores corrections of misunderstood requests or insights from past task attempts~\citep{madaan2022memprompt,zhao2024expel}. \vgs{} keeps the raw history, writes only its index, and learns no policy.
 
-\paragraph{Retrieval and long context.} Long-context models use evidence unevenly across positions~\citep{liu2024lost}, and retrieval still helps models with long context windows~\citep{xu2024retrievalmeets}. Adaptive retrieval decides per question whether and how to retrieve~\citep{asai2023selfrag,jeong2024adaptiverag}, whereas \ivg{} acts once per round, when the round is stored. Document expansion adds predicted queries to every document~\citep{nogueira2019doc2query}, and proposition indexes split every passage into atomic statements~\citep{chen2024densex}; \ivg{} lengthens only the lines that show little of their rounds. RAPTOR and GraphRAG retrieve from summaries written at indexing time~\citep{sarthi2024raptor,edge2024graphrag}, whereas \gmi{} uses its lines only to locate the original rounds.
+\paragraph{Retrieval and long context.} Long-context models use evidence unevenly across positions~\citep{liu2024lost}, and retrieval still helps models with long context windows~\citep{xu2024retrievalmeets}. Adaptive retrieval decides per question whether and how to retrieve~\citep{asai2023selfrag,jeong2024adaptiverag}, whereas \ivg{} acts once per round, when the round is stored. Document expansion adds predicted queries to every document~\citep{nogueira2019doc2query}, and proposition indexes split every passage into atomic statements~\citep{chen2024densex}; \ivg{} lengthens only the lines that show little of their rounds. RAPTOR and GraphRAG retrieve from summaries written at indexing time~\citep{sarthi2024raptor,edge2024graphrag}, whereas \gmi{} uses its lines only to locate the original rounds. Recovering complete evidence sets is also the goal of multi-hop retrieval~\citep{yang2018hotpotqa,trivedi2023ircot,gutierrez2024hipporag} and of high-recall review~\citep{cormack2015autonomy}, and Chain-of-Note writes a note for each retrieved document before answering~\citep{yu2023chainofnote}.
 
 \paragraph{Retrieval over images.} Visual Haystacks tests retrieval over large image collections~\citep{wu2025visualhaystacks}. Embedding the images themselves is an alternative to describing them~\citep{faysse2025colpali,yu2024visrag}. Image and text embeddings, however, occupy separate regions of a shared space~\citep{liang2022modalitygap}, and contrastive encoders capture relations between objects poorly~\citep{yuksekgonul2023bow}.
 
@@ -215,46 +215,42 @@ The five systems use released code with the retrieval budgets and adaptations in
 % Draft only: what the change to the soft gate still needs. Hidden by \draftnotesfalse; delete before submission.
 \ifdraftnotes
 \clearpage
-\section{Checklist for the Re-run (draft only)}
+\section{Checklist for the Remaining Runs (draft only)}
 \label{app:todo}
 {\small\color{blue!55!black}
-\paragraph{Runs with the soft gate.}
+\paragraph{Done.} The \vgs{} row of Table~\ref{tab:main} with both answer LLMs on the four benchmarks, and full-context reading on CamRoll with its cost. Table~\ref{tab:main}, Table~\ref{tab:retrieval}, the first rows of Table~\ref{tab:long}, the CamRoll cell of Table~\ref{tab:cost}, Figure~\ref{fig:cost}, and the text of Sections~\ref{sec:res-main} and~\ref{sec:res-cost} use them.
+\paragraph{Runs still needed.}
 \begin{enumerate}
-\item \vgs{} with both answer LLMs on the four benchmarks. The lightweight answer LLM on CamRoll keeps its numbers, since no line changes there.
-\item \emph{w/o global index}: the 100 most similar rounds with the lengths that \ivg{} sets, lightweight answer LLM, four benchmarks.
 \item MemLens, lightweight answer LLM: every line at 300 characters, every line at 400 characters, and the hard threshold. These fill the top of Table~\ref{tab:length}.
-\item No new run: split the MemLens questions of run 1 and of the existing run with base lines by $H(h)$ of their history. This fills the bottom of Table~\ref{tab:length}.
+\item No new run: split the MemLens questions of the \vgs{} run and of the run with base lines by $H(h)$ of their history. This fills the bottom of Table~\ref{tab:length}.
+\item \emph{w/o global index}: the 100 most similar rounds with the lengths that \ivg{} sets, lightweight answer LLM, four benchmarks.
 \item \vgs{} on MemLens-64k and on the enlarged MemEye histories, and the three repeated runs behind the variation across runs.
 \end{enumerate}
-\paragraph{Tables and figures that take new numbers.}
+\paragraph{Numbers still taken from the previous configuration.}
 \begin{itemize}
-\item Table~\ref{tab:main}, the abstract, the introduction, and Section~\ref{sec:res-main}: every \vgs{} accuracy.
-\item Table~\ref{tab:ablation}: the rows \emph{\vgs{} (full)} and \emph{w/o global index}, and the loss of 6.0 points on MemLens stated in Section~\ref{sec:res-ablation}. Table~\ref{tab:ablation_full} follows.
+\item Table~\ref{tab:ablation}: the row \emph{w/o global index}. Table~\ref{tab:ablation_full} follows.
 \item Table~\ref{tab:length}: the grey cells and the cells marked --, and one paragraph in Section~\ref{sec:res-vis} that reads them.
-\item Figure~\ref{fig:access}, Table~\ref{tab:retrieval}, and Table~\ref{tab:select}: rounds opened and full-set recall of \vgs{}.
-\item Table~\ref{tab:cost}, Figure~\ref{fig:cost}, and Table~\ref{tab:latency}: cost and latency of \vgs{}.
-\item Table~\ref{tab:long} and Table~\ref{tab:std}: the \vgs{} rows.
+\item Figure~\ref{fig:access}, Table~\ref{tab:select}: rounds opened and full-set recall of \vgs{}.
+\item Table~\ref{tab:cost}, Figure~\ref{fig:cost}, and Table~\ref{tab:latency}: cost and latency of \vgs{}. The new accuracies are plotted at the earlier costs.
+\item Table~\ref{tab:long}: MemLens-64k and the enlarged MemEye histories. Table~\ref{tab:std}: the \vgs{} rows.
 \item Figure~\ref{fig:vis}, Table~\ref{tab:gate}, and the statistics of Appendix~\ref{app:vis}: recompute with \texttt{scripts/p28\_gate\_stats.py --tex} and \texttt{scripts/p23\_figures.py gate} on the machine that holds the image descriptions of the runs; this adds the CamRoll lines.
 \end{itemize}
-\paragraph{Expected ranges.} These are predictions from earlier measurements, given so that a result far outside them is checked before it is reported. They are not results, and a number inside its range is not thereby correct.
+\paragraph{Expected ranges.} These are predictions from the measurements above, given so that a result far outside them is checked before it is reported. They are not results, and a number inside its range is not thereby correct. The earlier prediction for \vgs{} on MemLens with the lightweight answer LLM, 46.5 to 50.5, was below the measured 51.3, so treat the ranges as rough.
 
 \begin{center}
 \tabfont\footnotesize\setlength{\tabcolsep}{1.5pt}
 \begin{tabularx}{\columnwidth}{l|YYYY}
 \toprule
-\textbf{\vgs{} run} & \cME\textbf{ME} & \cML\textbf{ML} & \cVM\textbf{VM} & \cCR\textbf{CR} \\
+\textbf{Run} & \cME\textbf{ME} & \cML\textbf{ML} & \cVM\textbf{VM} & \cCR\textbf{CR} \\
 \midrule
-Lightweight & \mbox{52--56.5} & \mbox{46.5--50.5} & \mbox{55.5--59.5} & 82.7 \\
-Strong & \mbox{77--81.5} & \mbox{66--71} & \mbox{91--94} & \mbox{88.5--91.5} \\
-w/o global index & \mbox{48.5--53} & \mbox{45--49.5} & \mbox{50--54.5} & \mbox{80--83} \\
+w/o global index & \mbox{48.5--53} & \mbox{46.5--52} & \mbox{50--54.5} & \mbox{80--83} \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
 \begin{itemize}
-\item \emph{Basis, lightweight answer LLM.} MemEye: the gate changes 4\% of the lines, so the earlier 54.3 should hold within the variation between runs of about 2 points. MemLens: the earlier 51.3 included per-round notes, which the method no longer uses; lines of 600 characters without notes gave 48.3, and base lines gave 45.3. \textbf{A MemLens result below 51.3 is expected.} VisualMem: 56.9 with base lines and 17\% of the lines lengthened. CamRoll: no line changes, so a re-run should return 82.7 within 1.5 points.
-\item \emph{Basis, strong answer LLM.} With base lines it gave 79.3, 58.4, 92.5, and 89.9; on MemLens the longer lines should recover most of the distance to the earlier 69.3.
-\item \emph{Basis, Table~\ref{tab:length}.} The lengths between 200 and 600 characters should fall between 45.3 and the \ivg{} result, in the order of their lengths; differences below 2 points between neighbouring rows are within the variation between runs. The split by $H(h)$ predicts a direction only: the gain should be largest in the third with the lowest visibility. The three thirds must average to the \emph{All} column.
+\item \emph{Basis, w/o global index.} The earlier row was 50.7, 51.3, 51.9, and 81.6; the retrieval LLM on the 100 most similar rounds with base lines gave 45.3 on MemLens.
+\item \emph{Basis, Table~\ref{tab:length}.} The lengths between 200 and 600 characters should fall between the measured 45.3 and 51.3, in the order of their lengths; differences below 2 points between neighbouring rows are within the variation between runs. The split by $H(h)$ predicts a direction only: the gain should be largest in the third with the lowest visibility. The three thirds must average to the \emph{All} column, a gain of 6.0 points.
 \item \emph{When a result is outside its range,} check in this order: (1) the count of failed records in the result file, since a failed judgment is stored as score 0; (2) the judge, which must be the Qwen judge for MemLens and returns 0 without an error when its key has expired; (3) the flags \texttt{--vis\_rule g:0.8:0.1:600 --vis\_scope user --compact noassist,shortid,telegraph}; (4) that the code includes the fix of the line-length cache, needed for VisualMem; (5) the number of questions: 371, 466, 696 for MemEye, MemLens-32k test, VisualMem; (6) that the run with base lines still reproduces 45.3 on MemLens. If all six pass, the result stands and the range was wrong.
 \end{itemize}
 \paragraph{Unchanged.} RAG, hybrid retrieval, reranking, full context, and the memory systems; the rows \emph{w/o \gmi{}} and \emph{w/o \ivg{}} and the lower block of Table~\ref{tab:ablation}; Table~\ref{tab:selectors} and Table~\ref{tab:swap}.

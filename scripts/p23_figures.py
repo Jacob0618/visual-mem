@@ -44,7 +44,8 @@ COL_W, TEXT_W = 3.03, 6.30                      # inches
 INK, INK2, GRID = "#191919", "#555555", "#e3e3e3"
 BLUE, BLUE_L = "#5289C6", "#8BBAE1"             # ordinal pair, validated (--ordinal)
 VERM, VERM_L = "#DC7B44", "#E7A77C"             # ordinal pair, validated (--ordinal)
-GREEN, PURPLE = "#007F68", "#6A4FA9"
+BLUE_D, VERM_D = "#2F5F99", "#B5521F"           # darker steps for text on white (labels next to the marks)
+GREEN, PURPLE ="#007F68", "#6A4FA9"
 GREY, GREY_L = "#8c8c8c", "#c9c9c9"
 BAND = "#F3F5F8"                                # background band behind a group of bars
 HATCH = "/////"
@@ -94,97 +95,94 @@ def save(fig, name, width, height, inputs, note):
 
 # ------------------------------------------------------------------------------------------- Figure 1
 def fig1():
+    """Figure 1, three claims in three panels (design notes: section 7 of paper_acl/figure_sources/overview/OVERVIEW_FIGURE_GUIDE.md).
+    One meaning per colour: blue = accuracy of RAG or of the answer LLM, hollow ink = full context (the reference),
+    orange = what is lost. No hatching, no background bands; gaps are written as numbers next to their marks."""
     rows = list(csv.DictReader((SRC / "rag_accuracy.csv").open()))
     rag = np.array([100 * float(r["rag_accuracy"]) for r in rows])
     full = np.array([100 * float(r["full_context_accuracy"]) for r in rows])
     names = ["LoCoMo", "LongMemEval-S", "MemEye", "MemLens", "VisualMem"]
+    multi = [False, False, True, True, True]
     rep = list(csv.DictReader((SRC / "representation_memeye.csv").open()))
     pooled = {}
     for cond in ("original_images_low_res", "detailed_descriptions", "short_descriptions"):
         rr = [r for r in rep if r["condition"] == cond]
         pooled[cond] = 100 * sum(float(r["accuracy"]) * int(r["n"]) for r in rr) / sum(int(r["n"]) for r in rr)
 
-    W, H = COL_W, 3.12
+    W, H = COL_W, 2.95
     fig = plt.figure(figsize=(W, H), layout="constrained")
-    axd = fig.subplot_mosaic([["a", "a"], ["b", "c"]], height_ratios=[1.0, 0.95], width_ratios=[1.0, 1.12])
-    fig.get_layout_engine().set(w_pad=0.03, h_pad=0.045, wspace=0.04, hspace=0.06)
+    axd = fig.subplot_mosaic([["a", "a"], ["b", "c"]], height_ratios=[1.0, 0.88], width_ratios=[1.0, 1.0])
+    fig.get_layout_engine().set(w_pad=0.03, h_pad=0.05, wspace=0.05, hspace=0.07)
+    bold = dict(fontweight="bold")
 
-    # (a) RAG accuracy and the gap to full-context reading
+    # (a) RAG against full-context reading: one pair of marks per benchmark, the gap as a bar between them
     ax = axd["a"]
-    x = np.array([0.0, 1.25, 2.75, 3.75, 4.75])
-    w = 0.62
-    ax.axvspan(-0.55, 1.80, color=BAND, lw=0, zorder=0)
-    ax.axvspan(2.20, 5.30, color=BAND, lw=0, zorder=0)
-    for xi, r, f in zip(x, rag, full):
-        ax.bar(xi, r, w, color=BLUE, zorder=2)
-        lost(ax, xi, r, f - r, w)
-        ax.text(xi, r - 1.0, f"{r:.1f}", ha="center", va="top", color=INK, fontsize=6.4, fontweight="bold", zorder=4)
-        ax.text(xi, f + 0.6, f"+{f - r:.1f}", ha="center", va="bottom", fontsize=6.6, fontweight="bold", zorder=4)
-    ax.set_xlim(-0.55, 5.30)
-    ax.set_ylim(60, 107)
-    ax.set_yticks([60, 70, 80, 90, 100])
-    ax.set_ylabel("Accuracy (%)")
-    ax.set_xticks(x, names, fontsize=6.3)
-    ax.tick_params(axis="x", length=0, pad=2.5)
-    ax.text(0.625, 105.6, "Text memory", ha="center", va="center", fontsize=6.8, fontweight="bold")
-    ax.text(3.75, 105.6, "Multimodal memory", ha="center", va="center", fontsize=6.8, fontweight="bold")
-    # axis break: the accuracy axis starts at 60
-    for dy in (0.045, 0.085):
-        ax.plot([-0.022, 0.022], [dy - 0.018, dy + 0.018], transform=ax.transAxes, color=INK, linewidth=0.6, clip_on=False, zorder=5)
-    ax.set_title("(a) RAG and full-context reading")
-    ax.legend(handles=[Patch(facecolor=BLUE, label="RAG"),
-                       Patch(label="gap to full context (points)", **MISS)],
-              loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=2, handlelength=1.5, handleheight=0.8,
-              columnspacing=1.4, handletextpad=0.45, borderaxespad=0.0)
+    x = np.array([0.0, 1.22, 2.62, 3.62, 4.62])
+    for xi, r, f, m in zip(x, rag, full, multi):
+        ax.plot([xi, xi], [r, f], color=VERM_L if m else GREY_L, linewidth=5.2, solid_capstyle="butt", zorder=2)
+        ax.plot([xi - 0.21, xi + 0.21], [f, f], color=INK, linewidth=1.1, zorder=4)                      # full context
+        ax.plot([xi], [r], marker="o", markersize=5.6, markerfacecolor=BLUE, markeredgecolor="white", markeredgewidth=0.6,
+                linestyle="", zorder=5)                                                                   # RAG
+        ax.text(xi, r - 2.3, f"{r:.1f}", ha="center", va="top", fontsize=6.3, color=BLUE_D)
+        ax.text(xi, f + 1.1, f"{f:.1f}", ha="center", va="bottom", fontsize=6.3, color=INK)
+        ax.text(xi + 0.30, (r + f) / 2 if m else r, f"−{f - r:.1f}", ha="left", va="center", fontsize=6.9 if m else 6.2,
+                color=VERM_D if m else GREY, fontweight="bold" if m else "normal")
+    ax.axvline(1.95, color=GRID, linewidth=0.7, linestyle=(0, (3, 2)), zorder=1)
+    ax.set_xlim(-0.55, 5.32); ax.set_ylim(57, 106)
+    ax.set_yticks([60, 70, 80, 90, 100]); ax.set_ylabel("Accuracy (%)")
+    ax.yaxis.grid(True, color=GRID, linewidth=0.5)
+    ax.set_xticks(x, names, fontsize=6.1); ax.tick_params(axis="x", length=0, pad=2.0)
+    ax.text(0.61, 104.2, "Text memory", ha="center", va="center", fontsize=6.6, color=INK2, fontstyle="italic")
+    ax.text(3.62, 104.2, "Multimodal memory", ha="center", va="center", fontsize=6.6, color=INK2, fontstyle="italic")
+    ax.set_title("(a) RAG trails full context on multimodal memory", **bold)
+    ax.legend(handles=[Line2D([], [], color=INK, linewidth=1.1, label="full context"),
+                       Line2D([], [], marker="o", markersize=5.0, markerfacecolor=BLUE, markeredgecolor="white", markeredgewidth=0.6,
+                              linestyle="", label="RAG"),
+                       Patch(facecolor=VERM_L, label="gap (points)")],
+              loc="lower left", bbox_to_anchor=(0.0, 0.0), ncol=1, fontsize=5.9, handlelength=1.2, handleheight=0.7,
+              labelspacing=0.25, handletextpad=0.5, borderaxespad=0.35)
 
     # (b) evidence rounds outside the rounds that RAG reads in (a): same five benchmarks, same budgets
     ax = axd["b"]
     tr = {r["benchmark"]: r for r in csv.DictReader((SRC / "text_evidence_rank.csv").open())}
     miss = [float(tr["LoCoMo"]["beyond50_pct"]), float(tr["LongMemEval-S"]["beyond30_pct"]), float(tr["MemEye"]["beyond30_pct"]),
             float(tr["MemLens-32k"]["beyond30_pct"]), float(tr["VisualMem"]["beyond30_pct"])]
-    yb = np.array([4.25, 3.25, 2.0, 1.0, 0.0])
-    ax.axhspan(2.72, 4.80, color=BAND, lw=0, zorder=0)
-    ax.axhspan(-0.55, 2.53, color=BAND, lw=0, zorder=0)
-    for y, v in zip(yb, miss):
-        lost(ax, y, 0, v, 0.60, horizontal=True)
-        ax.text(v + 1.6, y, f"{v:.1f}", ha="left", va="center", fontsize=6.4, fontweight="bold", zorder=4)
-    ax.set_yticks(yb, names, fontsize=6.0)
-    ax.set_xlim(0, 74)
-    ax.set_xticks([0, 20, 40, 60])
-    ax.set_xlabel("Evidence rounds (%)", labelpad=1.5)
-    ax.set_ylim(-0.55, 4.80)
-    ax.tick_params(axis="y", length=0, pad=2.5)
-    ax.text(72.5, 3.75, "text", ha="right", va="center", fontsize=6.0, fontstyle="italic", color=INK2)
-    ax.text(72.5, 1.50, "multimodal", ha="right", va="center", fontsize=6.0, fontstyle="italic", color=INK2)
-    ax.set_title("(b) Evidence that RAG misses")
+    yb = np.array([4.3, 3.3, 2.0, 1.0, 0.0])
+    for y, v, m in zip(yb, miss, multi):
+        ax.barh(y, v, 0.62, color=VERM if m else GREY_L, zorder=2)
+        ax.text(v + 1.8, y, f"{v:.0f}%", ha="left", va="center", fontsize=6.4, color=VERM_D if m else GREY,
+                fontweight="bold" if m else "normal", zorder=4)
+    ax.set_yticks(yb, ["LoCoMo", "LongMemEval-S", "MemEye", "MemLens", "VisualMem"], fontsize=6.0)
+    ax.set_xlim(0, 76); ax.set_xticks([0, 25, 50, 75]); ax.xaxis.grid(True, color=GRID, linewidth=0.5)
+    ax.set_xlabel("Evidence rounds not retrieved (%)", labelpad=1.5)
+    ax.set_ylim(-0.6, 4.9); ax.tick_params(axis="y", length=0, pad=2.5)
+    ax.axhline(2.65, color=GRID, linewidth=0.7, linestyle=(0, (3, 2)), zorder=1)
+    ax.set_title("(b) RAG misses evidence", **bold)
 
-    # (c) reading the annotated evidence as images or as descriptions (MemEye)
+    # (c) reading the annotated evidence as images or as descriptions (MemEye); dashed line = original images
     ax = axd["c"]
     labels = ["original\nimages", "detailed\ndescriptions", "short\ndescriptions"]
     vals = [pooled["original_images_low_res"], pooled["detailed_descriptions"], pooled["short_descriptions"]]
-    yy = np.array([2, 1, 0])
-    ref = vals[0]
-    for y, v in zip(yy, vals):
-        ax.barh(y, v, 0.60, color=BLUE, zorder=2)
-        if ref - v > 0.05:
-            lost(ax, y, v, ref - v, 0.60, horizontal=True)
-        ax.text(v - 1.5, y, f"{v:.1f}", ha="right", va="center", color=INK, fontsize=6.4, fontweight="bold", zorder=4)
-    ax.text((vals[2] + ref) / 2, 0, f"−{ref - vals[2]:.1f}", ha="center", va="center", fontsize=6.4, fontweight="bold", zorder=4,
-            bbox=dict(boxstyle="round,pad=0.12", facecolor=MISS["facecolor"], edgecolor="none"))
+    yy = np.array([2, 1, 0]); ref = vals[0]
+    for y, v, col in zip(yy, vals, (BLUE, BLUE_L, BLUE_L)):
+        ax.barh(y, v, 0.62, color=col, zorder=2)
+        ax.text(v - 1.8, y, f"{v:.1f}", ha="right", va="center", color="white" if col == BLUE else INK, fontsize=6.4, zorder=4)
+    ax.plot([ref, ref], [-0.6, 2.31], color=INK, linewidth=0.7, linestyle=(0, (1.5, 1.5)), zorder=3)
+    ax.annotate("", xy=(vals[2] + 0.8, -0.13), xytext=(ref - 0.6, -0.13),
+                arrowprops=dict(arrowstyle="-|>", color=VERM, linewidth=1.1, mutation_scale=6, shrinkA=0, shrinkB=0), zorder=4)
+    ax.text((vals[2] + ref) / 2 + 1.0, -0.04, f"−{ref - vals[2]:.1f}", ha="center", va="bottom", fontsize=6.9, color=VERM_D, fontweight="bold")
     ax.set_yticks(yy, labels, fontsize=6.0)
-    ax.set_xlim(0, 82)
-    ax.set_xticks([0, 20, 40, 60, 80])
+    ax.set_xlim(0, 84); ax.set_xticks([0, 25, 50, 75]); ax.xaxis.grid(True, color=GRID, linewidth=0.5)
     ax.set_xlabel("Accuracy on MemEye (%)", labelpad=1.5)
-    ax.set_ylim(-0.55, 2.55)
-    ax.tick_params(axis="y", length=0, pad=2.5)
-    ax.set_title("(c) Images or descriptions")
+    ax.set_ylim(-0.6, 2.6); ax.tick_params(axis="y", length=0, pad=2.5)
+    ax.set_title("(c) Summaries lose detail", **bold)
     save(fig, "rag_motivation", W, H,
          ["paper_acl/figure_sources/rag_motivation/rag_accuracy.csv",
           "paper_acl/figure_sources/rag_motivation/text_evidence_rank.csv (scripts/p23_text_ranks.py; multimodal rows from results/p16/ranks_*.json)",
           "paper_acl/figure_sources/rag_motivation/representation_memeye.csv"],
-         "(a) accuracy axis starts at 60 (break marked); (b) share of evidence rounds ranked beyond the budget of (a): 50 rounds "
-         "(100 turns) on LoCoMo, 30 rounds elsewhere; (c) pools the two MemEye halves by question count: "
-         + ", ".join(f"{k}={v:.2f}" for k, v in pooled.items()))
+         "(a) marks, not bars: the accuracy axis runs from 57 to 106; the short horizontal line is full-context reading, the dot is RAG; "
+         "(b) share of evidence rounds ranked beyond the budget of (a): 50 rounds (100 turns) on LoCoMo, 30 rounds elsewhere; "
+         "(c) pools the two MemEye halves by question count: " + ", ".join(f"{k}={v:.2f}" for k, v in pooled.items()))
 
 
 # ------------------------------------------------------------------------------------------- Figure: access
