@@ -1,3 +1,4 @@
+\ifextlimits
 \section{Extended Limitations and Robustness Checks}
 \label{app:robust}
 
@@ -34,6 +35,8 @@ This appendix gathers the caveats of our evaluation and the checks behind the ma
 \paragraph{Design choices revised during development.} The gate was revised twice. After first runs on MemEye, MemLens, and VisualMem, it moved from the question to the history level and sent histories with low visibility to a widened reading path that differed between the two answer LLMs. It then became the per-round soft gate of Section~\ref{sec:gate}, after results on all four benchmarks were known. This last revision removed the paths that were specific to each answer LLM and tuned no parameter; Table~\ref{tab:swap} reports what these paths added. All reported results use the final configuration.
 
 \paragraph{Models and baselines.} The retrieval and answer LLMs, the captioner, and one judge are Gemini models. The memory-system baselines run with released code and our shared models, and cost comparisons depend on one provider's prices and caching terms. Assistant replies are not indexed, so evidence stated only by the assistant must be found through the user's turns.
+
+\fi % end of \ifextlimits
 
 \section{Prompts}
 \label{app:prompts}
@@ -129,7 +132,7 @@ Table~\ref{tab:retrieval} varies the retrieval budget and adds two stronger retr
 
 Table~\ref{tab:ablation} removes one design choice of \vgs{} at a time. Without \gmi{} there is no index to retrieve from, and the method is RAG@40. Without \ivg{}, every index line keeps the base length $L_0$. Without the global index, the retrieval LLM reads only the index lines of the 100 rounds most similar to the question, with the lengths that \ivg{} sets. The bottom block keeps this 100-round index with base lines and replaces the retrieval LLM by cosine retrieval of the same number of rounds or by a ranking of the 100 lines. The same LLM produces this ranking from the retrieval instruction, and the ranking is cut at the number of rounds the retrieval LLM chose. Table~\ref{tab:ablation_full} adds the ranking cut at eight rounds, which changes both the output rule and the budget. MemLens histories contain at most 83 rounds, so the 100-round index covers the whole history.
 
-\paragraph{Full-set recall.} Tables~\ref{tab:selectors}, \ref{tab:select}, and \ref{tab:ablation_full} report full-set recall (\fsr{}), the share of questions for which the rounds handed to the answer LLM contain all the annotated evidence rounds, that is, the mean of $\mathbf{1}[G(q)\subseteq S(q)]$ for the opened rounds $S(q)$. It is the per-question form of the all-recall measure used in multi-hop retrieval~\citep{gutierrez2024hipporag}. \fsr{} depends on the number of rounds read: top-40 retrieval can reach a higher \fsr{} than seven rounds chosen by the retrieval LLM and still answer less accurately, so Table~\ref{tab:select} reports both. A lower \fsr{} can also come with a higher accuracy: on MemLens, the retrieval LLM opens 4.2 rounds per question from the lengthened lines against 5.8 from base lines and has a lower \fsr{}, yet the answers are more accurate.
+\paragraph{Full-set recall.} \ifextlimits Tables~\ref{tab:selectors}, \ref{tab:select}, and \ref{tab:ablation_full} report\else Tables~\ref{tab:select} and~\ref{tab:ablation_full} report\fi{} full-set recall (\fsr{}), the share of questions for which the rounds handed to the answer LLM contain all the annotated evidence rounds, that is, the mean of $\mathbf{1}[G(q)\subseteq S(q)]$ for the opened rounds $S(q)$. It is the per-question form of the all-recall measure used in multi-hop retrieval~\citep{gutierrez2024hipporag}. \fsr{} depends on the number of rounds read: top-40 retrieval can reach a higher \fsr{} than seven rounds chosen by the retrieval LLM and still answer less accurately, so Table~\ref{tab:select} reports both. A lower \fsr{} can also come with a higher accuracy: on MemLens, the retrieval LLM opens 4.2 rounds per question from the lengthened lines against 5.8 from base lines and has a lower \fsr{}, yet the answers are more accurate.
 
 \input{sections_polished/tab_select}
 

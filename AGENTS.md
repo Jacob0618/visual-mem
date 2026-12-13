@@ -503,3 +503,7 @@ History-level means dilute the effect with the lines that needed nothing: keep t
   "Accuracy follows visibility". No `\pred` cell is left. To fit page 8 (now full to the last line without draft notes):
   four clauses cut in 5.3 / 5.4, one sentence shortened in Related Work and in the Conclusion. Pending: strong-answer-LLM
   ablation (running on the user's side); MemEye `w/o IVG` 53.0 against 54.3 was not re-checked.
+- Review build (2026-12-13, user's request, for a pass through an automatic reviewer): `main_polished.tex` now has
+  `\draftnotesfalse` (blue draft notes and the checklist hidden) and a new flag `\extlimitsfalse` that hides Appendix A
+  "Extended Limitations and Robustness Checks" with tab_selectors and the three pointers to it (Section 5.3, Limitations,
+  Ablation Protocol). Nothing was deleted: set both flags to true to restore. 19 pages, main text ends on page 8.
