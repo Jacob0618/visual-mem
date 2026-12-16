@@ -527,3 +527,36 @@ History-level means dilute the effect with the lines that needed nothing: keep t
   (50.6) repeats VGS (51.3) and the bottom-block row `retrieval LLM` (45.3, old run) repeats `w/o IVG` (46.8).
 - Page budget: without Table 3 the main text ends on page 8 with about 13 lines free; the sentences cut on 2026-12-13
   (CamRoll clause in 5.3 / 5.4, Conclusion, Related Work) are restored. 18 pages in the review build.
+
+## Phase 31 notes (the method is renamed ContactSheet; where the gains come from; 2026-12-16; NOT committed when written)
+- Trigger: an automatic reviewer said the name "Visibility-Gated Set Reading" points at the two parts with the weakest
+  evidence (IVG gains on MemLens only; the row `w/o set output (ranking)` loses nothing). The user's decision: change the
+  name to one that echoes the introduction's story, so that it cannot collide with the module names in the ablation.
+  The method is now **ContactSheet** (the exact form is my choice; macro `\vgs` in `main_polished.tex`, defined as
+  `Contact\-Sheet` so that TeX may split it at that point only). GMI and IVG keep their names. "VGS" and "Set Reading"
+  no longer appear in the PDF; file names (`vgs_access.pdf`), labels, the macro name and the code keep `vgs`.
+  Title, the two limitations and the contact-sheet story are unchanged.
+- Where the gain comes from, lightweight answer LLM (`results/p16/paper_stats.json`, key `story`; ME / ML / VM / CR):
+  GMI with base lines over RAG@40 +3.7 / -0.2 / +11.9 / +10.3, IVG on top +1.3 / +4.5 / +1.0 / 0. Gain on the questions
+  where RAG@40 misses evidence +6.2 / +6.7 / +22.1 / +16.8, on those where it holds all of it +4.9 / +3.0 / +1.9 / +9.2;
+  share of the total gain from the missed-evidence questions 11% / about 55% (old MemLens configuration) / 93% / about
+  20%. So "evidence access" explains VisualMem; on MemEye and CamRoll most of the gain comes from questions whose
+  evidence RAG@40 already retrieves, where the retrieval LLM returns about seven rounds instead of forty; on MemLens the
+  whole gain is IVG (46.8 without it, RAG@40 47.0). Do not write "nine tenths of the gain" without naming VisualMem.
+- Paper: contributions = finding, method (both modules in one bullet), experiments. Section 5.2 is "Where the Gains
+  Come From" with two run-in paragraphs (evidence that similarity ranks low; the same evidence in fewer rounds);
+  Section 5.3 starts with "The two modules matter on different benchmarks"; Section 2 has one sentence on larger
+  budgets (CamRoll, lightweight answer LLM: 75.4 with 10 rounds, 72.4 with 40). Figure 3(b) labels both bars and its
+  axis labels no longer name the method; the cost figure's legend says "ContactSheet (ours)"; the overview figure's last
+  column is titled "Reading" and `figure_sources/overview/overview_reference.png` was re-exported (cropped from the
+  built PDF, page 3, at 420 dpi). Table rows say `ContactSheet` without "(ours)" (the name with "(ours)" does not fit
+  the first column of the cost table); `tab_long` heads its columns "Ours".
+- Page budget: the name is nine characters longer and occurs about thirty times in the main text. To keep the
+  Introduction on page 2 (Figure 2 then stays at the top of page 3; the user dislikes an introduction that runs onto the
+  next page) the abstract does not explain the name and the bullets are short. To end the main text on page 8: the
+  cosine prefilter moved from Section 3.1 to the appendix paragraph "Index size", the caching paragraph lost one
+  clause, Section 5.5 no longer repeats the cost ratio to full context, and the Conclusion names no module. State
+  after this phase (review build: draft notes and Appendix A hidden): 19 pages, the Conclusion ends on page 8 with
+  about four lines free, 0 overfull boxes, no split name.
+- After any edit of Sections 1-7, check that the name is not split across lines (search the PDF text for
+  "Contact-" at a line end) and reword the sentence if it is.

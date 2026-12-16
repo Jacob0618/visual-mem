@@ -1,4 +1,4 @@
-\section{Visibility-Gated Set Reading}
+\section{ContactSheet}
 \label{sec:method}
 
 As Figure~\ref{fig:overview} shows, \vgs{} keeps the raw history as RAG does and changes how evidence is located and read. Its two modules follow the two limitations of Section~\ref{sec:problem}. The Global Memory Index (\gmi{}) gives a retrieval LLM a view of the whole history for locating evidence, and the answer LLM reads the original rounds:
@@ -16,8 +16,6 @@ where $I(h)$ is the index of the history $h$ and $S(q)$ the set of rounds to ope
 \paragraph{Evidence retrieval.}
 \label{sec:select}
 Given the index and the question, the retrieval LLM returns the set $S(q)$ of Eq.~\ref{eq:ret} and chooses its size, up to $N{=}40$ rounds. Unlike the per-round scores of RAG, this choice conditions on all lines of the index at once, so the retrieval LLM can resolve references across rounds and choose a round that shares little with the question. Its prompt, given in Appendix~\ref{app:prompts}, asks for all potential evidence, including members of a referenced group, rounds that define the question's labels, and images whose short descriptions leave their relevance uncertain. The retrieval LLM reads only the index and never sees the images.
-
-For histories beyond the retrieval LLM's context limit, a cosine prefilter can restrict the index to $P$ candidate rounds. The main benchmarks fit without this restriction.
 
 \paragraph{Reading.}
 \label{sec:read}
@@ -55,4 +53,4 @@ The index is therefore deterministic and can be cached. We set $L_0{=}200$ and $
 \subsection{Caching}
 \label{sec:cache}
 
-For persistent histories, \vgs{} caches the index for each user and history version, and retrieval calls send only the question against the cached prefix~\citep{gim2023promptcache}. Measured costs include cache creation and storage. Compressing the lines with deterministic rules, a simple form of prompt compression~\citep{jiang2023llmlingua}, halves the index without changing what the retrieval LLM can find: on VisualMem, the index shrinks from 99k to 44k tokens, and with either index it opens the answer-bearing image for 79\% of the questions.
+For persistent histories, \vgs{} caches the index for each user and history version, and retrieval calls send only the question against the cached prefix~\citep{gim2023promptcache}. Measured costs include cache creation and storage. Compressing the lines with deterministic rules, a simple form of prompt compression~\citep{jiang2023llmlingua}, shrinks the VisualMem index from 99k to 44k tokens, and with either index the retrieval LLM opens the answer-bearing image for 79\% of the questions.

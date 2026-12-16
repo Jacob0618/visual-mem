@@ -21,24 +21,26 @@
 
 \paragraph{Memory systems.} RAG@40 is more accurate than the five memory systems in 39 of 40 comparisons, so the advantage of simple retrieval over memory systems extends from text to multimodal memory. The three systems that write text records at ingestion fall furthest behind, by 26 to 52 points on MemEye and MemLens with the strong answer LLM, which matches the loss of visual detail described in Section~\ref{sec:problem}. \vgs{} is more accurate than every memory system on every benchmark.
 
-\subsection{Reaching Evidence That Similarity Misses}
+\subsection{Where the Gains Come From}
 \label{sec:res-select}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures_polished/vgs_access.pdf}
-\caption{\textbf{\vgs{} opens the evidence that similarity ranks low.} (a)~Share of evidence rounds that \vgs{} opens, by similarity rank. (b)~Gain of \vgs{} over RAG@40 with the lightweight answer LLM, on the questions where RAG@40 misses evidence and on the others. ME, ML, VM, and CR denote MemEye, MemLens, VisualMem, and CamRoll.}
+\caption{\textbf{\vgs{} opens low-ranked evidence and gains on both groups of questions.} (a)~Share of evidence rounds that \vgs{} opens, by similarity rank. (b)~Gain of \vgs{} over RAG@40 with the lightweight answer LLM, on the questions where RAG@40 misses evidence and on the others. ME, ML, VM, and CR denote MemEye, MemLens, VisualMem, and CamRoll.}
 \label{fig:access}
 \end{figure}
 
-Figure~\ref{fig:access} relates these gains to evidence access. RAG@40 never opens a round ranked beyond 40, whereas \vgs{} opens most of these rounds: 85\% on MemEye, 72\% on VisualMem, and 61\% on CamRoll. It does so with a small budget, since the retrieval LLM opens four to seven rounds per question. The accuracy gain follows this evidence. On VisualMem and CamRoll, \vgs{} gains far more on the questions for which RAG@40 misses evidence than on the others, 22.1 against 1.9 points on VisualMem, so these questions account for more than nine tenths of the gain there. MemLens is the exception: \vgs{} rarely opens low-ranked rounds there, and its gain comes from \ivg{}.
+\paragraph{Evidence that similarity ranks low.} As shown in Figure~\ref{fig:access}, the gains with the lightweight answer LLM have two sources. RAG@40 never opens an evidence round ranked beyond 40, whereas \vgs{} opens most of them: 85\% on MemEye, 72\% on VisualMem, and 61\% on CamRoll. On VisualMem, where RAG@40 misses evidence for more than half of the questions, these questions account for over nine tenths of the gain, 22.1 points against 1.9 on the others.
+
+\paragraph{The same evidence in fewer rounds.} On MemEye and CamRoll, RAG@40 misses evidence for about one question in ten, and most of the gain comes from questions whose evidence it retrieves in full, on which \vgs{} gains 4.9 and 9.2 points. Their evidence is already among the forty rounds of RAG, and the retrieval LLM returns about seven. Cosine retrieval of the same size is 4.2 and 6.3 points less accurate (Table~\ref{tab:ablation}), so the gain depends on which rounds are read as well as on how many. MemLens is the exception: the retrieval LLM rarely opens low-ranked rounds there, and the gain comes from \ivg{}.
 
 \subsection{Ablation Study}
 \label{sec:res-ablation}
 
 \input{sections_polished/tab_ablation}
 
-\paragraph{Both modules contribute.} Table~\ref{tab:ablation} removes one design choice of \vgs{} at a time. Without \gmi{}, the method reduces to RAG@40 and loses 4.3 to 12.9 points. Without \ivg{}, every line keeps the base length. Accuracy is then unchanged on CamRoll, where the gate changes no line, and falls most on MemLens, by 4.5 points, where it lengthens more than half of the lines.
+\paragraph{The two modules matter on different benchmarks.} Table~\ref{tab:ablation} removes one design choice of \vgs{} at a time. Without \ivg{}, every line keeps the base length. Accuracy is then unchanged on CamRoll, where the gate changes no line, and changes little on MemEye and VisualMem, so \gmi{} carries the gain on these three benchmarks. On MemLens, where the gate lengthens more than half of the lines, accuracy falls by 4.5 points to the level of RAG@40, so the gain there depends on \ivg{}.
 
 \paragraph{The retrieval LLM needs the whole index.} Limiting the index to the 100 rounds most similar to the question costs 5.7 points on VisualMem, where these rounds miss part of the evidence for 40\% of the questions, and 4.5 points on MemEye. On this smaller index, replacing the retrieval LLM with cosine retrieval of the same size lowers accuracy by 4 to 13 points, while a ranking of the lines by the same LLM performs about as well as its set. The gain therefore comes from reading the index lines together, and the form of the output matters little. It also depends on which model serves as the retrieval LLM: GPT-5-mini reproduces the gain on MemLens but not on VisualMem, and two open-weight models do not reproduce it\ifextlimits{} (Appendix~\ref{app:robust})\fi.
 
@@ -63,4 +65,4 @@ Figure~\ref{fig:access} relates these gains to evidence access. RAG@40 never ope
 
 \input{sections_polished/tab_cost}
 
-Table~\ref{tab:cost} reports the cost in US dollars per 1,000 questions. The retrieval LLM adds one call that reads the index, and opening fewer rounds offsets part of it. With the strong answer LLM, \vgs{} costs less than RAG@40 on MemEye, about the same on MemLens, and 1.4 to 2.6 times as much on CamRoll and VisualMem, whose indexes hold tens of thousands of tokens. It stays far below full-context reading, which costs about seven times as much on VisualMem and twelve times as much on CamRoll. With the lightweight answer LLM the retrieval call dominates, and \vgs{} costs about two to seven times as much as RAG@40, at most 6.6 dollars per 1,000 questions. Median answer latency ranges from 5.0 to 14.0~s, against 5.4 to 16.5~s for RAG@40.
+Table~\ref{tab:cost} reports the cost in US dollars per 1,000 questions. The retrieval LLM adds one call that reads the index, and opening fewer rounds offsets part of it. With the strong answer LLM, our method costs less than RAG@40 on MemEye, about the same on MemLens, and 1.4 to 2.6 times as much on CamRoll and VisualMem, whose indexes hold tens of thousands of tokens. It stays far below full-context reading. With the lightweight answer LLM the retrieval call dominates, and it costs about two to seven times as much as RAG@40, at most 6.6 dollars per 1,000 questions. Median answer latency ranges from 5.0 to 14.0~s, against 5.4 to 16.5~s for RAG@40.

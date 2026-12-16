@@ -1,4 +1,4 @@
-% Figure 2: overview of Visibility-Gated Set Reading (TikZ, 16 x 9.3 cm; included by sections_polished/01_intro.tex).
+% Figure 2: overview of ContactSheet (TikZ, 16 x 9.3 cm; included by sections_polished/01_intro.tex).
 % Top row: raw memory -> Global Memory Index (one strip of cells per round; the text part of a line has L(r) characters)
 % -> retrieval LLM -> evidence set (one set node linked to its member rounds) -> answer LLM.
 % Bottom row: the Index Visibility Gate in three steps: visibility of the base line, Gaussian soft gate, line length.
@@ -65,7 +65,7 @@
 \node[num] at (3.3,9.08) {1};
 \node[ttl] at (3.54,9.0) {Global Memory Index $I(h)$};
 \node[ttl] at (7.8,9.0) {Evidence Retrieval};
-\node[ttl] at (12.45,9.0) {Set Reading};
+\node[ttl] at (12.45,9.0) {Reading};
 % ====================================================================== raw memory: rounds with their images
 \foreach \y/\lab/\img in {7.93/12/1, 7.33/20/0, 6.73/37/1, 5.73/58/1, 5.13/61/1} {
   \draw[card] (0.05,\y-0.24) rectangle (2.65,\y+0.24);
@@ -130,7 +130,7 @@
 \draw[opens] (7.1,6.73) .. controls (7.45,6.68) and (7.5,6.5) .. (7.85,6.46);
 \draw[opens] (7.1,5.73) .. controls (7.45,5.78) and (7.5,5.92) .. (7.85,5.96);
 \draw[opens] (7.1,5.13) .. controls (7.45,5.18) and (7.5,5.42) .. (7.85,5.46);
-% ====================================================================== set reading: the original rounds are opened
+% ====================================================================== reading: the original rounds are opened
 \foreach \x/\lab in {12.85/12, 13.75/37, 14.65/58, 15.55/61} {
   \draw[card, draw=cSel!70, line width=0.6pt] (\x-0.38,7.55) rectangle (\x+0.38,8.65);
   \pic at (\x,8.36) {chat};

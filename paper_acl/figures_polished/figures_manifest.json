@@ -33,7 +33,7 @@
   "inputs": [
    "results/p16/paper_stats.json (story.vgs_opens, story.*complete)"
   ],
-  "note": "lightweight answer LLM; (a) share of evidence rounds in each similarity-rank bucket that VGS opens",
+  "note": "lightweight answer LLM; (a) share of evidence rounds in each similarity-rank bucket that ContactSheet opens",
   "width_in": 3.03
  },
  "vgs_gate": {

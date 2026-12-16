@@ -17,7 +17,7 @@ Conventions (scientific-visualization skill of K-Dense scientific-agent-skills, 
 dataviz skill): exact physical size (ACL column 3.03 in, text width 6.30 in), constrained layout, no tight bounding
 box, bars from a zero baseline (Fig. 1a keeps the 60-100 axis the paper already used and marks the break),
 one soft palette with a second encoding (hatching at 45 degrees, marker shape, direct labels), text in ink colours.
-    blue #5289C6       RAG / similarity retrieval            orange #DC7B44       VGS
+    blue #5289C6       RAG / similarity retrieval            orange #DC7B44       ContactSheet (ours)
     hatched orange     what RAG does not reach or loses      grey                 memory systems
 The palette (phase 27) is shared with the overview figure (sections_polished/fig_overview.tex): blue, orange, teal
 #007F68 and purple #6A4FA9 pass the dataviz validator with --pairs all (worst pair: CVD 9.3, normal vision 15.2), and
@@ -199,7 +199,7 @@ def fig_access():
     for xi, v in zip(x, op[:, 2]):
         a.text(xi + 0.27, v + 2.0, f"{v:.0f}", ha="center", va="bottom", fontsize=6.0, fontweight="bold")
     a.set_xticks(x, [SHORT[b_] for b_ in BENCH]); ygrid(a)
-    a.set_ylim(0, 108); a.set_yticks([0, 25, 50, 75, 100]); a.set_ylabel("Opened by VGS (%)")
+    a.set_ylim(0, 108); a.set_yticks([0, 25, 50, 75, 100]); a.set_ylabel("Rounds opened (%)")
     a.set_title("(a) Evidence by similarity rank")
     a.legend(handles=[Patch(facecolor=BLUE, label="top 10"), Patch(facecolor=BLUE_L, label="11–40"),
                       Patch(label="beyond 40", **MISS)],
@@ -211,15 +211,17 @@ def fig_access():
     b.bar(x + 0.19, comp, 0.36, color=VERM_L, zorder=2)
     for xi, v in zip(x, miss):
         b.text(xi - 0.19, v + 0.5, f"{v:.1f}", ha="center", va="bottom", fontsize=6.0, fontweight="bold")
+    for xi, v in zip(x, comp):                                                    # both groups are read in Section 5.2
+        b.text(xi + 0.19, v + 0.5, f"{v:.1f}", ha="center", va="bottom", fontsize=6.0)
     b.axhline(0, color=INK, linewidth=0.6)
     b.set_xticks(x, [SHORT[b_] for b_ in BENCH]); ygrid(b)
-    b.set_ylim(0, 26); b.set_yticks([0, 5, 10, 15, 20, 25]); b.set_ylabel("VGS − RAG@40 (points)")
+    b.set_ylim(0, 26); b.set_yticks([0, 5, 10, 15, 20, 25]); b.set_ylabel("Points over RAG@40")
     b.set_title("(b) Gain by question group")
     b.legend(handles=[Patch(facecolor=VERM, label="RAG@40 misses evidence"), Patch(facecolor=VERM_L, label="RAG@40 has all of it")],
              loc="upper center", bbox_to_anchor=(0.40, -0.16), ncol=1, fontsize=5.8, handlelength=0.95, handleheight=0.75,
              labelspacing=0.25, handletextpad=0.35, borderaxespad=0.0)
     save(fig, "vgs_access", W, H, ["results/p16/paper_stats.json (story.vgs_opens, story.*complete)"],
-         "lightweight answer LLM; (a) share of evidence rounds in each similarity-rank bucket that VGS opens")
+         "lightweight answer LLM; (a) share of evidence rounds in each similarity-rank bucket that ContactSheet opens")
 
 
 # ------------------------------------------------------------------------------------------- Figure: gate
@@ -351,7 +353,7 @@ def fig_cost():
     fig, axes = plt.subplots(2, 4, figsize=(W, H), layout="constrained", sharex=True)
     fig.get_layout_engine().set(w_pad=0.03, h_pad=0.035, wspace=0.04, hspace=0.05)
     key = [("rag", "RAG@40", "o", BLUE, 22), ("rerank", "+ LLM rerank", "D", BLUE_L, 18), ("fc", "Full context", "s", INK, 18),
-           ("vgs", "VGS (ours)", "*", VERM, 62)]
+           ("vgs", "ContactSheet (ours)", "*", VERM, 62)]
     other = [("simplemem", "SimpleMem", "^"), ("omni", "Omni-SimpleMem", "v"), ("telemem", "TeleMem", "<"), ("vmem", "V-Mem", ">"), ("mma", "MMA", "P")]
     for i, (reader, rl) in enumerate((("lite", "Lightweight answer LLM"), ("strong", "Strong answer LLM"))):
         for j, bench in enumerate(BENCH):

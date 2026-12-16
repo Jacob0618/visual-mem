@@ -4,7 +4,7 @@
 \begin{tabularx}{\columnwidth}{lr|YY|YY}
 \toprule
  & & \multicolumn{2}{c|}{\textbf{Light}} & \multicolumn{2}{c}{\textbf{Strong}} \\
-\textbf{Histories} & \textbf{Rounds} & RAG & \vgs{} & RAG & \vgs{} \\
+\textbf{Histories} & \textbf{Rounds} & RAG & Ours & RAG & Ours \\
 \midrule
 \cML MemLens-32k & 65 & 47.0 & \textbf{51.3} & 68.2 & \textbf{72.5} \\
 \cML MemLens-64k & 125 & 46.8 & \textbf{52.6} & 65.5 & \textbf{67.4} \\
@@ -14,6 +14,6 @@
 \cME \quad enlarged & 4,088 & 48.2 & \textbf{51.2} & 74.7 & \textbf{79.5} \\
 \bottomrule
 \end{tabularx}
-\caption{\textbf{Longer histories.} Accuracy (\%) of RAG@40 and \vgs{} and mean rounds per history. The enlarged MemEye histories add image chats of other users and keep the questions unchanged.}
+\caption{\textbf{Longer histories.} Accuracy (\%) of RAG@40 and \vgs{} (Ours) and mean rounds per history. The enlarged MemEye histories add image chats of other users and keep the questions unchanged.}
 \label{tab:long}
 \end{table}
